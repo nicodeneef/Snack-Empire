@@ -239,6 +239,15 @@
   .teacher table td,.teacher table th{text-align:left}
   .toggle{border:1px solid var(--line);border-radius:99px;padding:4px 12px;background:#fff;font-size:13px}
   .toggle.on{background:var(--good-bg);border-color:#86efac;color:var(--good);font-weight:700}
+  .rank-tabs{display:flex;gap:8px;margin:4px 0 10px}
+  .rank-tabs button{flex:1;border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px;font:inherit;font-weight:700;cursor:pointer}
+  .rank-tabs button.on{border-color:#f59e0b;background:#fff7d6}
+  table.rank{width:100%;border-collapse:collapse;font-size:15px}
+  table.rank td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+  table.rank td.rk{width:34px;text-align:center;font-weight:800}
+  table.rank tr.me td{background:#fff3c4}
+  table.rank tr.gap td{text-align:center;color:var(--muted);border-bottom:none}
+  .menu-card.rank-card{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
   .rain .clock-face{filter:saturate(.4)}
   .badge-line{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
   .grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
@@ -983,6 +992,66 @@ function simulateDay(p, noise, extraCosts, sOpts = {}){
     lostToComp: Math.round(lostToComp), envLost: s.envLost };
 }
 
+// ---------- 🏆 RANGLIJST PER KLAS ----------
+// Alleen de eigen klas, top 10 + eigen plek. Aan/uit per klas in het docentenpaneel (game_unlocks: kader2_ranglijst).
+const RANK_KEY = 'kader2_ranglijst';
+const MEDAL = ['🥇', '🥈', '🥉'];
+let rankOn = false;
+async function checkRankOn(){
+  rankOn = false;
+  if(!sb || !session.student || session.trial || session.teacherTest) return false;
+  try{ rankOn = !!(await sb.rpc('game_is_unlocked', { p_class: session.student.class, p_game: RANK_KEY })).data; }catch(e){ console.error(e); }
+  return rankOn;
+}
+async function fetchRank(game){
+  const { data, error } = await sb.rpc('game_class_leaderboard', { p_student_id: session.student.id, p_pin: session.pin, p_game: game });
+  if(error) throw error;
+  return data || [];
+}
+function rankStars(v, game){ const G = game === DEEL2_KEY ? GOALS_P2 : GOALS_P1; return v >= G[2] ? 3 : v >= G[1] ? 2 : v >= G[0] ? 1 : 0; }
+function rankTable(rows, game){
+  if(!rows.length) return '<p class="small muted">Nog niemand uit je klas heeft dit deel gespeeld.</p>';
+  const me = rows.find(r => r.is_me);
+  const line = r => `<tr class="${r.is_me ? 'me' : ''}"><td class="rk">${MEDAL[r.rank - 1] || r.rank}</td><td>${escapeHtml(r.display_name)}${r.is_me ? ' <b>(jij)</b>' : ''}</td>
+    <td class="small muted">${r.finished ? '✅ klaar' : r.day ? 'dag ' + r.day : ''}</td><td style="text-align:right"><b>${eur(+r.net)}</b></td><td>${'⭐'.repeat(rankStars(+r.net, game))}</td></tr>`;
+  let h = `<table class="rank"><tbody>${rows.filter(r => r.rank <= 10).map(line).join('')}`;
+  if(me && me.rank > 10) h += `<tr class="gap"><td colspan="5">⋯</td></tr>${line(me)}`;
+  h += '</tbody></table>';
+  h += me ? `<p style="text-align:center;margin:10px 0 0">Jij staat op plek <b>${me.rank}</b> van ${me.total}.</p>` : '<p class="small muted" style="text-align:center;margin:10px 0 0">Jij staat er nog niet in: speel eerst een dag van dit deel.</p>';
+  return h;
+}
+function rankModal(back){
+  let tab = GAME_KEY;
+  const draw = async () => {
+    const want = tab;
+    showModal(`<div class="tag">🏆 Ranglijst</div><h2>Ranglijst ${escapeHtml(session.student.class)}</h2>
+      <div class="rank-tabs"><button class="${tab === GAME_KEY ? 'on' : ''}" data-g="${GAME_KEY}">🍟 Deel 1</button><button class="${tab === DEEL2_KEY ? 'on' : ''}" data-g="${DEEL2_KEY}">👷 Deel 2</button></div>
+      <div id="rankBody"><p class="small muted">Laden…</p></div>
+      <p class="small muted">Op volgorde van totaal nettoresultaat. Je ziet de top 10 en je eigen plek.</p>
+      <button class="cta" id="rankBack">Terug</button>`);
+    document.querySelectorAll('.rank-tabs button').forEach(b => b.onclick = () => { tab = b.dataset.g; draw(); });
+    $('rankBack').onclick = back;
+    let html;
+    try{ html = rankTable(await fetchRank(want), want); }
+    catch(e){ console.error(e); html = '<p class="small muted">De ranglijst kon niet laden. Controleer je internet.</p>'; }
+    if($('rankBody') && tab === want) $('rankBody').innerHTML = html;
+  };
+  draw();
+}
+async function fillDayRank(){
+  const box = $('repRank'); if(!box) return;
+  if(!rankOn){ box.remove(); return; }
+  try{
+    clearTimeout(saveTimer); await saveNow();
+    const rows = await fetchRank(SAVE_KEY), me = rows.find(r => r.is_me);
+    if(!$('repRank')) return;
+    if(!me){ box.remove(); return; }
+    const top3 = rows.filter(r => r.rank <= 3).map(r => `${MEDAL[r.rank - 1]} ${escapeHtml(r.display_name)} ${eur(+r.net)}`).join(' · ');
+    box.innerHTML = `🏆 <b>Ranglijst ${escapeHtml(session.student.class)}:</b> jij staat op plek <b>${me.rank}</b> van ${me.total}.<div class="small muted" style="margin-top:4px">${top3}</div>`;
+    box.classList.remove('hidden');
+  }catch(e){ console.error(e); box.remove(); }
+}
+
 // ---------- MODALS ----------
 let modalQueue = [];
 function queueModal(fn){ modalQueue.push(fn); if(modalQueue.length === 1) fn(); }
@@ -1392,9 +1461,11 @@ function reportModal(h){
       <div class="kpi"><div class="k">Klanten die patat wilden (vraag)</div><div class="v">${h.want}</div></div>
       <div class="kpi"><div class="k">Porties verkocht (afzet)</div><div class="v">${h.sold}</div></div></div>`}
     <div class="calc">${calc}</div>${kp}${parts.join('')}
+    <div id="repRank" class="msg info hidden"></div>
     <button class="cta" id="nextBtn">${d >= DAYS ? 'Afsluiten 🏁' : 'Volgende dag ➡️'}</button>`);
   showSceneIn($('repScene'));
   celebrateDay(cel);
+  fillDayRank();
   const nb = $('nextBtn'), label = nb.textContent;
   let left = REPORT_READ_SECONDS;
   nb.disabled = true; nb.classList.add('wait'); nb.textContent = `📖 Lees je dagrapport… ${left}`;
@@ -2008,6 +2079,11 @@ async function openMenu(){
       <button class="cta" id="playD2" ${d2Open ? '' : 'disabled'} style="margin-top:0">${!d2 ? 'Start deel 2 💪' : d2.finished ? 'Bekijk je eindrapport' : 'Verder spelen ▶️'}</button></div>`;
   $('playD1').onclick = () => startDeel1(d1);
   if(d2Open) $('playD2').onclick = () => startDeel2(d2, d1);
+  if(await checkRankOn() && $('menuGrid')){
+    $('menuGrid').insertAdjacentHTML('beforeend', `<div class="menu-card rank-card"><div><h3>🏆 Ranglijst ${escapeHtml(session.student.class)}</h3><span class="small muted">Hoe sta jij ervoor in je klas?</span></div>
+      <button class="ghost" id="rankBtn">Bekijk de ranglijst</button></div>`);
+    $('rankBtn').onclick = () => rankModal(() => { modalQueue = []; $('overlay').classList.add('hidden'); });
+  }
 }
 function resumeOrBegin(saved, introFn){
   modalQueue = [];
@@ -2076,11 +2152,14 @@ async function teacherPanel(){
     teacherAnswers = ans.error ? [] : (ans.data || []);
     if(cls.error || unl.error || ov.error) throw (cls.error || unl.error || ov.error);
     const open = new Set((unl.data || []).filter(u => u.game === DEEL2_KEY).map(u => u.class));
+    const rankOpen = new Set((unl.data || []).filter(u => u.game === RANK_KEY).map(u => u.class));
     const rows = (ov.data || []);
     showModal(`<div class="tag">👩‍🏫 Docent</div><h2>Game 2 (4F) – docentenpaneel</h2>
-      <h3>Deel 2 openzetten per klas</h3>
+      <h3>Per klas: deel 2 en ranglijst</h3>
       <table class="teacher"><tbody>${(cls.data || []).map(c => `<tr><td>${escapeHtml(c.class)}</td><td class="small muted">${c.students} leerlingen</td>
-        <td><button class="toggle ${open.has(c.class) ? 'on' : ''}" data-c="${escapeHtml(c.class)}">${open.has(c.class) ? '🔓 Deel 2 open' : '🔒 Deel 2 dicht'}</button></td></tr>`).join('')}</tbody></table>
+        <td><button class="toggle ${open.has(c.class) ? 'on' : ''}" data-c="${escapeHtml(c.class)}" data-g="${DEEL2_KEY}">${open.has(c.class) ? '🔓 Deel 2 open' : '🔒 Deel 2 dicht'}</button></td>
+        <td><button class="toggle ${rankOpen.has(c.class) ? 'on' : ''}" data-c="${escapeHtml(c.class)}" data-g="${RANK_KEY}">${rankOpen.has(c.class) ? '🏆 Ranglijst aan' : '🏆 Ranglijst uit'}</button></td></tr>`).join('')}</tbody></table>
+      <p class="small muted" style="margin-top:4px">Ranglijst: leerlingen zien alleen hun eigen klas, de top 10 en hun eigen plek (voornaam + eerste letter achternaam).</p>
       <h3>Voortgang</h3>
       ${rows.length ? `<div style="overflow-x:auto"><table class="teacher"><thead><tr><th>Klas</th><th>Naam</th><th>Deel</th><th>Dag</th><th>Nettoresultaat</th><th>Quiz</th></tr></thead><tbody>
         ${rows.map(r => `<tr><td>${escapeHtml(r.class)}</td><td>${escapeHtml(r.name)}</td><td>${r.game === GAME_KEY ? '1' : r.game === DEEL2_KEY ? '2' : escapeHtml(r.game)}</td><td>${r.finished ? '✅' : (r.day || '–')}</td><td>${r.net_result != null ? eur(+r.net_result) : '–'}</td><td>${r.quiz_correct}/${r.quiz_total}</td></tr>`).join('')}
@@ -2112,7 +2191,7 @@ async function teacherPanel(){
     $('tTest2').onclick = () => teacherTest(2, $('tTestInv').value, $('tTestMerger').checked);
     document.querySelectorAll('.toggle').forEach(b => b.onclick = async () => {
       b.disabled = true;
-      const { error } = await sb.rpc('game_set_unlock', { p_teacher_key: teacherKey, p_class: b.dataset.c, p_game: DEEL2_KEY, p_unlocked: !b.classList.contains('on') });
+      const { error } = await sb.rpc('game_set_unlock', { p_teacher_key: teacherKey, p_class: b.dataset.c, p_game: b.dataset.g, p_unlocked: !b.classList.contains('on') });
       if(error) console.error(error);
       teacherPanel();
     });
