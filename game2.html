@@ -591,7 +591,8 @@ const CONCEPTS = {
   monopolistischeconcurrentie:{ t:'n', title:'Monopolistische concurrentie', text:'<b>Monopolistische concurrentie</b> is een marktvorm met veel aanbieders van heterogene goederen, zoals alle kappers in een stad: veel aanbieders, maar elk een eigen stijl.' },
   monopolie:{ t:'n', title:'Monopolie', text:'Een <b>monopolie</b> is een marktvorm met maar één aanbieder. Klanten kunnen nergens anders heen.' },
   kartel:{ t:'n', title:'Kartel', text:'Een <b>kartel</b> is een verboden afspraak tussen bedrijven om hun onderlinge concurrentie te beperken, bijvoorbeeld door samen dezelfde hoge prijs te vragen. De klant is de dupe: die betaalt meer. In Nederland controleert de toezichthouder ACM hierop en deelt boetes uit.' },
-  fusie:{ t:'n', title:'Fusie', text:'Bij een <b>fusie</b> vormen twee bedrijven samen één nieuw bedrijf.' }
+  fusie:{ t:'n', title:'Fusie', text:'Bij een <b>fusie</b> vormen twee bedrijven samen één nieuw bedrijf.' },
+  marketingmix:{ t:'v', title:'Marketingmix (6 P\'s)', text:'Met de <b>marketingmix</b> probeer je meer klanten te krijgen en zo je marktaandeel te vergroten. De 6 P\'s:<br><b>Prijs</b> · <b>Product</b> · <b>Plaats</b> · <b>Promotie</b> · <b>Personeel</b> · <b>Presentatie</b>' },
 };
 // Volgorde per dag: [voorkennis, nieuw]
 const SCHEDULE = {
@@ -604,7 +605,7 @@ const SCHEDULE = {
   7:{ v:[], n:['externeeffecten','mvo'] },
   8:{ v:['aanbod','concretemarkt','abstractemarkt'], n:['evenwichtsprijs','evenwichtshoeveelheid','transparantemarkt'] },
   9:{ v:[], n:['oligopolie','homogenegoederen','marktaandeel'] },
-  10:{ v:[], n:['heterogenegoederen','volkomenconcurrentie','monopolistischeconcurrentie','monopolie'] },
+  10:{ v:['marketingmix'], n:['heterogenegoederen','volkomenconcurrentie','monopolistischeconcurrentie','monopolie'] },
   11:{ v:[], n:['kartel'] },
   12:{ v:[], n:[] }
 };
@@ -657,6 +658,7 @@ const QUIZZES = {
   kvk: { host:'karin',
     title:'🏢 Workshop Kamer van Koophandel', intro:'Thema: macht op de markt. Heb je 3 of 4 vragen goed, dan ontwikkel je een <b>eigen saus</b>. Je patat wordt dan anders dan die van Cees Patat (een <b>heterogeen</b> product), en er stappen minder klanten over. Bij 2 of meer fouten: geen saus.',
     fixed:[], pool:[
+      { k:'herkennen', c:'marketingmix', q:'Jij bedenkt een eigen saus voor je patat. Welke P van de marketingmix gebruik je?', o:['Prijs','Product','Promotie','Plaats'], a:1, e:'Je verandert je product: je patat wordt anders dan die van Cees Patat.' },
       { k:'herkennen', c:'oligopolie', q:'Op het schoolplein staan nu 2 patatkramen met precies dezelfde patat. Welke marktvorm is dit?', o:['Volkomen concurrentie','Monopolistische concurrentie','Oligopolie','Monopolie'], a:2, e:'Een klein aantal aanbieders: een oligopolie. Hier met homogene goederen.' },
       { k:'redeneren', c:'heterogenegoederen', q:'Waarom maakt een eigen saus je minder gevoelig voor de lage prijs van Cees Patat?', o:['Omdat saus goedkoop is','Omdat je patat dan heterogeen wordt: klanten kiezen ook op smaak','Omdat je dan een monopolie hebt','Omdat je dan minder btw betaalt'], a:1, e:'Met een eigen saus maakt het voor klanten uit wie de patat levert: een heterogeen product. Ze letten dan niet alleen op de prijs.' },
       { k:'herkennen', c:'monopolie', q:'Op het hoofdspoornet in Nederland rijdt maar één bedrijf personentreinen. Welke marktvorm is dat?', o:['Oligopolie','Monopolie','Volkomen concurrentie','Monopolistische concurrentie'], a:1, e:'Maar één aanbieder: een monopolie.' },
@@ -751,6 +753,7 @@ Object.assign(CONCEPTS, {
   arbowet:{ t:'v', title:'Arbowet', text:'De <b>Arbowet</b> bevat regels voor veilige en gezonde arbeidsomstandigheden.' },
   technologie:{ t:'v', title:'Technologische ontwikkelingen', text:'<b>Technologische ontwikkelingen</b> zijn nieuwe kennis van de techniek en nieuwe uitvindingen. Ze maken werk makkelijker, maar kunnen ook banen laten verdwijnen.' },
   gevolgenwerkloosheid:{ t:'n', title:'Gevolgen van werkloosheid', text:'Voor de werkloze: je <b>inkomen daalt</b> (welvaart), je mist je collega\'s, je voelt je nutteloos en je twijfelt of je nog werk vindt (welzijn).<br>Voor de samenleving: de overheid betaalt meer uitkeringen, en werkenden worden onzeker en geven minder uit.' },
+  werkloosheidbestrijden:{ t:'n', title:'Werkloosheid bestrijden', text:'<b>Conjuncturele werkloosheid</b> bestrijdt de overheid door de vraag naar producten te stimuleren. Bijvoorbeeld door de <b>loonheffing te verlagen</b>: mensen houden meer over en gaan meer besteden. Of door zelf meer te <b>investeren</b>, zoals in wegen. Dan is er meer werk.<br><b>Structurele werkloosheid</b> verminder je vooral met <b>scholing</b>: werklozen leren een beroep waar wel vraag naar is.' },
 });
 Object.assign(SCHEDULE, {
   13:{ v:[], n:['zelfstandige','zzp','eenmanszaak'] },
@@ -764,7 +767,7 @@ Object.assign(SCHEDULE, {
   21:{ v:['arbowet'], n:[] },
   22:{ v:['technologie'], n:[] },
   23:{ v:[], n:['gevolgenwerkloosheid'] },
-  24:{ v:[], n:[] }
+  24:{ v:[], n:['werkloosheidbestrijden'] }
 });
 Object.assign(DAY_NEWS, {
   13:'Welkom terug! Je kraam is populair geworden: er komen veel meer klanten dan je in je eentje kunt helpen.',
