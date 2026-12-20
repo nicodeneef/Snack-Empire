@@ -540,7 +540,7 @@ async function openMenu(){
   updateMeters();
   if ((state.avatar === null || state.avatar === undefined) && await isOpen(1)){ return startDay(1); }
   const opens = await Promise.all(DAYS.map(d => isOpen(d.n)));
-  const built = { 1:true };
+  const built = { 1:true, 2:true };
   run = null; updateMeters(); scene.show(true); notes.show(true); notes.render();
   const ch1 = DAYS.reduce((t, d) => t + ((state.days[d.n] || {}).bestStars || 0), 0);
   const recs = state.records || {};
@@ -609,7 +609,7 @@ function sayHtml(who, text){
     <div class="row" style="margin-top:8px">${readBtn(text, p.voice)}</div></div></div>`;
 }
 function txt(t){ return typeof t === 'function' ? t(run, state) : t; }
-function addMoney(where, amount){ state[where] = r2(state[where] + amount); if (amount > 0) run.received = r2(run.received + amount); else run.spent = r2(run.spent - amount); updateMeters(); }
+function addMoney(where, amount, internal){ state[where] = r2(state[where] + amount); if (!internal){ if (amount > 0) run.received = r2(run.received + amount); else run.spent = r2(run.spent - amount); } if (where === 'bank'){ run.bankLog = run.bankLog || []; run.bankLog.push(amount); } updateMeters(); }
 function addHappy(d){ state.happy = clamp(state.happy + d, 0, 100); updateMeters(); }
 
 const STEP = {
@@ -636,14 +636,15 @@ const STEP = {
   choice(s){
     const opts = s.options.map((o, i) => {
       const cost = o.cost || 0; const pay = o.pay || 'cash';
-      const tooPoor = cost > 0 && (pay === 'cash' ? state.cash : state.bank) < cost - 0.001;
+      const tooPoor = (cost > 0 && (pay === 'cash' ? state.cash : state.bank) < cost - 0.001) || (o.transfer && state[o.transfer.from] < o.transfer.amount - 0.001) || (o.need && !o.need(run, state));
       return `<button class="opt" data-i="${i}" ${tooPoor ? 'disabled' : ''}><span>${o.label}${tooPoor ? ' <span class="small">(te weinig geld)</span>' : ''}</span><span class="price">${cost ? eur(cost) : o.gain ? '+ ' + eur(o.gain) : ''}</span></button>`;
     }).join('');
     app().innerHTML = `${progressBar()}<div class="card">${s.moment ? `<div class="moment">${s.moment}</div>` : ''}${sayHtml(s.who, txt(s.text))}<div class="opts">${opts}</div></div>`;
     app().querySelectorAll('.opt').forEach(b => b.onclick = () => {
       const o = s.options[+b.dataset.i];
       if (o.cost) addMoney(o.pay || 'cash', -o.cost);
-      if (o.gain) addMoney(o.pay || 'cash', o.gain);
+      if (o.gain) addMoney(o.gainTo || o.pay || 'cash', o.gain);
+      if (o.transfer){ addMoney(o.transfer.from, -o.transfer.amount, true); addMoney(o.transfer.to, o.transfer.amount, true); }
       if (o.happy) addHappy(o.happy);
       if (o.flag) run.flags[o.flag] = true;
       run.log.push({ moment: s.moment || '', keuze: o.label.replace(/<[^>]+>/g, '') });
@@ -743,7 +744,7 @@ function finishDay(){
       <div class="tile"><div class="l">Score</div><div class="v">${score}</div></div>
       ${run.bonus ? `<div class="tile"><div class="l">Extra sterren</div><div class="v" style="color:var(--geel)">${'★'.repeat(run.bonus)}</div></div>` : ''}
     </div>
-    ${(run.games || []).length ? `<h2 style="margin-top:18px">Minigames</h2><div class="tiles">${run.games.map(g => `<div class="tile"><div class="l">${esc({d1_consprod:'Consument of producent', d1_tekoop:'Te koop?', d1_kassa:'Kassa-check'}[g.key] || g.key)}</div><div class="v">${g.score}</div></div>`).join('')}</div>` : ''}
+    ${(run.games || []).length ? `<h2 style="margin-top:18px">Minigames</h2><div class="tiles">${run.games.map(g => `<div class="tile"><div class="l">${esc({d1_consprod:'Consument of producent', d1_tekoop:'Te koop?', d1_kassa:'Kassa-check', d2_ruilmiddel:'Goed ruilmiddel?', d2_wissel:'Wisselgeld', d2_chartaal:'Chartaal of giraal?'}[g.key] || g.key)}</div><div class="v">${g.score}</div></div>`).join('')}</div>` : ''}
     </div>
     <div class="card"><h2>Dit heb je vandaag geleerd</h2><div class="chips">${learned}</div>${def.after ? `<p style="font-weight:700;margin-top:14px">${def.after}</p>` : ''}</div>
     <div class="row"><button class="btn" id="go">Naar het menu</button><button class="btn ghost" id="again">Dag ${d} opnieuw spelen</button></div>`;
@@ -1153,6 +1154,81 @@ DAY_DEFS[1] = {
       answer: r => r2(r.received - r.spent), tip: r => `Begin met wat erbij kwam: ${eur(r.received)}. Haal daar af wat eraf ging: ${eur(r.received)} − ${eur(r.spent)}.`,
       hint:'Kijk ook even bovenin bij "Contant".', explain: r => `${eur(r.received)} − ${eur(r.spent)} = ${eur(r2(r.received - r.spent))}.` },
     { t:'trainer', kind:'dag1', intro:'Goed gedaan! Heb je nog tijd over? Dan kun je in de rekentrainer extra sterren verdienen: bedragen uitspreken, goed noteren en uitrekenen wat je overhoudt. Elke 5 goede sommen is 1 extra ster.' }
+  ]
+};
+
+
+DAY_DEFS[2] = {
+  title:'Contant, pinnen of ruilen?',
+  after:'Volgende keer ontdek je dat niet alle behoeften even belangrijk zijn. En je bakt voor het eerst zelf patat…',
+  steps: () => [
+    { t:'recap', items:[
+      { q:'Wat zijn behoeften?', o:['Alles wat je nodig hebt of graag wilt hebben','Alleen eten en drinken','Het geld dat je krijgt'], a:'Alles wat je nodig hebt of graag wilt hebben', why:'Behoeften zijn alles wat je nodig hebt of graag wilt hebben.' },
+      { q:'Cees bakt patat en verkoopt die. Wat is Cees?', o:['Producent','Consument','Overheid'], a:'Producent', why:'Een producent maakt iets of doet iets voor anderen. Cees maakt patat.' } ] },
+    { t:'say', who:'neef', text:'Welkom bij dag 2! Vandaag draait alles om geld zelf. Hoe betaal je eigenlijk? En hoe deden mensen dat vroeger, toen er nog geen geld was?' },
+    { t:'say', who:'karin', moment:'Maandag 07:30', text:'Ik heb iets voor je: je eigen bankpas! Vanaf nu zet ik je zakgeld van € 7,50 op je bankrekening. Wat je nog in je portemonnee had, mag je houden.', btn:'Wauw, dank je!',
+      effect: () => { state.hasBank = true; addMoney('bank', ZAKGELD); } },
+    { t:'teach', word:'Chartaal geld', def:'Geld in de vorm van munten en bankbiljetten.', intro:'Kijk eens bovenin: je hebt nu twee soorten geld.', ex: () => `Het geld in je portemonnee (${eur(state.cash)}) is chartaal geld. Je kunt het vasthouden en tellen.` },
+    { t:'teach', word:'Giraal geld', def:'Geld op je bankrekening waarmee je kunt betalen.', intro:'En het geld op je bankrekening?', ex: () => `Je ${eur(state.bank)} op de bank is giraal geld. Je kunt het niet vasthouden, maar je kunt er wel mee betalen.` },
+    { t:'clock', from:{d:0,h:7,m:30}, to:{d:0,h:12,m:15}, msgs:['Je kijkt in de bus naar je nieuwe bankpas.','Nadja heeft een frikandel bij zich. En jij een blikje cola van thuis.','Pauze!'] },
+    { t:'choice', who:'nadja', moment:'Maandagpauze', text:'Hé, ik heb zin in cola. Zullen we ruilen? Mijn frikandel voor jouw blikje cola!', options:[
+      { label:'Ja, we ruilen', happy:6, flag:'ruil', reply:{ who:'nadja', text:'Deal! Lekker, cola.' } },
+      { label:'Nee, ik hou mijn cola', reply:{ who:'nadja', text:'Oké, jammer. Dan eet ik hem zelf op.' } } ] },
+    { t:'teach', word:'Directe ruil', def:'Je ruilt een product voor een ander product, zonder dat je daarbij geld gebruikt.', intro:'Wat Nadja voorstelde, heeft een naam.', ex:'Een frikandel ruilen voor een blikje cola is directe ruil: product tegen product, zonder geld.' },
+    { t:'say', who:'neef', text:'Lang geleden ruilden mensen alles direct. Een schaap voor twee zakken graan, een waterkruik voor drie vissen. Maar dat is lastig: een half schaap ruilen kan niet, en vis bederft. Daarom zochten mensen iets beters om mee te ruilen: goud en zilver. Later kwamen er munten en bankbiljetten.' },
+    { t:'teach', word:'Ruilmiddel', def:'Geld of iets anders waarmee je kunt ruilen.', intro:'Dat "iets beters" noemen we zo.', ex:'Vroeger was goud een ruilmiddel. Nu is geld ons ruilmiddel.' },
+    { t:'say', who:'neef', text:'Een goed ruilmiddel heeft drie kenmerken: iedereen wil het graag hebben, je kunt het goed bewaren, en je kunt het in stukjes verdelen.', note:{ word:'Kenmerken van een goed ruilmiddel', def:'1. Iedereen wil het graag hebben. 2. Je kunt het goed bewaren. 3. Je kunt het in stukjes verdelen.' } },
+    { t:'teach', word:'Indirecte ruil', def:'Ruil waarbij je geld als ruilmiddel gebruikt. Je koopt dus iets.', intro:'En als je geld gebruikt?', ex:'Patat kopen bij Cees is indirecte ruil: jij geeft geld, Cees geeft patat.' },
+    { t:'sort', key:'d2_ruilmiddel', title:'Goed ruilmiddel?', who:'neef', seconds:60, left:'Goed ruilmiddel', right:'Geen goed ruilmiddel',
+      intro:'Minigame! Je ziet steeds iets waarmee je zou kunnen ruilen. Is het een goed ruilmiddel of niet? Denk aan de drie kenmerken: iedereen wil het, je kunt het bewaren en verdelen.',
+      after:'Vis, schapen en ijsjes kun je niet goed bewaren of verdelen. Munten, bankbiljetten en goud wel.',
+      items:[ {t:'Goud',side:'l'},{t:'Euromunten',side:'l'},{t:'Bankbiljetten',side:'l'},{t:'Zilver',side:'l'},{t:'Een briefje van 20 euro',side:'l'},{t:'Een muntje van 50 cent',side:'l'},
+              {t:'Verse vis',side:'r'},{t:'Een schaap',side:'r'},{t:'IJsjes',side:'r'},{t:'Een bos bloemen',side:'r'},{t:'Tomaten',side:'r'},{t:'Een koe',side:'r'},{t:'Warme patat',side:'r'},{t:'Een taart',side:'r'} ] },
+    { t:'clock', from:{d:0,h:12,m:15}, to:{d:2,h:13,m:30}, msgs:['Dinsdag: Cees hangt een nieuw bord op: "Patat met speciaalsaus € 2,87".','Op het bord staat ook: "Pinnen? Graag!"','Woensdagmiddag. Je hebt honger…'] },
+    { t:'choice', who:'cees', moment:'Woensdagmiddag', text:'Patat met speciaalsaus? Dat is € 2,87. Betaal je contant of pin je?', options:[
+      { label:'Contant betalen', cost:2.85, pay:'cash', happy:10, flag:'contant', reply:{ who:'cees', text:'Contant? Dan rond ik af op 5 cent: € 2,85. Alsjeblieft, smakelijk!' } },
+      { label:'Pinnen met mijn bankpas', cost:2.87, pay:'bank', happy:10, flag:'pin', reply:{ who:'cees', text:'Pinnen kan! Dat is precies € 2,87. Pas erin, pincode intoetsen… gelukt!' } },
+      { label:'Niets kopen vandaag', reply:{ who:'cees', text:'Jammer! Tot morgen dan.' } } ] },
+    { t:'say', who:'neef', text:'Zag je het verschil? Bij contant betalen mag de winkelier het totaal afronden op 5 cent, omdat munten van 1 en 2 cent bijna niet meer gebruikt worden. Bij pinnen betaal je het exacte bedrag.', note:{ word:'Afronden bij contant betalen', def:'Betaal je contant, dan rondt de winkelier het totaal af op 5 cent: op 1 of 2 omlaag naar 0, op 3 of 4 omhoog naar 5, op 6 of 7 omlaag naar 5, op 8 of 9 omhoog naar 0. Bij pinnen betaal je het exacte bedrag.' } },
+    { t:'say', who:'cees', text:'Zeg, jij bent goed met geld. Help je me even achter de kassa? Het is druk en ik kom niet uit met het wisselgeld…', note:{ word:'Wisselgeld', def:'Betaal je te veel, dan krijg je geld terug. Geef wisselgeld met zo weinig mogelijk munten en briefjes. Reken: betaald − prijs = wisselgeld.' } },
+    { t:'change', key:'d2_wissel', who:'cees', rounds:6, intro:'Een klant betaalt met een briefje en jij geeft het wisselgeld terug. Gebruik zo weinig mogelijk munten en briefjes. Klopt het bedrag én is het zo weinig mogelijk? Dan krijg je de meeste punten!', after:'Tip: begin altijd met het grootste briefje of de grootste munt die nog past.' },
+    { t:'clock', from:{d:2,h:13,m:30}, to:{d:4,h:15,m:30}, msgs:['Donderdag: er is een nieuwe uitbreiding voor je game, alleen online te koop.','Zaterdag is er markt in het dorp. Daar kun je alleen contant betalen.','Vrijdag na school.'] },
+    { t:'choice', who:'me', moment:'Vrijdag na school', text:'Wat doe ik? De game-uitbreiding kost € 3,99 en kan alleen online. Maar voor de markt morgen heb ik contant geld nodig…', options:[
+      { label:'Game-uitbreiding online kopen (iDEAL)', cost:3.99, pay:'bank', happy:10, flag:'online', reply:{ who:'me', text:'Gekocht met iDEAL. Het geld gaat meteen van mijn bankrekening af.' } },
+      { label:'€ 5,00 opnemen bij de geldautomaat', transfer:{ from:'bank', to:'cash', amount:5 }, happy:2, flag:'opnemen', reply:{ who:'me', text:'Pas erin, pincode, € 5,00 eruit. Nu heb ik contant geld voor de markt.' } },
+      { label:'Allebei niet', reply:{ who:'me', text:'Ik wacht nog even. Geld op de bank is ook handig.' } } ] },
+    { t:'teach', word:'Elektronisch betalen', def:'Betalen via internet, met je bankpas, telefoon, smartwatch of computer.', intro:'Online kopen en pinnen hebben iets gemeen.', ex:'Met iDEAL, je bankpas of je telefoon betaal je met giraal geld. Dat heet elektronisch betalen.' },
+    { t:'say', who:'neef', text:'Let op het verschil tussen twee automaten. Bij de betaalautomaat in een winkel betaal je met je pas. Bij de geldautomaat haal je contant geld van je rekening: je zet dan giraal geld om in chartaal geld.', note:{ word:'Betaalautomaat of geldautomaat', def:'Betaalautomaat: in de winkel, hiermee betaal je met je pas. Geldautomaat: hiermee neem je contant geld op van je rekening (giraal wordt chartaal).' } },
+    { t:'clock', from:{d:4,h:15,m:30}, to:{d:5,h:11,m:0}, msgs:['Je telefoon trilt. Een onbekend nummer stuurt je een appje…'] },
+    { t:'choice', who:'me', moment:'Zaterdag 11:00', text:'"Hoi! Ik ben van je bank. Stuur me je pincode en je bankpasnummer, dan zet ik € 10,00 extra op je rekening!" Wat doe je?', options:[
+      { label:'Niet antwoorden en het nummer blokkeren', happy:4, flag:'veilig', reply:{ who:'karin', text:'Heel goed! Een bank vraagt nooit om je pincode. Dat was een oplichter.' } },
+      { label:'Mijn pincode sturen', cost:3.00, pay:'bank', happy:-12, need: () => state.bank >= 3, reply:{ who:'karin', text:'Oei! Er is € 3,00 van je rekening gehaald. Een bank vraagt NOOIT om je pincode. Ik bel de bank om je pas te blokkeren.' } } ] },
+    { t:'say', who:'neef', text:'Onthoud de vijf B\'s van veilig bankieren: Bescherm je codes, Bewaak je pas, Beveilig je apparatuur, Bekijk je afschrijvingen en Bij twijfel: bel je bank.', note:{ word:'Veilig bankieren', def:'Bescherm je codes (nooit je pincode delen), bewaak je pas, beveilig je apparatuur, bekijk je afschrijvingen, bij twijfel: bel je bank.' } },
+    { t:'say', who:'me', moment:'Zondag', text: r => `Even mijn bankapp checken. Ik kreeg deze week ${eur((r.bankLog || []).filter(x => x > 0).reduce((a, b) => a + b, 0))} op mijn rekening en er ging ${eur(-(r.bankLog || []).filter(x => x < 0).reduce((a, b) => a + b, 0))} af.` },
+    { t:'teach', word:'Saldo', def:'Het bedrag dat op je bankrekening staat.', intro:'Wat er op je rekening staat, heeft een naam.', ex:'Je kunt je saldo zien in je bankapp, maar je kunt het ook zelf uitrekenen. Een negatief saldo betekent dat je een tekort hebt.' },
+    { t:'say', who:'neef', text:'Zo reken je je nieuwe saldo uit: nieuw saldo = oud saldo + ontvangsten − uitgaven.', note:{ word:'Saldo berekenen', def:'Nieuw saldo = oud saldo + ontvangsten − uitgaven. Voorbeeld: € 115 + € 20 − € 40 = € 95. Kom je onder nul, dan heb je een negatief saldo (een tekort).' } },
+    { t:'sort', key:'d2_chartaal', title:'Chartaal of giraal?', who:'neef', seconds:60, left:'Chartaal', right:'Giraal',
+      intro:'Laatste minigame van vandaag! Is het chartaal geld (munten en briefjes) of giraal geld (op de bank)? Zo snel mogelijk!',
+      after:'Chartaal geld kun je vasthouden. Giraal geld staat op een bankrekening; daarmee betaal je elektronisch.',
+      items:[ {t:'Een muntje van 2 euro',side:'l'},{t:'Een briefje van 10 euro',side:'l'},{t:'Geld in je spaarpot',side:'l'},{t:'Contant betalen op de markt',side:'l'},{t:'Wisselgeld van Cees',side:'l'},{t:'Geld in je portemonnee',side:'l'},
+              {t:'Geld op je bankrekening',side:'r'},{t:'Betalen met je telefoon',side:'r'},{t:'Pinnen bij Cees',side:'r'},{t:'Betalen met iDEAL',side:'r'},{t:'Een Tikkie betalen',side:'r'},{t:'Je saldo in de bankapp',side:'r'} ] },
+    { t:'say', who:'neef', text:'Tijd voor de vragen! Vijf stuks, en fout betekent nog één kans.', btn:'Start de vragen' },
+    { t:'q', nr:1, id:'d2_ruil', text:'Nadja ruilt haar frikandel tegen jouw blikje cola. Wat voor ruil is dat?', answer:'a', options:[
+      { v:'a', l:'Directe ruil' }, { v:'b', l:'Indirecte ruil' }, { v:'c', l:'Elektronisch betalen' }, { v:'d', l:'Giraal geld' } ],
+      explain:'Product tegen product, zonder geld: dat is directe ruil.' },
+    { t:'q', nr:2, id:'d2_chartaal', text:'Wat is het verschil tussen chartaal en giraal geld?', answer:'a', options:[
+      { v:'a', l:'Chartaal zijn munten en biljetten, giraal is geld op je bankrekening' }, { v:'b', l:'Chartaal is geld op de bank, giraal zijn munten' }, { v:'c', l:'Chartaal is euro\'s, giraal is buitenlands geld' }, { v:'d', l:'Er is geen verschil' } ],
+      explain:'Chartaal geld kun je vasthouden: munten en bankbiljetten. Giraal geld staat op je bankrekening.' },
+    { t:'q', nr:3, id:'d2_afronden', text:'Waarom betaalde je bij pinnen precies € 2,87, maar contant € 2,85?', answer:'a', options:[
+      { v:'a', l:'Alleen bij contant betalen wordt het bedrag afgerond op 5 cent' }, { v:'b', l:'Pinnen is altijd duurder' }, { v:'c', l:'Cees gaf korting omdat hij je kent' }, { v:'d', l:'Bij pinnen wordt altijd naar boven afgerond' } ],
+      explain:'Bij contant betalen mag de winkelier afronden op 5 cent. Bij pinnen betaal je het exacte bedrag.' },
+    { t:'q', nr:4, id:'d2_automaat', text:'Wat doe je bij een geldautomaat?', answer:'a', options:[
+      { v:'a', l:'Contant geld opnemen van je rekening' }, { v:'b', l:'In een winkel betalen met je pas' }, { v:'c', l:'Je pincode veranderen' }, { v:'d', l:'Munten ruilen voor goud' } ],
+      explain:'Bij een geldautomaat neem je contant geld op. Bij een betaalautomaat in de winkel betaal je met je pas.' },
+    { t:'q', nr:5, id:'d2_saldo', kind:'num', text: r => { const st = (state.dayStart[2] || {bank:0}).bank, inn = (r.bankLog || []).filter(x => x > 0).reduce((a, b) => a + b, 0), out = -(r.bankLog || []).filter(x => x < 0).reduce((a, b) => a + b, 0); return `Rekenen! Je oude saldo was ${eur(st)}. Deze week kwam er ${eur(inn)} op je rekening en ging er ${eur(out)} af. Wat is je nieuwe saldo?`; },
+      answer: () => state.bank, tip: r => 'Nieuw saldo = oud saldo + ontvangsten − uitgaven.', hint:'Gebruik: oud saldo + ontvangsten − uitgaven.',
+      explain: r => { const st = (state.dayStart[2] || {bank:0}).bank, inn = (r.bankLog || []).filter(x => x > 0).reduce((a, b) => a + b, 0), out = -(r.bankLog || []).filter(x => x < 0).reduce((a, b) => a + b, 0); return `${eur(st)} + ${eur(inn)} − ${eur(out)} = ${eur(state.bank)}.`; } },
+    { t:'trainer', kind:'dag2', intro:'Goed gedaan! Nog tijd over? In de rekentrainer oefen je afronden op 5 cent, wisselgeld, saldo berekenen en directe of indirecte ruil. Elke 5 goede sommen is 1 extra ster.' }
   ]
 };
 
