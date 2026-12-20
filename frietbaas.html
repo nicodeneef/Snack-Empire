@@ -544,7 +544,7 @@ async function openMenu(){
   updateMeters();
   if ((state.avatar === null || state.avatar === undefined) && await isOpen(1)){ return startDay(1); }
   const opens = await Promise.all(DAYS.map(d => isOpen(d.n)));
-  const built = { 1:true, 2:true };
+  const built = { 1:true, 2:true, 3:true };
   run = null; updateMeters(); scene.show(true); notes.show(true); notes.render();
   const ch1 = DAYS.reduce((t, d) => t + ((state.days[d.n] || {}).bestStars || 0), 0);
   const recs = state.records || {};
@@ -639,15 +639,15 @@ const STEP = {
   },
   choice(s){
     const opts = s.options.map((o, i) => {
-      const cost = o.cost || 0; const pay = o.pay || 'cash';
+      const cost = o.cost || 0; const pay = payFrom(o);
       const tooPoor = (cost > 0 && (pay === 'cash' ? state.cash : state.bank) < cost - 0.001) || (o.transfer && state[o.transfer.from] < o.transfer.amount - 0.001) || (o.need && !o.need(run, state));
       return `<button class="opt" data-i="${i}" ${tooPoor ? 'disabled' : ''}><span>${o.label}${tooPoor ? ' <span class="small">(te weinig geld)</span>' : ''}</span><span class="price">${cost ? eur(cost) : o.gain ? '+ ' + eur(o.gain) : ''}</span></button>`;
     }).join('');
     app().innerHTML = `${progressBar()}<div class="card">${s.moment ? `<div class="moment">${s.moment}</div>` : ''}${sayHtml(s.who, txt(s.text))}<div class="opts">${opts}</div></div>`;
     app().querySelectorAll('.opt').forEach(b => b.onclick = () => {
       const o = s.options[+b.dataset.i];
-      if (o.cost) addMoney(o.pay || 'cash', -o.cost);
-      if (o.gain) addMoney(o.gainTo || o.pay || 'cash', o.gain);
+      if (o.cost) addMoney(payFrom(o), -o.cost);
+      if (o.gain) addMoney(o.gainTo || (o.pay === 'auto' ? 'bank' : o.pay) || 'cash', o.gain);
       if (o.transfer){ addMoney(o.transfer.from, -o.transfer.amount, true); addMoney(o.transfer.to, o.transfer.amount, true); }
       if (o.happy) addHappy(o.happy);
       if (o.flag) run.flags[o.flag] = true;
@@ -660,7 +660,7 @@ const STEP = {
     });
   },
   q(s){
-    run.quiz.max += 2;
+    if (!s.practice) run.quiz.max += 2;
     let tries = 0;
     const id = s.id;
     const render = () => {
@@ -673,7 +673,7 @@ const STEP = {
         const opts = s.keep ? s.options : shuffle(s.options);
         body = `<div class="opts">${opts.map(o => `<button class="opt" data-v="${esc(o.v)}">${o.l}</button>`).join('')}</div>`;
       }
-      app().innerHTML = `${progressBar()}<div class="card"><div class="moment">Vraag ${s.nr}</div>${sayHtml(s.who || 'neef', qText)}${body}<div id="qFb" role="status"></div></div>`;
+      app().innerHTML = `${progressBar()}<div class="card"><div class="moment">${s.practice ? (s.moment || 'Reken mee') : 'Vraag ' + s.nr}</div>${sayHtml(s.who || 'neef', qText)}${body}<div id="qFb" role="status"></div></div>`;
       if (s.kind === 'num'){
         $('qIn').focus();
         $('qIn').addEventListener('keydown', e => { if (e.key === 'Enter') check($('qIn').value); });
@@ -691,8 +691,8 @@ const STEP = {
       tries++;
       const got = ok ? (tries === 1 ? 2 : 1) : 0;
       if (ok || tries >= 2){
-        run.quiz.points += got;
-        state.answers.push({ dag: run.day, vraag: id, goed: ok, pogingen: tries, t: Date.now() });
+        if (!s.practice) run.quiz.points += got; else if (ok) addHappy(2);
+        if (!s.practice) state.answers.push({ dag: run.day, vraag: id, goed: ok, pogingen: tries, t: Date.now() });
         if (state.answers.length > 400) state.answers = state.answers.slice(-400);
         app().querySelectorAll('.opt').forEach(b => { b.disabled = true; if (b.dataset.v === s.answer) b.classList.add('goed'); });
         if (btn && !ok) btn.classList.add('fout');
@@ -712,6 +712,7 @@ const STEP = {
   fn(s){ s.run(); }
 };
 
+function payFrom(o){ if (o.pay !== 'auto') return o.pay || 'cash'; const c = o.cost || 0; return state.bank >= c - 0.001 ? 'bank' : 'cash'; }
 function starsFor(score){ return score >= 85 ? 3 : score >= 70 ? 2 : score >= 50 ? 1 : 0; }
 function finishDay(){
   const d = run.day, def = DAY_DEFS[d];
@@ -748,7 +749,7 @@ function finishDay(){
       <div class="tile"><div class="l">Score</div><div class="v">${score}</div></div>
       ${run.bonus ? `<div class="tile"><div class="l">Extra sterren</div><div class="v" style="color:var(--geel)">${'★'.repeat(run.bonus)}</div></div>` : ''}
     </div>
-    ${(run.games || []).length ? `<h2 style="margin-top:18px">Minigames</h2><div class="tiles">${run.games.map(g => `<div class="tile"><div class="l">${esc({d1_consprod:'Consument of producent', d1_tekoop:'Te koop?', d1_kassa:'Kassa-check', d2_ruilmiddel:'Goed ruilmiddel?', d2_wissel:'Wisselgeld', d2_chartaal:'Chartaal of giraal?'}[g.key] || g.key)}</div><div class="v">${g.score}</div></div>`).join('')}</div>` : ''}
+    ${(run.games || []).length ? `<h2 style="margin-top:18px">Minigames</h2><div class="tiles">${run.games.map(g => `<div class="tile"><div class="l">${esc({d1_consprod:'Consument of producent', d1_tekoop:'Te koop?', d1_kassa:'Kassa-check', d2_ruilmiddel:'Goed ruilmiddel?', d2_wissel:'Wisselgeld', d2_chartaal:'Chartaal of giraal?', d3_basis:'Basis of overig?', d3_goeddienst:'Goed of dienst?', d3_gebruik:'Gebruik of verbruik?'}[g.key] || g.key)}</div><div class="v">${g.score}</div></div>`).join('')}</div>` : ''}
     </div>
     <div class="card"><h2>Dit heb je vandaag geleerd</h2><div class="chips">${learned}</div>${def.after ? `<p style="font-weight:700;margin-top:14px">${def.after}</p>` : ''}</div>
     <div class="row"><button class="btn" id="go">Naar het menu</button><button class="btn ghost" id="again">Dag ${d} opnieuw spelen</button></div>`;
@@ -1017,7 +1018,7 @@ TRAINERS.dag2 = () => {
     return { q:`Oud saldo: ${eur(oud)}. Ontvangsten: ${eur(in1)}. Uitgaven: ${eur(uit)}. Wat is het nieuwe saldo?`, a: r2(oud + in1 - uit), why:`Nieuw saldo = oud saldo + ontvangsten − uitgaven = ${eur(oud)} + ${eur(in1)} − ${eur(uit)} = ${eur(r2(oud + in1 - uit))}.` };
   }
   if (type === 3){ // wisselgeld
-    const price = rnd(30, 900) * 5 / 100, pays = [5, 10, 20].find(b => b > price) || 20;
+    const price = rnd(10, 390) * 5 / 100, pays = [5, 10, 20].find(b => b > price);
     return { q:`Je moet ${eur(price)} betalen en je geeft ${eur(pays)}. Hoeveel wisselgeld krijg je?`, a: r2(pays - price), why:`${eur(pays)} − ${eur(price)} = ${eur(r2(pays - price))}.` };
   }
   const sits = [['Je ruilt je pen tegen een gum van je buurman','Directe ruil'],['Je koopt een broodje en betaalt met je pas','Indirecte ruil'],['Je geeft een appel en krijgt een banaan terug','Directe ruil'],['Je bestelt een game en betaalt met iDEAL','Indirecte ruil'],['Je helpt de buren en zij helpen jou met huiswerk','Directe ruil'],['Je betaalt contant voor een ijsje','Indirecte ruil']];
@@ -1235,6 +1236,117 @@ DAY_DEFS[2] = {
       answer: () => state.bank, tip: r => 'Nieuw saldo = oud saldo + ontvangsten − uitgaven.', hint:'Gebruik: oud saldo + ontvangsten − uitgaven.',
       explain: r => { const st = (state.dayStart[2] || {bank:0}).bank, inn = (r.bankLog || []).filter(x => x > 0).reduce((a, b) => a + b, 0), out = -(r.bankLog || []).filter(x => x < 0).reduce((a, b) => a + b, 0); return `${eur(st)} + ${eur(inn)} − ${eur(out)} = ${eur(state.bank)}.`; } },
     { t:'trainer', kind:'dag2', intro:'Goed gedaan! Nog tijd over? In de rekentrainer oefen je afronden op 5 cent, wisselgeld, saldo berekenen en directe of indirecte ruil. Elke 5 goede sommen is 1 extra ster.' }
+  ]
+};
+
+TRAINERS.dag3 = () => {
+  const type = rnd(1, 5);
+  if (type === 1){ // procent van een bedrag
+    const p = [10, 20, 25, 50, 75][rnd(0, 4)], tot = rnd(2, 40) * (p === 25 || p === 75 ? 4 : 2) / 2;
+    const a = r2(p / 100 * tot);
+    return { q:`Hoeveel is <b>${p}%</b> van <b>${eur(tot)}</b>?`, a, why:`Stap 2: ${p} ÷ 100 = ${String(p / 100).replace('.', ',')}. Stap 3: ${String(p / 100).replace('.', ',')} × ${eur(tot)} = ${eur(a)}.` };
+  }
+  if (type === 2){ // korting
+    const p = [10, 20, 25, 50][rnd(0, 3)], tot = rnd(4, 60) * (p === 25 ? 2 : 1) / 2 * 2;
+    const k = r2(p / 100 * tot), a = r2(tot - k);
+    return { q:`Een broek kost ${eur(tot)}. Je krijgt ${p}% korting. Wat betaal je nu?`, a, why:`Korting: ${p}% van ${eur(tot)} = ${eur(k)}. Je betaalt ${eur(tot)} − ${eur(k)} = ${eur(a)}.` };
+  }
+  if (type === 3){
+    const l = [['Brood','Basisbehoefte'],['Een winterjas','Basisbehoefte'],['Een dak boven je hoofd','Basisbehoefte'],['Drinkwater','Basisbehoefte'],['Een spelcomputer','Overige behoefte'],['Een bioscoopkaartje','Overige behoefte'],['Snoep','Overige behoefte'],['Een pretparkbezoek','Overige behoefte']];
+    const [t, a] = l[rnd(0, l.length - 1)];
+    return { q:`${t}: basisbehoefte of overige behoefte?`, opts:['Basisbehoefte','Overige behoefte'], a, why:'Basisbehoeften heb je echt nodig om te kunnen leven: eten, drinken, kleding en woonruimte. De rest zijn overige behoeften.' };
+  }
+  if (type === 4){
+    const l = [['Een kapper knipt je haar','Dienst'],['Je koopt een patatje','Goed'],['De fietsenmaker plakt je band','Dienst'],['Je koopt een schrift','Goed'],['Je krijgt bijles wiskunde','Dienst'],['Je koopt nieuwe schoenen','Goed'],['De tandarts controleert je gebit','Dienst'],['Je koopt een fiets','Goed']];
+    const [t, a] = l[rnd(0, l.length - 1)];
+    return { q:`${t}. Is dat een goed of een dienst?`, opts:['Goed','Dienst'], a, why:'Goederen zijn tastbaar: je kunt ze aanraken. Een dienst is niet tastbaar: iemand doet iets voor jou.' };
+  }
+  const l = [['Een airfryer','Gebruiksgoed'],['Aardappelen','Verbruiksgoed'],['Een fiets','Gebruiksgoed'],['Benzine','Verbruiksgoed'],['Een wasmachine','Gebruiksgoed'],['Wasmiddel','Verbruiksgoed'],['Een laptop','Gebruiksgoed'],['Tandpasta','Verbruiksgoed']];
+  const [t, a] = l[rnd(0, l.length - 1)];
+  return { q:`${t}: gebruiksgoed of verbruiksgoed?`, opts:['Gebruiksgoed','Verbruiksgoed'], a, why:'Een verbruiksgoed is snel op (je verbruikt het). Een gebruiksgoed gebruik je lange tijd en vaak.' };
+};
+
+DAY_DEFS[3] = {
+  title:'Heb je dit echt nodig?',
+  after:'Volgende keer ben je jarig! Je koopt een koptelefoon. Maar welke? En wat als hij kapotgaat…',
+  steps: () => [
+    { t:'recap', items:[
+      { q:'Je betaalt met je bankpas. Met welk soort geld betaal je dan?', o:['Giraal geld','Chartaal geld','Directe ruil'], a:'Giraal geld', why:'Met je bankpas betaal je met het geld op je bankrekening: giraal geld.' },
+      { q:'Je moet € 3,62 betalen en je betaalt contant. Hoeveel betaal je?', o:['€ 3,60','€ 3,65','€ 3,62'], a:'€ 3,60', why:'Eindigt op 1 of 2: afronden naar beneden op 0. Dus € 3,60.' } ] },
+    { t:'say', who:'neef', text:'Welkom bij dag 3! Vandaag ontdek je dat niet alle behoeften even belangrijk zijn. En je gaat zelf iets maken…' },
+    { t:'say', who:'karin', moment:'Maandag 07:30', text:'Je zakgeld staat weer op je rekening. Maar wacht eens… wat is er met je schoenen? De zool laat los! Nieuwe schoenen kosten € 40,00. Ik betaal € 35,00 als jij € 5,00 bijlegt.', btn:'Hmm…',
+      effect: () => addMoney('bank', ZAKGELD) },
+    { t:'choice', who:'me', moment:'Maandagpauze', text:'Nadja laat de nieuwe uitbreiding van onze game zien: € 4,99. Als ik die koop, kan ik geen € 5,00 bijleggen voor schoenen…', options:[
+      { label:'€ 5,00 bijleggen voor nieuwe schoenen', cost:5.00, pay:'auto', happy:3, flag:'schoenen', reply:{ who:'karin', text:'Verstandig! Zaterdag gaan we samen schoenen kopen.' } },
+      { label:'De game-uitbreiding kopen', cost:4.99, pay:'auto', happy:12, flag:'game', reply:{ who:'nadja', text:'Yes! Vanavond samen spelen!' } } ] },
+    { t:'teach', word:'Basisbehoeften', def:'Alles wat je echt nodig hebt om te kunnen leven, zoals eten, drinken, kleding en woonruimte.', intro:'Schoenen of een game: wat heb je echt nodig?', ex:'Schoenen zijn kleding. Die heb je echt nodig: een basisbehoefte.' },
+    { t:'say', who:'neef', text:'Alles wat je niet echt nodig hebt om te leven, maar wel graag wilt, noemen we overige behoeften. Denk aan een game, een telefoon of een bioscoopkaartje. Slim: eerst zorgen voor je basisbehoeften, dan pas de rest.', note:{ word:'Overige behoeften', def:'Behoeften die je niet echt nodig hebt om te leven, maar wel graag wilt, zoals een game of een bioscoopkaartje. Eerst je basisbehoeften, dan de rest.' } },
+    { t:'sort', key:'d3_basis', title:'Basis of overig?', who:'neef', seconds:60, left:'Basisbehoefte', right:'Overige behoefte',
+      intro:'Minigame! Heb je het echt nodig om te leven (basisbehoefte), of wil je het vooral graag (overige behoefte)?',
+      after:'Eten, drinken, kleding en woonruimte zijn basisbehoeften. Games, snoep en uitjes zijn overige behoeften.',
+      items:[ {t:'Brood',side:'l',e:'🍞'},{t:'Drinkwater',side:'l',e:'💧'},{t:'Een winterjas',side:'l',e:'🧥'},{t:'Een huis',side:'l',e:'🏠'},{t:'Schoenen',side:'l',e:'👟'},{t:'Groente',side:'l',e:'🥦'},{t:'Een warm bed',side:'l',e:'🛏️'},
+              {t:'Een game',side:'r',e:'🎮'},{t:'Een bioscoopkaartje',side:'r',e:'🎟️'},{t:'Snoep',side:'r',e:'🍬'},{t:'Een pretpark',side:'r',e:'🎢'},{t:'Een concertkaartje',side:'r',e:'🎤'},{t:'Een spelcomputer',side:'r',e:'🕹️'},{t:'Een game-skin',side:'r',e:'✨'} ] },
+    { t:'clock', from:{d:0,h:12,m:15}, to:{d:2,h:13,m:30}, msgs:['Dinsdag: het regent de hele dag.','Woensdag: je fietst naar school. Pssst… je band loopt leeg.','Woensdagmiddag.'] },
+    { t:'say', who:'me', moment:'Woensdag', if: r => !r.flags.schoenen, text:'Door het gat in mijn schoen heb ik de hele dag natte sokken. Bah! Misschien had ik die schoenen toch moeten regelen…', effect: () => addHappy(-10) },
+    { t:'choice', who:'me', moment:'Woensdagmiddag', text:'Mijn fietsband is lek! Hoe los ik dat op?', options:[
+      { label:'Zelf plakken met een plaksetje', cost:2.50, pay:'auto', happy:4, flag:'plakken', reply:{ who:'me', text:'Het duurde een uur en ik had zwarte handen, maar het is gelukt! Ik heb € 5,50 bespaard.' } },
+      { label:'Naar de fietsenmaker', cost:8.00, pay:'auto', happy:6, flag:'fietsenmaker', reply:{ who:'me', text:'De fietsenmaker had hem in tien minuten gemaakt. Makkelijk, maar wel duur.' } },
+      { label:'Karin vragen om samen te plakken (zij heeft nog een plaksetje)', happy:2, flag:'samen', reply:{ who:'karin', text:'Kom maar, ik laat zien hoe het moet. Een plaksetje gaat lang mee… tot het op is!' } } ] },
+    { t:'teach', word:'Goederen', def:'Tastbare producten, voorwerpen die je kunt aanraken.', intro:'Een plaksetje, schoenen, een patatje: dat kun je allemaal vastpakken.', ex:'Het plaksetje en je nieuwe schoenen zijn goederen.' },
+    { t:'teach', word:'Diensten', def:'Niet-tastbare producten. Iemand voorziet in jouw behoefte door iets voor jou te doen.', intro:'En wat doet de fietsenmaker?', ex:'De fietsenmaker plakt je band. Hij doet iets voor jou: dat is een dienst. Net als de kapper of de tandarts.' },
+    { t:'say', who:'neef', text:'Er zijn twee soorten goederen. Een plaksetje of een broodje is snel op: dat is een verbruiksgoed. Een fiets of een schooltas gebruik je lang en vaak: dat is een gebruiksgoed.', note:{ word:'Gebruiksgoederen en verbruiksgoederen', def:'Verbruiksgoed: is snel op, je verbruikt het (broodje, benzine, plaksetje). Gebruiksgoed: gebruik je lang en vaak (fiets, schooltas, airfryer).' } },
+    { t:'teach', word:'Zelfvoorziening', def:'Zelf iets maken waarmee je in je eigen behoeften kunt voorzien.', intro:'Zelf je band plakken heeft ook een naam.', ex:'Zelf plakken is zelfvoorziening. Daarvoor heb je vooral tijd nodig. Naar de fietsenmaker gaan is consumeren: daarvoor heb je vooral geld nodig.' },
+    { t:'sort', key:'d3_goeddienst', title:'Goed of dienst?', who:'neef', seconds:60, left:'Goed', right:'Dienst',
+      intro:'Minigame! Kun je het aanraken (goed), of doet iemand iets voor jou (dienst)?',
+      after:'Goederen zijn tastbaar. Bij een dienst doet iemand iets voor jou.',
+      items:[ {t:'Een patatje',side:'l',e:'🍟'},{t:'Een schrift',side:'l',e:'📓'},{t:'Een fiets',side:'l',e:'🚲'},{t:'Een plaksetje',side:'l',e:'🩹'},{t:'Schoenen',side:'l',e:'👟'},{t:'Een appel',side:'l',e:'🍎'},{t:'Een telefoon',side:'l',e:'📱'},
+              {t:'Knippen bij de kapper',side:'r',e:'💇'},{t:'Band plakken bij de fietsenmaker',side:'r',e:'🔧'},{t:'Controle bij de tandarts',side:'r',e:'🦷'},{t:'Rijles',side:'r',e:'🚗'},{t:'Een busrit',side:'r',e:'🚌'},{t:'Bijles wiskunde',side:'r',e:'📚'},{t:'Oppassen op je zusje',side:'r',e:'👶'} ] },
+    { t:'clock', from:{d:2,h:13,m:30}, to:{d:4,h:12,m:15}, msgs:['Donderdag: Cees hangt een nieuw bord op. "PATAT NU € 2,60".','Vrijdag: er hangt een tweede bord naast…','"VANDAAG 25% KORTING!"'] },
+    { t:'say', who:'cees', moment:'Vrijdagpauze', text:'Vandaag 25% korting op patat! Normaal € 2,60. Hoeveel je betaalt? Reken maar uit!' },
+    { t:'say', who:'neef', text:'Rekenen met procenten gaat zo. Voorbeeld: 20% van € 15,00. Stap 1: maak er een som van: 20% van € 15,00 = … Stap 2: maak van het percentage een decimaal getal: 20 ÷ 100 = 0,20. Stap 3: vermenigvuldig met het totaal: 0,20 × € 15,00 = € 3,00.', note:{ word:'Rekenen met procenten', def:'Getal = percentage ÷ 100 × totaal. Stap 1: maak er een som van (20% van € 15,00). Stap 2: percentage ÷ 100 (20 ÷ 100 = 0,20). Stap 3: keer het totaal (0,20 × € 15,00 = € 3,00).' } },
+    { t:'q', practice:true, moment:'Reken mee', who:'cees', kind:'num', id:'d3_korting', text:'Hoeveel korting krijg je? 25% van € 2,60 = …', answer:0.65,
+      tip:'Stap 2: 25 ÷ 100 = 0,25. Stap 3: 0,25 × 2,60 = …', hint:'Gebruik de drie stappen: 25 ÷ 100 = 0,25, en dan keer € 2,60.', explain:'0,25 × € 2,60 = € 0,65 korting.' },
+    { t:'q', practice:true, moment:'Reken mee', who:'cees', kind:'num', id:'d3_nieuweprijs', text:'De patat kost € 2,60 en je krijgt € 0,65 korting. Wat betaal je nu?', answer:1.95,
+      tip:'Prijs − korting = wat je betaalt.', hint:'€ 2,60 − € 0,65 = …', explain:'€ 2,60 − € 0,65 = € 1,95.' },
+    { t:'choice', who:'cees', moment:'Vrijdagpauze', text:'Nou? Een patatje voor € 1,95?', options:[
+      { label:'Ja, lekker!', cost:1.95, pay:'auto', happy:8, flag:'patat', reply:{ who:'cees', text:'Alsjeblieft! Zo goedkoop krijg je hem nooit meer. Nou ja… tot de volgende actie.' } },
+      { label:'Nee, ik heb nog genoeg gegeten', reply:{ who:'cees', text:'Jammer! Je mist wat.' } } ] },
+    { t:'clock', from:{d:4,h:12,m:15}, to:{d:5,h:11,m:0}, msgs: [ 'Vrijdagavond: Karin pakt een nieuwe airfryer uit.', 'Zaterdagochtend.' ] },
+    { t:'say', who:'me', moment:'Zaterdag', if: r => r.flags.schoenen, text:'Eerst met Karin naar de schoenenwinkel. Nieuwe schoenen! Droge sokken!', effect: () => addHappy(6) },
+    { t:'choice', who:'karin', moment:'Zaterdag 11:00', text:'Kijk, mijn nieuwe airfryer! Zin om zelf patat te bakken? Dan moet je wel zelf aardappelen en olie kopen: € 1,49.', options:[
+      { label:'Ja, ik bak zelf patat!', cost:1.49, pay:'auto', happy:10, flag:'bakken', reply:{ who:'karin', text:'Schillen, snijden, een beetje olie erover… Mmm! Dit is minstens zo lekker als bij Cees!' } },
+      { label:'Nee, ik ga liever naar het strand met vrienden', happy:6, reply:{ who:'karin', text:'Prima! Dan bak ik morgen zelf patat. Ik maak een bakje voor je klaar voor maandag.' } } ] },
+    { t:'say', who:'neef', text:'Zelf patat bakken is zelfvoorziening. Kijk ook naar de spullen: de airfryer gebruik je jarenlang (gebruiksgoed), de aardappelen en olie zijn na één keer op (verbruiksgoed).' },
+    { t:'sort', key:'d3_gebruik', title:'Gebruik of verbruik?', who:'neef', seconds:60, left:'Gebruiksgoed', right:'Verbruiksgoed',
+      intro:'Minigame! Gebruik je het lang en vaak (gebruiksgoed) of is het snel op (verbruiksgoed)?',
+      after:'Een gebruiksgoed gaat lang mee. Een verbruiksgoed is op als je het gebruikt hebt.',
+      items:[ {t:'Een airfryer',side:'l',e:'🍳'},{t:'Een fiets',side:'l',e:'🚲'},{t:'Een laptop',side:'l',e:'💻'},{t:'Een wasmachine',side:'l',e:'🧺'},{t:'Een koptelefoon',side:'l',e:'🎧'},{t:'Een spelcomputer',side:'l',e:'🕹️'},{t:'Een schooltas',side:'l',e:'🎒'},
+              {t:'Aardappelen',side:'r',e:'🥔'},{t:'Frituurolie',side:'r',e:'🫒'},{t:'Benzine',side:'r',e:'⛽'},{t:'Shampoo',side:'r',e:'🧴'},{t:'Brood',side:'r',e:'🍞'},{t:'Tandpasta',side:'r',e:'🪥'},{t:'Een plaksetje',side:'r',e:'🩹'} ] },
+    { t:'clock', from:{d:5,h:11,m:0}, to:{d:6,h:19,m:0}, msgs:['Zaterdagmiddag: nog wat patat over.','Zondagavond: je doet wat patat in een bakje voor morgen.'] },
+    { t:'say', who:'nadja', moment:'Maandagpauze', text:'Wat heb jij daar? Zelfgebakken patat? Mag ik proeven? … Wauw! Dit is lekkerder dan bij Cees!' },
+    { t:'say', who:'cees', text:'Hé! Wat hoor ik daar? Lekkerder dan Cees Patat? Dat bestaat niet!' },
+    { t:'say', who:'nadja', text:'Ik geef mijn zakgeld trouwens heel anders uit dan jij. Ik spaar voor paardrijles en koop bijna nooit patat. En mijn broer van 17 geeft alles uit aan zijn scooter.' },
+    { t:'say', who:'neef', text:'Iedereen heeft andere behoeften. Dat komt door hoeveel geld je hebt, je leeftijd, je gender (jongen, meisje of anders), waar je woont en je smaak.', note:{ word:'Waarom behoeften verschillen', def:'Behoeften verschillen door: geld (hoeveel je kunt uitgeven), leeftijd, gender, woonplaats en smaak.' } },
+    { t:'say', who:'neef', text:'Tijd voor de vragen! Vijf stuks, en fout betekent nog één kans.', btn:'Start de vragen' },
+    { t:'q', nr:1, id:'d3_basis', text:'Welke van deze is een basisbehoefte?', answer:'a', options:[
+      { v:'a', l:'Een winterjas' }, { v:'b', l:'Een spelcomputer' }, { v:'c', l:'Een bioscoopkaartje' }, { v:'d', l:'Een game-skin' } ],
+      explain:'Kleding heb je echt nodig om te kunnen leven. Een winterjas is dus een basisbehoefte.' },
+    { t:'q', nr:2, id:'d3_dienst', text:'De fietsenmaker plakt je band. Wat koop je dan?', answer:'a', options:[
+      { v:'a', l:'Een dienst' }, { v:'b', l:'Een goed' }, { v:'c', l:'Een verbruiksgoed' }, { v:'d', l:'Zelfvoorziening' } ],
+      explain:'De fietsenmaker doet iets voor jou. Dat is niet tastbaar: een dienst.' },
+    { t:'q', nr:3, id:'d3_gebruik', text:'Karin gebruikt haar airfryer jarenlang. Wat voor goed is de airfryer?', answer:'a', options:[
+      { v:'a', l:'Een gebruiksgoed' }, { v:'b', l:'Een verbruiksgoed' }, { v:'c', l:'Een dienst' }, { v:'d', l:'Een basisbehoefte' } ],
+      explain:'Iets wat je lang en vaak gebruikt, is een gebruiksgoed.' },
+    { t:'q', nr:4, id:'d3_zelf', text:'Jij bakt zelf patat in de airfryer. Is dat consumeren of zelfvoorziening?', answer:'a', options:[
+      { v:'a', l:'Zelfvoorziening, want je maakt zelf iets voor je eigen behoefte' }, { v:'b', l:'Consumeren, want je eet de patat zelf op' }, { v:'c', l:'Zelfvoorziening, want patat is een basisbehoefte' }, { v:'d', l:'Consumeren, want de airfryer is een gebruiksgoed' } ],
+      explain:'Je maakt de patat zelf om in je eigen behoefte te voorzien: zelfvoorziening.' },
+    { t:'q', nr:5, id:'d3_procent', kind:'num',
+      text: r => { if (!r.pct){ const b = state.bank >= 1 ? state.bank : ZAKGELD; r.pct = { p:[10, 20, 50][rnd(0, 2)], b, own: state.bank >= 1 }; } return `Rekenen! ${r.pct.own ? `Op je bankrekening staat nu ${eur(r.pct.b)}.` : `Je zakgeld is ${eur(r.pct.b)}.`} Je wilt ${r.pct.p}% daarvan sparen voor later. Hoeveel euro is dat? (Rond af op hele centen.)`; },
+      answer: r => r2(r.pct.p / 100 * r.pct.b),
+      tip: r => `Stap 2: ${r.pct.p} ÷ 100 = ${String(r.pct.p / 100).replace('.', ',')}. Stap 3: ${String(r.pct.p / 100).replace('.', ',')} × ${eur(r.pct.b)} = …`,
+      hint:'Gebruik de drie stappen: percentage ÷ 100, en dat keer het bedrag.',
+      explain: r => `${String(r.pct.p / 100).replace('.', ',')} × ${eur(r.pct.b)} = ${eur(r2(r.pct.p / 100 * r.pct.b))}.` },
+    { t:'trainer', kind:'dag3', intro:'Goed gedaan! Nog tijd over? In de rekentrainer oefen je procenten, korting, basis- of overige behoeften, goederen en diensten. Elke 5 goede sommen is 1 extra ster.' }
   ]
 };
 
