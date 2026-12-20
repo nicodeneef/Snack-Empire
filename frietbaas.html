@@ -189,6 +189,28 @@ h1{font-size:40px} h2{font-size:28px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:var(--limoen);border:3px solid var(--donker);border-radius:999px;padding:4px 14px;font-weight:900}
 
+
+/* spiekbriefje */
+#notes{position:fixed;top:96px;right:16px;width:270px;max-height:calc(100vh - 116px);overflow:auto;background:#FFFBEA;border:3px solid var(--donker);border-radius:20px;box-shadow:0 7px 0 rgba(20,48,31,.18);padding:14px;z-index:4}
+#notes h3{font-family:'Lilita One',sans-serif;font-weight:400;font-size:22px;margin:0 0 4px}
+#notes .nsub{font-size:13px;color:var(--midden);font-weight:800;margin-bottom:8px}
+.ncard{background:#fff;border:2px solid var(--donker);border-radius:12px;padding:8px 10px;margin-top:8px}
+.ncard b{font-family:'Lilita One',sans-serif;font-weight:400;font-size:17px;color:var(--knop)}
+.ncard div{font-size:14px;font-weight:700;line-height:1.35}
+.ncard.new{box-shadow:0 0 0 4px var(--limoen);animation:slidein .5s}
+@keyframes slidein{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+#notes details{margin-top:10px} #notes summary{font-weight:900;cursor:pointer;color:var(--midden)}
+#notesBtn{position:fixed;right:16px;bottom:16px;z-index:6;display:none}
+#notesClose{display:none}
+@media (min-width:1200px){ body.notes-on main{margin-left:auto;margin-right:300px} }
+@media (max-width:1199px){
+  #notes{display:none;top:auto;bottom:80px;right:12px;left:12px;width:auto;max-height:60vh}
+  #notes.open{display:block}
+  #notesBtn.avail{display:inline-block}
+  #notesClose{display:inline-block}
+}
+#notes.off, #notesBtn.off{display:none!important}
+
 </style>
 </head>
 <body>
@@ -203,6 +225,7 @@ h1{font-size:40px} h2{font-size:28px}
   </div>
 </div>
 <main><canvas id="scene" width="420" height="80" class="hidden"></canvas><div id="app"></div></main>
+<aside id="notes" class="off" aria-label="Spiekbriefje met begrippen"></aside><button class="btn small off" id="notesBtn">📒 Begrippen</button>
 <footer>Van Zakgeld tot Frietbaas · economie klas 2 · Gemini College Lekkerkerk</footer>
 
 <script>
@@ -351,6 +374,31 @@ const scene = (() => {
   };
 })();
 
+
+// ===================== SPIEKBRIEFJE =====================
+const notes = {
+  render(highlight){
+    const el = $('notes'); if (!el || !state) return;
+    const all = state.learnedAll || {};
+    const today = run ? (run.learned || []) : [];
+    const todayCards = today.map(w => all[w] ? `<div class="ncard ${w === highlight ? 'new' : ''}"><b>${esc(w)}</b><div>${all[w].def}</div></div>` : '').join('');
+    const earlier = Object.entries(all).filter(([w]) => !today.includes(w));
+    el.innerHTML = `<div class="row" style="margin:0;justify-content:space-between"><h3>📒 Spiekbriefje</h3><button class="btn ghost small" id="notesClose">Sluit</button></div>
+      <div class="nsub">${run ? 'Begrippen van vandaag' : 'Alle begrippen'}</div>
+      ${run ? (todayCards || '<div class="small">Zodra meneer De Neef iets uitlegt, komt het hier te staan.</div>') : ''}
+      ${earlier.length ? (run ? `<details><summary>Eerder geleerd (${earlier.length})</summary>${earlier.map(([w, v]) => `<div class="ncard"><b>${esc(w)}</b><div>${v.def}</div></div>`).join('')}</details>` : earlier.map(([w, v]) => `<div class="ncard"><b>${esc(w)}</b><div>${v.def}</div></div>`).join('')) : ''}`;
+    const c = $('notesClose'); if (c) c.onclick = () => el.classList.remove('open');
+    $('notesBtn').textContent = '📒 Begrippen (' + Object.keys(all).length + ')';
+  },
+  show(v){
+    const has = state && Object.keys(state.learnedAll || {}).length > 0;
+    $('notes').classList.toggle('off', !v || !has); $('notesBtn').classList.toggle('off', !v || !has);
+    $('notesBtn').classList.toggle('avail', !!(v && has));
+    if (!v) $('notes').classList.remove('open');
+    document.body.classList.toggle('notes-on', !!(v && has));
+  }
+};
+
 // ===================== SESSIE EN OPSLAAN =====================
 let session = { student:null, pin:null, trial:false };
 let state = null;
@@ -419,7 +467,7 @@ function updateMeters(){
 
 // ===================== INLOGGEN =====================
 function showLogin(){
-  stopSpeak(); state = null; run = null; updateMeters(); $('who').textContent = ''; scene.show(false);
+  stopSpeak(); state = null; run = null; updateMeters(); $('who').textContent = ''; scene.show(false); notes.show(false);
   app().innerHTML = `
   <div class="card">
     <h1>Van zakgeld tot <span class="a">Frietbaas</span></h1>
@@ -478,7 +526,7 @@ async function openMenu(){
   if (state.avatar === null || state.avatar === undefined){ return startDay(1); }
   const opens = await Promise.all(DAYS.map(d => isOpen(d.n)));
   const built = { 1:true };
-  run = null; updateMeters(); scene.show(true);
+  run = null; updateMeters(); scene.show(true); notes.show(true); notes.render();
   const ch1 = DAYS.reduce((t, d) => t + ((state.days[d.n] || {}).bestStars || 0), 0);
   const recs = state.records || {};
   const bestGame = Object.values(recs).reduce((m, v) => Math.max(m, v), 0);
@@ -530,6 +578,7 @@ function nextStep(){
   if (step.if && !step.if(run)) return nextStep();
   window.scrollTo({ top:0, behavior:'smooth' });
   scene.show(['say','teach','choice','clock','fn','recap'].includes(step.t));
+  notes.show(['say','teach','choice','clock','fn','sort','change','trainer'].includes(step.t) && !step.noNotes); notes.render();
   updateMeters();
   STEP[step.t](step);
 }
@@ -563,6 +612,8 @@ const STEP = {
       <div class="def">${s.def}</div>${s.ex ? `<div class="ex">${txt(s.ex)}</div>` : ''}<div class="row" style="margin-top:8px">${readBtn(text + ' ' + (txt(s.ex) || ''), 'm')}</div></div>
       <div class="row"><button class="btn" id="go">Ik snap het</button></div></div>`;
     run.learned = run.learned || []; if (!run.learned.includes(s.word)) run.learned.push(s.word);
+    state.learnedAll = state.learnedAll || {}; state.learnedAll[s.word] = { def: s.def, dag: run.day };
+    notes.show(true); notes.render(s.word);
     readDelay('go', s.def + ' ' + (txt(s.ex) || '') + ' ' + (txt(s.intro) || ''));
     $('go').onclick = nextStep;
   },
@@ -659,7 +710,7 @@ function finishDay(){
   if (!state.days[next]) state.dayStart[next] = { cash: state.cash, bank: state.bank, happy: 50, hasBank: state.hasBank };
   saveNow(); updateMeters();
   const learned = (run.learned || []).map(w => `<span class="chip">${w}</span>`).join('');
-  scene.show(false);
+  scene.show(false); notes.show(false);
   const msg = stars === 3 ? 'Topdag! Slim met je geld én goed geleerd.' : stars === 2 ? 'Mooie dag! Nog net iets beter kan.' : stars === 1 ? 'Je bent op weg. Speel de dag gerust nog een keer.' : 'Dat ging nog niet zo goed. Speel de dag nog een keer: je hoogste score telt.';
   app().innerHTML = `<div class="report-head">
       <div class="moment" style="background:var(--geel);color:var(--donker)">Dagrapport</div>
@@ -1092,7 +1143,7 @@ DAY_DEFS[1] = {
 // ===================== BEGELEIDER =====================
 let teacher = null;
 function showTeacherLogin(){
-  scene.show(false);
+  scene.show(false); notes.show(false);
   app().innerHTML = `<div class="card"><h2>Begeleider of docent</h2>
     <p class="sub">Vul je begeleiderssleutel in. Je ziet daarna alleen je eigen klas.</p>
     <label for="tKey">Sleutel</label><input type="password" id="tKey" autocomplete="off">
@@ -1151,6 +1202,7 @@ function alertBox(html){
   d.querySelector('button').onclick = () => d.remove(); document.body.appendChild(d);
 }
 
+$('notesBtn').onclick = () => { notes.render(); $('notes').classList.toggle('open'); };
 showLogin();
 </script>
 </body>
