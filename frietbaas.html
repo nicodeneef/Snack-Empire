@@ -114,7 +114,8 @@ footer{text-align:center;color:var(--midden);font-size:13px;padding:20px}
 @media (max-width:560px){h1{font-size:26px}.face{width:72px;height:72px;flex-basis:72px}.bubble .text{font-size:18px}}
 
 /* ============ GAME-STIJL ============ */
-body{background:#E4F4D6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M0 40L40 0' stroke='%23D2EBBE' stroke-width='10'/%3E%3C/svg%3E")}
+html,body{min-height:100%}
+html,body{background:#E4F4D6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M0 40L40 0' stroke='%23D2EBBE' stroke-width='10'/%3E%3C/svg%3E")}
 h1,h2,.logo,.term .word,.day .n,.moment,.btn,.hud-val,.banner,.tile .v{font-family:'Lilita One',Nunito,sans-serif;font-weight:400;letter-spacing:.01em}
 h1{font-size:40px} h2{font-size:28px}
 .card{border:3px solid var(--donker);border-radius:22px;box-shadow:0 7px 0 rgba(20,48,31,.18);background:#fff}
@@ -191,25 +192,28 @@ h1{font-size:40px} h2{font-size:28px}
 
 
 /* spiekbriefje */
-#notes{position:fixed;top:96px;right:16px;width:270px;max-height:calc(100vh - 116px);overflow:auto;background:#FFFBEA;border:3px solid var(--donker);border-radius:20px;box-shadow:0 7px 0 rgba(20,48,31,.18);padding:14px;z-index:4}
-#notes h3{font-family:'Lilita One',sans-serif;font-weight:400;font-size:22px;margin:0 0 4px}
-#notes .nsub{font-size:13px;color:var(--midden);font-weight:800;margin-bottom:8px}
-.ncard{background:#fff;border:2px solid var(--donker);border-radius:12px;padding:8px 10px;margin-top:8px}
+.npanel{position:fixed;top:96px;width:250px;max-height:calc(100vh - 116px);overflow:auto;background:#FFFBEA;border:3px solid var(--donker);border-radius:20px;box-shadow:0 7px 0 rgba(20,48,31,.18);padding:12px;z-index:4}
+#notesL{left:14px} #notesR{right:14px;background:#EEF8FF}
+.npanel h3{font-family:'Lilita One',sans-serif;font-weight:400;font-size:21px;margin:0 0 2px}
+.npanel .nsub{font-size:13px;color:var(--midden);font-weight:800;margin-bottom:6px}
+.ncard{background:#fff;border:2px solid var(--donker);border-radius:12px;padding:7px 10px;margin-top:7px}
 .ncard b{font-family:'Lilita One',sans-serif;font-weight:400;font-size:17px;color:var(--knop)}
-.ncard div{font-size:14px;font-weight:700;line-height:1.35}
+#notesR .ncard b{color:#1B6FB5}
+.ncard div{font-size:14px;font-weight:700;line-height:1.33}
 .ncard.new{box-shadow:0 0 0 4px var(--limoen);animation:slidein .5s}
-@keyframes slidein{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
-#notes details{margin-top:10px} #notes summary{font-weight:900;cursor:pointer;color:var(--midden)}
+@keyframes slidein{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.npanel details{margin-top:8px} .npanel summary{font-weight:900;cursor:pointer;color:var(--midden)}
 #notesBtn{position:fixed;right:16px;bottom:16px;z-index:6;display:none}
-#notesClose{display:none}
-@media (min-width:1200px){ body.notes-on main{margin-left:auto;margin-right:300px} }
-@media (max-width:1199px){
-  #notes{display:none;top:auto;bottom:80px;right:12px;left:12px;width:auto;max-height:60vh}
-  #notes.open{display:block}
+.nclose{display:none}
+@media (min-width:1280px){ body.notes-on main{max-width:calc(100vw - 560px)} }
+@media (max-width:1279px){
+  .npanel{display:none;top:auto;bottom:80px;right:12px;left:12px;width:auto;max-height:42vh}
+  #notesL{bottom:calc(42vh + 92px)}
+  body.notes-open .npanel{display:block}
   #notesBtn.avail{display:inline-block}
-  #notesClose{display:inline-block}
+  .nclose{display:inline-block}
 }
-#notes.off, #notesBtn.off{display:none!important}
+.npanel.off, #notesBtn.off{display:none!important}
 
 </style>
 </head>
@@ -225,7 +229,7 @@ h1{font-size:40px} h2{font-size:28px}
   </div>
 </div>
 <main><canvas id="scene" width="420" height="80" class="hidden"></canvas><div id="app"></div></main>
-<aside id="notes" class="off" aria-label="Spiekbriefje met begrippen"></aside><button class="btn small off" id="notesBtn">📒 Begrippen</button>
+<aside id="notesL" class="npanel off" aria-label="Spiekbriefje: begrippen"></aside><aside id="notesR" class="npanel off" aria-label="Spiekbriefje: uitleg en regels"></aside><button class="btn small off" id="notesBtn">📒 Begrippen</button>
 <footer>Van Zakgeld tot Frietbaas · economie klas 2 · Gemini College Lekkerkerk</footer>
 
 <script>
@@ -376,30 +380,36 @@ const scene = (() => {
 
 
 // ===================== SPIEKBRIEFJE =====================
-function addNote(word, def){
+function addNote(word, def, type){
   run.learned = run.learned || []; if (!run.learned.includes(word)) run.learned.push(word);
-  state.learnedAll = state.learnedAll || {}; state.learnedAll[word] = { def, dag: run.day };
+  state.learnedAll = state.learnedAll || {}; state.learnedAll[word] = { def, dag: run.day, type: type || 'uitleg' };
   notes.show(true); notes.render(word);
 }
 const notes = {
-  render(highlight){
-    const el = $('notes'); if (!el || !state) return;
-    const all = state.learnedAll || {};
+  panel(id, type, title, sub, empty, highlight){
+    const el = $(id); const all = state.learnedAll || {};
     const today = run ? (run.learned || []) : [];
-    const todayCards = today.map(w => all[w] ? `<div class="ncard ${w === highlight ? 'new' : ''}"><b>${esc(w)}</b><div>${all[w].def}</div></div>` : '').join('');
-    const earlier = Object.entries(all).filter(([w]) => !today.includes(w));
-    el.innerHTML = `<div class="row" style="margin:0;justify-content:space-between"><h3>📒 Spiekbriefje</h3><button class="btn ghost small" id="notesClose">Sluit</button></div>
-      <div class="nsub">${run ? 'Begrippen van vandaag' : 'Alle begrippen'}</div>
-      ${run ? (todayCards || '<div class="small">Zodra meneer De Neef iets uitlegt, komt het hier te staan.</div>') : ''}
-      ${earlier.length ? (run ? `<details><summary>Eerder geleerd (${earlier.length})</summary>${earlier.map(([w, v]) => `<div class="ncard"><b>${esc(w)}</b><div>${v.def}</div></div>`).join('')}</details>` : earlier.map(([w, v]) => `<div class="ncard"><b>${esc(w)}</b><div>${v.def}</div></div>`).join('')) : ''}`;
-    const c = $('notesClose'); if (c) c.onclick = () => el.classList.remove('open');
-    $('notesBtn').textContent = '📒 Begrippen (' + Object.keys(all).length + ')';
+    const mine = Object.entries(all).filter(([w, v]) => (v.type || 'begrip') === type);
+    const now = mine.filter(([w]) => today.includes(w)), earlier = mine.filter(([w]) => !today.includes(w));
+    const card = ([w, v]) => `<div class="ncard ${w === highlight ? 'new' : ''}"><b>${esc(w)}</b><div>${v.def}</div></div>`;
+    el.innerHTML = `<div class="row" style="margin:0;justify-content:space-between"><h3>${title}</h3><button class="btn ghost small nclose">Sluit</button></div>
+      <div class="nsub">${sub}</div>
+      ${run ? (now.map(card).join('') || `<div class="small">${empty}</div>`) : ''}
+      ${earlier.length ? (run ? `<details><summary>Eerder geleerd (${earlier.length})</summary>${earlier.map(card).join('')}</details>` : earlier.map(card).join('')) : ''}`;
+    el.querySelector('.nclose').onclick = () => document.body.classList.remove('notes-open');
+    el.dataset.count = mine.length;
+  },
+  render(highlight){
+    if (!state) return;
+    this.panel('notesL', 'begrip', '📒 Begrippen', run ? 'Uit het boek, van vandaag' : 'Alle begrippen', 'Zodra meneer De Neef een begrip uitlegt, komt het hier.', highlight);
+    this.panel('notesR', 'uitleg', '💡 Uitleg en regels', run ? 'Om te onthouden' : 'Alle uitleg en regels', 'Uitleg en rekenregels komen hier.', highlight);
+    $('notesBtn').textContent = '📒 Spiekbriefje (' + Object.keys(state.learnedAll || {}).length + ')';
   },
   show(v){
     const has = state && Object.keys(state.learnedAll || {}).length > 0;
-    $('notes').classList.toggle('off', !v || !has); $('notesBtn').classList.toggle('off', !v || !has);
-    $('notesBtn').classList.toggle('avail', !!(v && has));
-    if (!v) $('notes').classList.remove('open');
+    ['notesL', 'notesR'].forEach(id => $(id).classList.toggle('off', !v || !has));
+    $('notesBtn').classList.toggle('off', !v || !has); $('notesBtn').classList.toggle('avail', !!(v && has));
+    if (!v) document.body.classList.remove('notes-open');
     document.body.classList.toggle('notes-on', !!(v && has));
   }
 };
@@ -618,7 +628,7 @@ const STEP = {
       <div class="def">${s.def}</div>${s.ex ? `<div class="ex">${txt(s.ex)}</div>` : ''}<div class="row" style="margin-top:8px">${readBtn(text + ' ' + (txt(s.ex) || ''), 'm')}</div></div>
       <div class="row"><button class="btn" id="go">Ik snap het</button></div></div>`;
     run.learned = run.learned || []; if (!run.learned.includes(s.word)) run.learned.push(s.word);
-    state.learnedAll = state.learnedAll || {}; state.learnedAll[s.word] = { def: s.def, dag: run.day };
+    state.learnedAll = state.learnedAll || {}; state.learnedAll[s.word] = { def: s.def, dag: run.day, type: 'begrip' };
     notes.show(true); notes.render(s.word);
     readDelay('go', s.def + ' ' + (txt(s.ex) || '') + ' ' + (txt(s.intro) || ''));
     $('go').onclick = nextStep;
@@ -1208,7 +1218,7 @@ function alertBox(html){
   d.querySelector('button').onclick = () => d.remove(); document.body.appendChild(d);
 }
 
-$('notesBtn').onclick = () => { notes.render(); $('notes').classList.toggle('open'); };
+$('notesBtn').onclick = () => { notes.render(); document.body.classList.toggle('notes-open'); };
 showLogin();
 </script>
 </body>
