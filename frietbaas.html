@@ -90,6 +90,26 @@ th,td{border-bottom:1px solid var(--mint);padding:7px 8px;text-align:left;vertic
 th{font-weight:900;background:var(--bg)}
 .toggle{display:inline-flex;align-items:center;gap:6px;margin:4px 12px 4px 0;font-weight:800}
 .small{font-size:14px;color:var(--midden)}
+
+.clockwrap{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.week{display:flex;gap:6px;margin:8px 0 14px}
+.week span{flex:1;text-align:center;font-weight:900;padding:6px 0;border-radius:8px;background:var(--mint);color:var(--midden);font-size:14px;transition:background .4s,color .4s}
+.week span.past{background:var(--icoon);color:var(--wit)}
+.week span.now{background:var(--geel);color:var(--donker)}
+.ticker{font-weight:800;color:var(--midden);min-height:54px;font-size:18px}
+.ticker div{animation:fadein .5s}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.game{background:#fff;border:3px solid var(--knop);border-radius:18px;padding:18px;text-align:center}
+.game .item{font-size:30px;font-weight:900;margin:18px 0;min-height:44px}
+.game .bins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.game .bin{min-height:80px;font-size:20px;font-weight:900;border-radius:14px;border:3px solid var(--midden);background:var(--bg);color:var(--donker)}
+.game .bin:hover{background:var(--mint)}
+.game .bar{height:10px;background:var(--mint);border-radius:999px;overflow:hidden}
+.game .bar i{display:block;height:100%;background:var(--geel);width:100%;transition:width 1s linear}
+.game .stat{display:flex;justify-content:space-between;font-weight:900;margin-bottom:8px}
+.flash-good{animation:fg .35s} .flash-bad{animation:fb .35s}
+@keyframes fg{0%{background:#C8F0D6}100%{background:#fff}} @keyframes fb{0%{background:#F9C9C9}100%{background:#fff}}
+.waiting{opacity:.55}
 footer{text-align:center;color:var(--midden);font-size:13px;padding:20px}
 @media (max-width:560px){h1{font-size:26px}.face{width:72px;height:72px;flex-basis:72px}.bubble .text{font-size:18px}}
 </style>
@@ -350,6 +370,7 @@ const STEP = {
     app().innerHTML = `${progressBar()}<div class="card">${s.moment ? `<div class="moment">${s.moment}</div>` : ''}${sayHtml(s.who, txt(s.text))}
       <div class="row"><button class="btn" id="go">${s.btn || 'Verder'}</button></div></div>`;
     if (s.effect) s.effect(run, state);
+    readDelay('go', txt(s.text));
     $('go').onclick = nextStep;
   },
   teach(s){
@@ -359,6 +380,7 @@ const STEP = {
       <div class="def">${s.def}</div>${s.ex ? `<div class="ex">${txt(s.ex)}</div>` : ''}<div class="row" style="margin-top:8px">${readBtn(text + ' ' + (txt(s.ex) || ''), 'm')}</div></div>
       <div class="row"><button class="btn" id="go">Ik snap het</button></div></div>`;
     run.learned = run.learned || []; if (!run.learned.includes(s.word)) run.learned.push(s.word);
+    readDelay('go', s.def + ' ' + (txt(s.ex) || '') + ' ' + (txt(s.intro) || ''));
     $('go').onclick = nextStep;
   },
   choice(s){
@@ -448,7 +470,7 @@ function finishDay(){
   const prev = state.days[d] || {};
   const better = !prev.done || score >= (prev.bestScore || 0);
   state.days[d] = { done:true, bestScore: Math.max(score, prev.bestScore || 0), bestStars: Math.max(stars, prev.bestStars || 0),
-    bestQuiz: Math.max(run.quiz.points, prev.bestQuiz || 0), last:{ score, stars, quiz:run.quiz.points, happy:Math.round(state.happy), left:r2(left), keuzes:run.log }, plays:(prev.plays || 0) + 1 };
+    bestQuiz: Math.max(run.quiz.points, prev.bestQuiz || 0), bonus: Math.max(run.bonus || 0, prev.bonus || 0), games: run.games || prev.games || [], last:{ score, stars, quiz:run.quiz.points, happy:Math.round(state.happy), left:r2(left), keuzes:run.log }, plays:(prev.plays || 0) + 1 };
   // startstand van de volgende dag = eindstand van deze dag (alleen als die dag nog niet gespeeld is of dit de laatst gespeelde dag is)
   const next = d + 1;
   if (!state.days[next]) state.dayStart[next] = { cash: state.cash, bank: state.bank, happy: 50, hasBank: state.hasBank };
@@ -465,7 +487,9 @@ function finishDay(){
       <table><tr><th>Vragen goed</th><td>${run.quiz.points} van ${run.quiz.max} punten</td></tr>
       <tr><th>Geld over</th><td>${eur(left)}</td></tr>
       <tr><th>Blijheid</th><td>${Math.round(state.happy)} van 100</td></tr>
-      <tr><th>Score</th><td>${score} van 100</td></tr></table>
+      <tr><th>Score</th><td>${score} van 100</td></tr>
+      ${run.bonus ? `<tr><th>Extra sterren (rekentrainer)</th><td><span class="stars" style="font-size:20px">${'★'.repeat(run.bonus)}</span></td></tr>` : ''}
+      ${(run.games || []).map(g => `<tr><th>Minigame</th><td>${g.score} punten (${g.good} goed)</td></tr>`).join('')}</table>
     </div>
     <div class="card"><h2>Dit heb je vandaag geleerd</h2><ul>${learned}</ul>${def.after ? `<p>${def.after}</p>` : ''}</div>
     <div class="row"><button class="btn" id="go">Naar het menu</button></div>`;
@@ -480,6 +504,186 @@ function confetti(){
     c.appendChild(p); setTimeout(() => { p.style.top = '110%'; p.style.transform = `rotate(${Math.random()*720}deg)`; }, 30); }
   document.body.appendChild(c); setTimeout(() => c.remove(), 2800);
 }
+
+
+// ===================== LEESTIJD =====================
+function readDelay(btnId, text){
+  const b = $(btnId); if (!b) return;
+  const words = String(text || '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+  const ms = clamp(words * 170, 1500, 6000);
+  const label = b.textContent; b.disabled = true; b.classList.add('waiting');
+  setTimeout(() => { if (b.isConnected){ b.disabled = false; b.classList.remove('waiting'); b.textContent = label; } }, ms);
+}
+
+// ===================== WEEKKLOK =====================
+const WEEKDAYS = ['ma','di','wo','do','vr','za','zo'];
+function clockSvg(h, m){
+  const ha = ((h % 12) + m / 60) * 30, ma = m * 6;
+  return `<svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+    <circle cx="60" cy="60" r="54" fill="#fff" stroke="#14301F" stroke-width="6"/>
+    ${[...Array(12)].map((_, i) => `<rect x="58" y="10" width="4" height="${i % 3 ? 7 : 12}" fill="#14301F" transform="rotate(${i * 30} 60 60)"/>`).join('')}
+    <rect id="hH" x="57" y="30" width="6" height="32" rx="3" fill="#14301F" transform="rotate(${ha} 60 60)"/>
+    <rect id="hM" x="58.5" y="16" width="3" height="46" rx="1.5" fill="#22B45E" transform="rotate(${ma} 60 60)"/>
+    <circle cx="60" cy="60" r="5" fill="#F2C230"/></svg>`;
+}
+STEP.clock = function(s){
+  const from = s.from, to = s.to; // {d:0..6, h, m}
+  const steps = 40; let k = 0;
+  const total = (to.d - from.d) * 24 * 60 + (to.h - from.h) * 60 + (to.m - from.m);
+  const msgs = (typeof s.msgs === 'function' ? s.msgs(run, state) : s.msgs) || [];
+  app().innerHTML = `${progressBar()}<div class="card"><div class="moment">De week gaat verder…</div>
+    <div class="week">${WEEKDAYS.map((w, i) => `<span id="wd${i}" class="${i < from.d ? 'past' : i === from.d ? 'now' : ''}">${w}</span>`).join('')}</div>
+    <div class="clockwrap"><div id="clk">${clockSvg(from.h, from.m)}</div><div style="flex:1;min-width:220px"><div class="small">Ondertussen…</div><div class="ticker" id="tick"></div></div></div>
+    <div class="row"><button class="btn" id="go" disabled>Verder</button></div></div>`;
+  const dur = s.ms || 6500; const per = dur / steps; let mi = 0;
+  const showMsg = () => { if (mi < msgs.length){ $('tick').innerHTML = `<div>${msgs[mi++]}</div>`; } };
+  showMsg();
+  const iv = setInterval(() => {
+    if (!$('clk')){ clearInterval(iv); return; }
+    k++; const t = from.h * 60 + from.m + Math.round(total * k / steps);
+    const day = from.d + Math.floor(t / 1440), mins = ((t % 1440) + 1440) % 1440;
+    $('clk').innerHTML = clockSvg(Math.floor(mins / 60), mins % 60);
+    WEEKDAYS.forEach((w, i) => { const e = $('wd' + i); if (e) e.className = i < day ? 'past' : i === day ? 'now' : ''; });
+    if (msgs.length && k % Math.ceil(steps / msgs.length) === 0) showMsg();
+    if (k >= steps){ clearInterval(iv); $('go').disabled = false; $('go').focus(); }
+  }, per);
+  $('go').onclick = () => { clearInterval(iv); nextStep(); };
+};
+
+// ===================== MINIGAME: SORTEREN =====================
+// s: {title, intro, who, left, right, items:[{t, side:'l'|'r'}], seconds, key}
+STEP.sort = function(s){
+  app().innerHTML = `${progressBar()}<div class="card"><div class="moment">Minigame</div>${sayHtml(s.who || 'neef', s.intro)}
+    <div class="row"><button class="btn" id="start">Start ${esc(s.title)}</button></div></div>`;
+  readDelay('start', s.intro);
+  $('start').onclick = () => play();
+  const play = () => {
+    stopSpeak();
+    let time = s.seconds || 60, score = 0, streak = 0, good = 0, bad = 0, pool = shuffle(s.items), cur = null, ended = false;
+    const rec = (state.records = state.records || {})[s.key] || 0;
+    app().innerHTML = `<div class="game"><div class="stat"><span>⏱ <span id="gT">${time}</span> s</span><span>${esc(s.title)}</span><span>Punten <span id="gS">0</span></span></div>
+      <div class="bar"><i id="gBar"></i></div><div class="item" id="gItem"></div>
+      <div class="bins"><button class="bin" id="bL">◀ ${s.left}</button><button class="bin" id="bR">${s.right} ▶</button></div>
+      <p class="small">Tip: je kunt ook de pijltjestoetsen ◀ ▶ gebruiken. Record: ${rec} punten</p></div>`;
+    const next = () => { if (!pool.length) pool = shuffle(s.items); cur = pool.pop(); $('gItem').textContent = cur.t; };
+    const answer = side => {
+      if (ended || !cur) return;
+      const ok = side === cur.side; const g = document.querySelector('.game');
+      if (ok){ streak++; good++; score += 10 + Math.min(streak - 1, 5) * 2; } else { streak = 0; bad++; score = Math.max(0, score - 10); }
+      g.classList.remove('flash-good', 'flash-bad'); void g.offsetWidth; g.classList.add(ok ? 'flash-good' : 'flash-bad');
+      if (!ok) $('gItem').innerHTML = `<span style="color:var(--rood)">${esc(cur.t)} → ${cur.side === 'l' ? s.left : s.right}</span>`;
+      $('gS').textContent = score;
+      setTimeout(() => { if (!ended) next(); }, ok ? 150 : 900);
+    };
+    $('bL').onclick = () => answer('l'); $('bR').onclick = () => answer('r');
+    const key = e => { if (e.key === 'ArrowLeft') answer('l'); if (e.key === 'ArrowRight') answer('r'); };
+    document.addEventListener('keydown', key);
+    next();
+    const total = time;
+    const iv = setInterval(() => {
+      time--; if ($('gT')) $('gT').textContent = time; if ($('gBar')) $('gBar').style.width = (100 * time / total) + '%';
+      if (time <= 0){
+        clearInterval(iv); ended = true; document.removeEventListener('keydown', key);
+        const newRec = score > rec; if (newRec) state.records[s.key] = score;
+        addHappy(good >= 10 ? 4 : 0);
+        state.answers.push({ dag: run.day, vraag: s.key, goed: good, fout: bad, score, t: Date.now() });
+        run.games = run.games || []; run.games.push({ key:s.key, score, good, bad });
+        saveNow();
+        app().innerHTML = `<div class="card" style="text-align:center"><div class="moment">${esc(s.title)}</div>
+          <h1>${score} punten</h1><p class="sub">${good} goed · ${bad} fout${newRec ? ' · 🏆 Nieuw record!' : ''}</p>
+          ${s.after ? `<p>${s.after}</p>` : ''}
+          <div class="row" style="justify-content:center"><button class="btn ghost" id="again">Nog een keer</button><button class="btn" id="go">Verder</button></div></div>`;
+        $('again').onclick = play; $('go').onclick = nextStep;
+      }
+    }, 1000);
+  };
+};
+
+// ===================== REKENTRAINER =====================
+const TRAINERS = {};
+STEP.trainer = function(s){
+  const gen = TRAINERS[s.kind];
+  let good = 0, done = 0, bonus = 0;
+  const intro = () => {
+    app().innerHTML = `${progressBar()}<div class="card"><div class="moment">Rekentrainer</div>${sayHtml('neef', s.intro)}
+      <div class="row"><button class="btn" id="start">Start de rekentrainer</button><button class="btn ghost" id="skip">Overslaan</button></div></div>`;
+    readDelay('start', s.intro);
+    $('start').onclick = ask; $('skip').onclick = finish;
+  };
+  const header = () => `<div class="stat" style="display:flex;justify-content:space-between;font-weight:900"><span>Goed: ${good}</span><span>Extra sterren: <span class="stars" style="font-size:20px">${'★'.repeat(bonus)}${'☆'.repeat(3 - bonus)}</span></span></div>
+    <div class="small">Elke 5 goede sommen = 1 extra ster (maximaal 3). Je mag doorgaan zolang je wilt.</div>`;
+  const ask = () => {
+    const q = gen();
+    let body;
+    if (q.opts){
+      body = `<div class="opts">${shuffle(q.opts).map(o => `<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+    } else {
+      body = `<input type="text" id="tIn" inputmode="decimal" autocomplete="off" placeholder="bijv. 3,25"><div class="row"><button class="btn" id="tGo">Controleer</button></div>`;
+    }
+    app().innerHTML = `<div class="card">${header()}<h2 style="margin-top:12px">${q.q}</h2>${body}<div id="tFb"></div>
+      <div class="row"><button class="btn ghost small" id="stop">Stoppen met de rekentrainer</button></div></div>`;
+    const check = v => {
+      let ok;
+      if (q.opts) ok = v === q.a; else { const n = parseMoney(v); if (isNaN(n)){ $('tFb').innerHTML = '<div class="fb fout">Typ een bedrag, bijvoorbeeld 3,25.</div>'; return; } ok = Math.abs(n - q.a) < 0.005; }
+      done++; if (ok) good++;
+      if (ok && good % 5 === 0 && bonus < 3){ bonus++; }
+      app().querySelectorAll('.opt').forEach(b => { b.disabled = true; if (b.dataset.v === q.a) b.classList.add('goed'); });
+      if ($('tIn')){ $('tIn').disabled = true; $('tGo').disabled = true; }
+      $('tFb').innerHTML = `<div class="fb ${ok ? 'goed' : 'fout'}"><div class="head">${ok ? '✓ Goed!' : '✗ Niet goed.'}</div>${ok ? '' : (q.opts ? `Goed is: <b>${esc(q.a)}</b>. ` : `Goed is: <b>${eur(q.a)}</b>. `)}${q.why || ''}</div>
+        <div class="row"><button class="btn" id="nx">Volgende som</button></div>`;
+      $('nx').onclick = ask; $('nx').focus();
+    };
+    if (q.opts) app().querySelectorAll('.opt').forEach(b => b.onclick = () => check(b.dataset.v));
+    else { $('tIn').focus(); $('tIn').addEventListener('keydown', e => { if (e.key === 'Enter') check($('tIn').value); }); $('tGo').onclick = () => check($('tIn').value); }
+    $('stop').onclick = finish;
+  };
+  const finish = () => {
+    run.bonus = bonus;
+    state.answers.push({ dag: run.day, vraag: 'trainer_' + s.kind, goed: good, totaal: done, t: Date.now() });
+    nextStep();
+  };
+  intro();
+};
+
+// getallen in woorden (tot en met miljoenen), voor uitspreken
+function woorden(n){
+  const een = ['nul','een','twee','drie','vier','vijf','zes','zeven','acht','negen','tien','elf','twaalf','dertien','veertien','vijftien','zestien','zeventien','achttien','negentien'];
+  const tien = ['','','twintig','dertig','veertig','vijftig','zestig','zeventig','tachtig','negentig'];
+  const tot100 = x => x < 20 ? een[x] : (x % 10 ? een[x % 10] + (/[ee]$/.test(een[x % 10]) ? 'ën' : 'en') + tien[Math.floor(x / 10)] : tien[x / 10]);
+  const tot1000 = x => { const h = Math.floor(x / 100), r = x % 100; return (h ? (h > 1 ? een[h] : '') + 'honderd' : '') + (r ? tot100(r) : (h ? '' : 'nul')); };
+  if (n === 0) return 'nul';
+  const m = Math.floor(n / 1e6), d = Math.floor((n % 1e6) / 1000), r = n % 1000;
+  let out = '';
+  if (m) out += (m > 1 ? tot1000(m) + ' ' : 'een ') + 'miljoen ';
+  if (d) out += (d > 1 ? tot1000(d) : '') + 'duizend';
+  if (r) out += (d ? '' : '') + tot1000(r);
+  return out.trim().replace('nul', '');
+}
+function centWords(c){ return c ? woorden(c) : ''; }
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+TRAINERS.dag1 = () => {
+  const type = rnd(1, 4);
+  if (type === 1){ // bedrag uitspreken
+    const e = rnd(1, 60), c = rnd(1, 19) * 5;
+    const a = `${woorden(e)} euro ${centWords(c)}`;
+    const w1 = `${woorden(e)} komma ${centWords(c)} euro`, w2 = `${woorden(e)} euro en ${centWords(c)} cent euro`;
+    return { q:`Hoe spreek je <b>${eur(e + c / 100)}</b> uit?`, opts:[a, w1, w2], a, why:'Waar de komma staat, zeg je "euro".' };
+  }
+  if (type === 2){ // goed noteren
+    const e = rnd(1, 99), c = rnd(1, 99); const v = e + c / 100;
+    const a = eur(v), w1 = `${e},${c < 10 ? '0' + c : c} €`, w2 = `€ ${e}.${c < 10 ? '0' + c : c}`;
+    return { q:`Hoe noteer je <b>${woorden(e)} euro ${woorden(c)}</b> goed?`, opts:[a, w1, w2], a, why:'Euroteken vooraan, een komma tussen euro\'s en centen.' };
+  }
+  if (type === 3){ // wat heb je over
+    const start = [7.5, 10, 12.5, 15, 20][rnd(0, 4)], a1 = rnd(50, 450) / 100, a2 = rnd(50, 300) / 100;
+    return { q:`Je hebt ${eur(start)}. Je koopt iets van ${eur(a1)} en iets van ${eur(a2)}. Hoeveel heb je over?`, a: r2(start - a1 - a2), why:`${eur(start)} − ${eur(a1)} − ${eur(a2)} = ${eur(r2(start - a1 - a2))}.` };
+  }
+  // grote getallen
+  const n = [rnd(2, 9) * 1000 + rnd(0, 9) * 100, rnd(1, 9) * 1e6 + rnd(1, 9) * 1e5, rnd(10, 99) * 1000 + 500][rnd(0, 2)];
+  const a = eur(n).replace(',00', ',-');
+  const w1 = '€ ' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ',-', w2 = '€ ' + n + ',-';
+  return { q:`Hoe noteer je <b>${woorden(n)} euro</b>?`, opts:[a, w1, w2], a, why:'Bij duizendtallen en miljoenen zet je een punt.' };
+};
 
 // ===================== AVATAR KIEZEN =====================
 function chooseAvatar(){
@@ -524,30 +728,60 @@ DAY_DEFS[1] = {
   steps: () => [
     { t:'say', who:'neef', text:'Hallo! Ik ben meneer De Neef, jouw economieleraar. In dit spel ontdek je hoe economie werkt. Je begint gewoon als tweedeklasser met een beetje zakgeld. En wie weet… word je ooit de Frietbaas van het schoolplein!' },
     { t:'fn', if: () => state.avatar === null || state.avatar === undefined, run: chooseAvatar },
-    { t:'say', who:'karin', moment:'Maandagochtend', text:`Goedemorgen! Hier is je zakgeld voor deze week: <b>${eur(ZAKGELD)}</b>. Doe er iets verstandigs mee, hè?`, btn:'Dank je, mam!', effect: () => addMoney('cash', ZAKGELD) },
+    { t:'say', who:'neef', text:'Zo werkt het spel: je speelt steeds één schoolweek. Op een paar momenten in de week kies je wat je doet met je geld en je tijd. Bovenin zie je hoeveel geld je hebt en hoe blij je bent. Slim kiezen levert sterren op!' },
+    { t:'say', who:'karin', moment:'Maandag 07:30', text:`Goedemorgen! Hier is je zakgeld voor deze week: <b>${eur(ZAKGELD)}</b>. Doe er iets verstandigs mee, hè?`, btn:'Dank je, mam!', effect: () => addMoney('cash', ZAKGELD) },
     { t:'say', who:'me', text:'Zeven euro vijftig! Ik wil een patatje, die nieuwe skin in mijn game, naar de film met Nadja… en ik heb ook een nieuw schrift nodig.' },
     { t:'teach', word:'Behoeften', def:'Alles wat je nodig hebt of graag wilt hebben.', intro:'Al die dingen die jij wilt hebben of nodig hebt, hebben een naam.', ex:'Patat, een game-skin, een schrift en naar de film: het zijn allemaal behoeften.' },
     { t:'teach', word:'Economie', def:'Economie gaat over de behoeften die mensen hebben en hoe zij die kunnen vervullen.', intro:'En daarmee weet je ook meteen waar ons vak over gaat.', ex:'Het probleem: je hebt meer behoeften dan geld. Je moet dus kiezen. Kiezen is het hart van economie.' },
+    { t:'clock', from:{d:0,h:7,m:30}, to:{d:0,h:12,m:15}, msgs:['Je fietst naar school. Het regent een beetje.','Eerste uur: wiskunde. Je maag knort al.','Vanuit het raam zie je Cees zijn frituur aanzetten.','RIIING! Pauze!'] },
     { t:'choice', who:'cees', moment:'Maandagpauze', text:'Goeiemiddag! Wat mag het zijn? Patat is vers uit het vet!', options:[
       { label:'Een patatje', cost:2.50, happy:12, reply:{ who:'cees', text:'Alsjeblieft, met een toef mayo. Smakelijk!' } },
       { label:'Een frikandel', cost:2.00, happy:9, reply:{ who:'cees', text:'Eén frikandel, komt eraan!' } },
       { label:'Niets, ik spaar mijn geld', happy:-3, reply:{ who:'cees', text:'Hmpf. Morgen dan maar?' } } ] },
     { t:'teach', word:'Consumeren', def:'Goederen of diensten kopen voor je eigen behoeften. Wie consumeert, is een consument.', intro:'Bij de kraam van Cees gebeurde iets economisch.', ex: r => r.log.at(-1) && /Niets/.test(r.log.at(-1).keuze) ? 'Als jij bij Cees iets koopt, ben jij de consument.' : 'Jij kocht iets bij Cees voor je eigen behoefte. Jij was dus de consument.' },
     { t:'teach', word:'Producenten', def:'Winkels, webshops en bedrijven die iets maken of voor je doen.', intro:'En Cees? Die heeft ook een rol.', ex:'Cees bakt patat en verkoopt die: hij is een producent. Consumenten en producenten hebben elkaar nodig: jij wilt patat, Cees wil geld verdienen.' },
+    { t:'sort', key:'d1_consprod', title:'Consument of producent?', who:'neef', seconds:60, left:'Consument', right:'Producent',
+      intro:'Tijd voor een minigame! Je ziet steeds iemand of een bedrijf. Is het een consument of een producent? Klik zo snel mogelijk op de goede kant. Je hebt 60 seconden. Hoe meer goed achter elkaar, hoe meer punten!',
+      after:'Consumenten kopen iets voor hun eigen behoeften. Producenten maken iets of doen iets voor anderen.',
+      items:[ {t:'Jij koopt patat',side:'l'},{t:'Cees bakt patat',side:'r'},{t:'Karin doet boodschappen',side:'l'},{t:'De supermarkt',side:'r'},{t:'Een webshop',side:'r'},{t:'Nadja koopt een game',side:'l'},{t:'De kapper',side:'r'},{t:'Opa koopt een krant',side:'l'},{t:'De fietsenmaker',side:'r'},{t:'Jij bestelt online schoenen',side:'l'},{t:'De bakker',side:'r'},{t:'De buurvrouw koopt bloemen',side:'l'},{t:'De bioscoop',side:'r'},{t:'Jij koopt een bioscoopkaartje',side:'l'},{t:'De tandarts',side:'r'},{t:'Een klant in de snackbar',side:'l'} ] },
+    { t:'clock', from:{d:0,h:12,m:15}, to:{d:1,h:10,m:0}, msgs:['Na de pauze heb je nog drie lessen.','Thuis eet je pasta. Lekker!','Dinsdagochtend. Je loopt over het schoolplein…'] },
+    { t:'fn', run: () => { const lucky = Math.random() < 0.5; run.flags.lucky = lucky;
+        if (lucky){ addMoney('cash', 0.50); addHappy(3); } else { addMoney('cash', -Math.min(0.50, state.cash)); addHappy(-3); }
+        STEP.say({ who:'me', moment:'Dinsdag 10:00', text: lucky ? 'Hé, wat ligt daar? Een muntje van 50 cent! Niemand in de buurt… die mag ik houden.' : 'Oh nee! Er zit een gat in mijn jaszak. Ik ben 50 cent kwijt…' }); } },
+    { t:'clock', from:{d:1,h:10,m:0}, to:{d:2,h:13,m:30}, msgs:['Nadja appt: "Zin in woensdag? 🎬"','Meneer De Neef schrijft "keuzes maken" op het bord.','Woensdagmiddag: school is uit!'] },
     { t:'choice', who:'nadja', moment:'Woensdagmiddag', text:'Hé! Zullen we de stad in gaan? Er draait een nieuwe film, en jij wilde toch die nieuwe skin voor je game?', options:[
       { label:'De game-skin kopen', cost:4.99, happy:14, reply:{ who:'nadja', text:'Cool! Laat je straks zien hoe hij eruitziet?' } },
       { label:'Mee naar de film', cost:9.50, happy:16, reply:{ who:'nadja', text:'Gezellig! Popcorn moet je dan wel zelf betalen, hoor.' } },
       { label:'Alleen gezellig rondkijken', happy:5, reply:{ who:'nadja', text:'Ook leuk! Kijken kost niks.' } } ] },
     { t:'say', who:'neef', if: () => state.cash < 9.50, text:'Zag je dat? De film kon je niet betalen. Je hebt meer wensen dan geld. Daarom moet je kiezen: wat vind jij het belangrijkst?' },
+    { t:'clock', from:{d:2,h:13,m:30}, to:{d:3,h:15,m:0}, msgs:['Je kijkt thuis een serie.','Donderdag: gym. Je bent kapot.','Bij de bushalte staat Nadja. Ze kijkt in haar portemonnee…'] },
+    { t:'choice', who:'nadja', moment:'Donderdag 15:00', text:'Oeps… ik heb te weinig geld voor de bus. Mag ik € 1,00 van je lenen? Vrijdag krijg je het terug, echt!', options:[
+      { label:'Ja, ik leen haar € 1,00', cost:1.00, happy:3, flag:'lent', reply:{ who:'nadja', text:'Jij bent echt een vriendin… of vriend! Morgen krijg je het terug.' } },
+      { label:'Nee, sorry', happy:-2, reply:{ who:'nadja', text:'Oké… dan loop ik wel.' } } ] },
+    { t:'clock', from:{d:3,h:15,m:0}, to:{d:4,h:15,m:30}, msgs:['Vrijdag. Nog één schooldag tot het weekend!','In de pauze is het druk bij Cees.'] },
+    { t:'say', who:'nadja', if: r => r.flags.lent, moment:'Vrijdag', text:'Hier is je euro terug. Bedankt nog!', effect: () => addMoney('cash', 1.00) },
     { t:'choice', who:'neef', moment:'Vrijdag na school', text:'Vergeet niet: maandag heb je een nieuw schrift nodig voor mijn les. In de winkel kost dat € 1,95.', options:[
       { label:'Een schrift kopen', cost:1.95, happy:2, flag:'schrift', reply:{ who:'neef', text:'Netjes! Niet alle behoeften zijn even leuk, maar sommige zijn wel nodig.' } },
       { label:'Geen schrift kopen', reply:{ who:'me', text:'Ach, ik leen wel een blaadje van iemand…' } } ] },
-    { t:'choice', who:'karin', moment:'Zaterdag', text:'De buren vragen of je vandaag helpt in de tuin. Ze betalen je € 5,00. Maar Nadja vroeg ook of je meegaat naar het strand…', options:[
+    { t:'clock', from:{d:4,h:15,m:30}, to:{d:5,h:10,m:0}, msgs:['Vrijdagavond: pizza!','Zaterdagochtend. Je slaapt lekker uit.'] },
+    { t:'choice', who:'karin', moment:'Zaterdag 10:00', text:'De buren vragen of je vandaag helpt in de tuin. Ze betalen je € 5,00. Maar Nadja vroeg ook of je meegaat naar het strand…', options:[
       { label:'De buren helpen in de tuin', gain:5.00, happy:2, reply:{ who:'karin', text:'Wat goed van je! Hier zijn je vijf euro van de buren.' } },
       { label:'Met Nadja naar het strand', happy:12, reply:{ who:'nadja', text:'Wat een heerlijke dag!' } } ] },
     { t:'say', who:'neef', text:'Zie je? Niet alleen je geld is beperkt, ook je tijd. Je kunt niet tegelijk in de tuin werken én naar het strand. Ook dan moet je kiezen.' },
+    { t:'say', who:'neef', text:'En nog iets: sommige behoeften kun je helemaal niet kopen. Een dag met een vriendin op het strand, gezondheid, rust… daar betaal je niet voor. Kun jij ze herkennen?' },
+    { t:'sort', key:'d1_tekoop', title:'Te koop of niet te koop?', who:'neef', seconds:60, left:'Te koop', right:'Niet te koop',
+      intro:'Tweede minigame! Je ziet steeds een behoefte. Kun je die kopen, of niet? 60 seconden, zo snel mogelijk!',
+      after:'Je behoeften zijn niet allemaal te koop. Vriendschap, gezondheid en rust kun je niet in een winkel halen.',
+      items:[ {t:'Patat',side:'l'},{t:'Vriendschap',side:'r'},{t:'Gezondheid',side:'r'},{t:'Een game-skin',side:'l'},{t:'Een schrift',side:'l'},{t:'Een bioscoopkaartje',side:'l'},{t:'Liefde',side:'r'},{t:'Een goede nachtrust',side:'r'},{t:'Een nieuwe jas',side:'l'},{t:'Tijd met je familie',side:'r'},{t:'Een fiets',side:'l'},{t:'Een muziekabonnement',side:'l'},{t:'Rust',side:'r'},{t:'Plezier met vrienden',side:'r'},{t:'Een busabonnement',side:'l'},{t:'Een knuffel',side:'r'} ] },
+    { t:'clock', from:{d:5,h:10,m:0}, to:{d:6,h:20,m:0}, msgs:['Zondag: lekker niks doen.','Je tas staat al klaar voor maandag. Of niet…?'] },
     { t:'say', who:'neef', moment:'Maandag', if: r => !r.flags.schrift, text:'Waar is je schrift? Zonder schrift kun je vandaag niet goed meedoen. Jammer!', effect: () => addHappy(-8) },
+    { t:'say', who:'neef', moment:'Maandag', if: r => r.flags.schrift, text:'Mooi, je hebt je schrift bij je. Dan kunnen we beginnen!' },
     { t:'fn', run: priceBoard },
+    { t:'sort', key:'d1_kassa', title:'Kassa-check', who:'cees', seconds:45, left:'Goed genoteerd', right:'Fout genoteerd',
+      intro:'Je bent goed in prijzen! Help je me nog even met mijn kassabonnen? Je ziet steeds een bedrag. Staat het goed of fout genoteerd? 45 seconden!',
+      after:'Regels: euroteken vooraan, een komma voor de centen, altijd twee cijfers achter de komma (of ",-"), en een punt bij duizendtallen.',
+      items:[ {t:'€ 2,50',side:'l'},{t:'€ 12,35',side:'l'},{t:'€ 3,-',side:'l'},{t:'€ 0,95',side:'l'},{t:'€ 1.250,00',side:'l'},{t:'€ 17,50',side:'l'},{t:'€ 4,05',side:'l'},{t:'€ 65,-',side:'l'},
+              {t:'2,50 €',side:'r'},{t:'€ 2,5',side:'r'},{t:'€ 3.50',side:'r'},{t:'€ 0,9',side:'r'},{t:'12,35 €',side:'r'},{t:'€ 7.25',side:'r'},{t:'€ 17,5',side:'r'},{t:'4 euro 05',side:'r'} ] },
     { t:'say', who:'karin', text:'Wist je trouwens dat ik voor jou elk kwartaal kinderbijslag krijg? Dat geld komt van de overheid.' },
     { t:'say', who:'neef', text:'Precies. De overheid speelt ook een rol in de economie. Zij maakt wetten en regels, heft belasting en betaalt bijvoorbeeld kinderbijslag. Zo bepaalt de overheid mee hoeveel geld mensen te besteden hebben.' },
     { t:'say', who:'neef', text:'Nu ga ik kijken wat je hebt geleerd. Je krijgt vijf vragen. Fout? Dan krijg je nog één kans.', btn:'Start de vragen' },
@@ -563,9 +797,10 @@ DAY_DEFS[1] = {
     { t:'q', nr:4, id:'d1_overheid', text:'Wat doet de overheid in de economie?', answer:'a', options:[
       { v:'a', l:'Wetten en regels maken en belasting heffen' }, { v:'b', l:'Patat bakken op het schoolplein' }, { v:'c', l:'De prijzen in alle winkels bepalen' }, { v:'d', l:'Alle kinderen zakgeld geven' } ],
       explain:'De overheid maakt wetten en regels, heft belasting en betaalt bijvoorbeeld kinderbijslag.' },
-    { t:'q', nr:5, id:'d1_rekenen', kind:'num', text: r => `Rekenen! Deze week kreeg je ${eur(r.received)} en je gaf ${eur(r.spent)} uit. Hoeveel geld heb je nu over?`,
-      answer: r => r2(r.received - r.spent), tip: r => `Begin met wat je kreeg: ${eur(r.received)}. Haal daar af wat je uitgaf: ${eur(r.received)} − ${eur(r.spent)}.`,
-      hint:'Kijk ook even bovenin bij "Contant".', explain: r => `${eur(r.received)} − ${eur(r.spent)} = ${eur(r2(r.received - r.spent))}.` }
+    { t:'q', nr:5, id:'d1_rekenen', kind:'num', text: r => `Rekenen! Deze week kwam er in totaal ${eur(r.received)} bij en ging er ${eur(r.spent)} af. Hoeveel geld heb je nu over?`,
+      answer: r => r2(r.received - r.spent), tip: r => `Begin met wat erbij kwam: ${eur(r.received)}. Haal daar af wat eraf ging: ${eur(r.received)} − ${eur(r.spent)}.`,
+      hint:'Kijk ook even bovenin bij "Contant".', explain: r => `${eur(r.received)} − ${eur(r.spent)} = ${eur(r2(r.received - r.spent))}.` },
+    { t:'trainer', kind:'dag1', intro:'Goed gedaan! Heb je nog tijd over? Dan kun je in de rekentrainer extra sterren verdienen: bedragen uitspreken, goed noteren en uitrekenen wat je overhoudt. Elke 5 goede sommen is 1 extra ster.' }
   ]
 };
 
