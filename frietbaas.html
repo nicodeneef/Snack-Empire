@@ -538,7 +538,7 @@ async function openMenu(){
   const first = session.student.name.split(' ')[0];
   $('who').textContent = session.trial ? 'Proefspeler' : first; $('hudKlas').textContent = session.trial ? 'Proefmodus' : 'Klas ' + session.student.class; scene.show(true);
   updateMeters();
-  if (state.avatar === null || state.avatar === undefined){ return startDay(1); }
+  if ((state.avatar === null || state.avatar === undefined) && await isOpen(1)){ return startDay(1); }
   const opens = await Promise.all(DAYS.map(d => isOpen(d.n)));
   const built = { 1:true };
   run = null; updateMeters(); scene.show(true); notes.show(true); notes.render();
@@ -549,7 +549,7 @@ async function openMenu(){
   app().innerHTML = `
   <div class="card">
     <div class="profile">
-      <div class="big">${avatarSvg(state.avatar, 88)}</div>
+      <div class="big">${state.avatar === null || state.avatar === undefined ? '<div style="font-size:54px;text-align:center;line-height:88px">?</div>' : avatarSvg(state.avatar, 88)}</div>
       <div style="flex:1;min-width:200px">${sayHtml('neef', `Welkom terug, ${esc(first)}! ${nextDay ? `Vandaag speel je <b>dag ${nextDay.n}</b>. Succes!` : 'Kies een dag. Opnieuw spelen mag: je hoogste score telt.'}`)}</div>
     </div>
     <div class="tiles" style="margin-top:16px">
