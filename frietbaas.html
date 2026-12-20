@@ -215,6 +215,10 @@ h1{font-size:40px} h2{font-size:28px}
 }
 .npanel.off, #notesBtn.off{display:none!important}
 
+
+.game .item .ic{font-size:64px;line-height:1.1;margin-bottom:6px;filter:drop-shadow(0 3px 0 rgba(20,48,31,.15))}
+.game .item.icin .ic{animation:icPop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes icPop{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -808,6 +812,8 @@ STEP.clock = function(s){
 
 // ===================== MINIGAME: SORTEREN =====================
 // s: {title, intro, who, left, right, items:[{t, side:'l'|'r'}], seconds, key}
+const ICONS = {"Jij koopt patat": "🍟", "Cees bakt patat": "👨‍🍳", "Karin doet boodschappen": "🛒", "De supermarkt": "🏪", "Een webshop": "💻", "Nadja koopt een game": "🎮", "De kapper": "💇", "Opa koopt een krant": "📰", "De fietsenmaker": "🔧", "Jij bestelt online schoenen": "👟", "De bakker": "🥖", "De buurvrouw koopt bloemen": "💐", "De bioscoop": "🎬", "Jij koopt een bioscoopkaartje": "🎟️", "De tandarts": "🦷", "Een klant in de snackbar": "🍔", "Patat": "🍟", "Vriendschap": "🤝", "Gezondheid": "💪", "Een game-skin": "🎮", "Een schrift": "📓", "Een bioscoopkaartje": "🎟️", "Liefde": "❤️", "Een goede nachtrust": "😴", "Een nieuwe jas": "🧥", "Tijd met je familie": "👨‍👩‍👧", "Een fiets": "🚲", "Een muziekabonnement": "🎧", "Rust": "🧘", "Plezier met vrienden": "🥳", "Een busabonnement": "🚌", "Een knuffel": "🤗", "Goud": "🪙", "Euromunten": "🪙", "Bankbiljetten": "💶", "Zilver": "🥈", "Een briefje van 20 euro": "💶", "Een muntje van 50 cent": "🪙", "Verse vis": "🐟", "Een schaap": "🐑", "IJsjes": "🍦", "Een bos bloemen": "💐", "Tomaten": "🍅", "Een koe": "🐄", "Warme patat": "🍟", "Een taart": "🎂", "Een muntje van 2 euro": "🪙", "Een briefje van 10 euro": "💶", "Geld in je spaarpot": "🐷", "Contant betalen op de markt": "🧺", "Wisselgeld van Cees": "🪙", "Geld in je portemonnee": "👛", "Geld op je bankrekening": "🏦", "Betalen met je telefoon": "📱", "Pinnen bij Cees": "💳", "Betalen met iDEAL": "🛍️", "Een Tikkie betalen": "📲", "Je saldo in de bankapp": "📊"};
+const itemHtml = (it, fb) => `<div class="ic">${it.e || ICONS[it.t] || '🧾'}</div><div class="it">${fb || esc(it.t)}</div>`;
 STEP.sort = function(s){
   app().innerHTML = `${progressBar()}<div class="card"><div class="moment">Minigame</div>${sayHtml(s.who || 'neef', s.intro)}
     <div class="row"><button class="btn" id="start">Start ${esc(s.title)}</button></div></div>`;
@@ -821,13 +827,13 @@ STEP.sort = function(s){
       <div class="bar"><i id="gBar"></i></div><div class="item" id="gItem"></div>
       <div class="bins"><button class="bin" id="bL">◀ ${s.left}</button><button class="bin" id="bR">${s.right} ▶</button></div>
       <p class="small">Tip: je kunt ook de pijltjestoetsen ◀ ▶ gebruiken. Record: ${rec} punten</p></div>`;
-    const next = () => { if (!pool.length) pool = shuffle(s.items); cur = pool.pop(); $('gItem').textContent = cur.t; };
+    const next = () => { if (!pool.length) pool = shuffle(s.items); cur = pool.pop(); const g = $('gItem'); g.innerHTML = itemHtml(cur); g.classList.remove('icin'); void g.offsetWidth; g.classList.add('icin'); };
     const answer = side => {
       if (ended || !cur) return;
       const ok = side === cur.side; const g = document.querySelector('.game');
       if (ok){ streak++; good++; score += 10 + Math.min(streak - 1, 5) * 2; } else { streak = 0; bad++; score = Math.max(0, score - 10); }
       g.classList.remove('flash-good', 'flash-bad'); void g.offsetWidth; g.classList.add(ok ? 'flash-good' : 'flash-bad');
-      if (!ok) $('gItem').innerHTML = `<span style="color:var(--rood)">${esc(cur.t)} → ${cur.side === 'l' ? s.left : s.right}</span>`;
+      if (!ok) $('gItem').innerHTML = itemHtml(cur, `<span style="color:var(--rood)">${esc(cur.t)} → ${cur.side === 'l' ? s.left : s.right}</span>`);
       $('gS').textContent = score;
       setTimeout(() => { if (!ended) next(); }, ok ? 150 : 900);
     };
