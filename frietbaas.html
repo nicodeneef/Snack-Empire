@@ -376,6 +376,11 @@ const scene = (() => {
 
 
 // ===================== SPIEKBRIEFJE =====================
+function addNote(word, def){
+  run.learned = run.learned || []; if (!run.learned.includes(word)) run.learned.push(word);
+  state.learnedAll = state.learnedAll || {}; state.learnedAll[word] = { def, dag: run.day };
+  notes.show(true); notes.render(word);
+}
 const notes = {
   render(highlight){
     const el = $('notes'); if (!el || !state) return;
@@ -602,6 +607,7 @@ const STEP = {
     app().innerHTML = `${progressBar()}<div class="card">${s.moment ? `<div class="moment">${s.moment}</div>` : ''}${sayHtml(s.who, txt(s.text))}
       <div class="row"><button class="btn" id="go">${s.btn || 'Verder'}</button></div></div>`;
     if (s.effect) s.effect(run, state);
+    if (s.note) addNote(s.note.word, s.note.def);
     readDelay('go', txt(s.text));
     $('go').onclick = nextStep;
   },
@@ -1050,7 +1056,7 @@ function priceBoard(){
       app().querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.v === it.right) x.classList.add('goed'); });
       if (!ok) b.classList.add('fout');
       $('pFb').innerHTML = `<div class="fb ${ok ? 'goed' : 'fout'}"><div class="head">${ok ? '✓ Goed!' : '✗ Niet helemaal.'}</div>Regels: het euroteken staat vóór het bedrag, je schrijft altijd twee cijfers achter de komma, en bij hele euro's mag ook ",-".</div><div class="row"><button class="btn" id="pGo">Verder</button></div>`;
-      $('pGo').onclick = () => { k++; if (k < items.length) show(); else { addHappy(good === 3 ? 4 : 0); state.answers.push({ dag:1, vraag:'prijsbord', goed: good === 3, aantal: good, t: Date.now() }); nextStep(); } };
+      $('pGo').onclick = () => { k++; if (k < items.length) show(); else { addHappy(good === 3 ? 4 : 0); state.answers.push({ dag:1, vraag:'prijsbord', goed: good === 3, aantal: good, t: Date.now() }); addNote('Geldbedragen noteren', 'Euroteken vooraan, komma tussen euro\'s en centen, altijd twee cijfers achter de komma (of ",-"), punt bij duizendtallen. Voorbeeld: € 1.250,50. Uitspreken: € 12,35 = twaalf euro vijfendertig.'); nextStep(); } };
     });
   };
   show();
@@ -1103,8 +1109,8 @@ DAY_DEFS[1] = {
     { t:'choice', who:'karin', moment:'Zaterdag 10:00', text:'De buren vragen of je vandaag helpt in de tuin. Ze betalen je € 5,00. Maar Nadja vroeg ook of je meegaat naar het strand…', options:[
       { label:'De buren helpen in de tuin', gain:5.00, happy:2, reply:{ who:'karin', text:'Wat goed van je! Hier zijn je vijf euro van de buren.' } },
       { label:'Met Nadja naar het strand', happy:12, reply:{ who:'nadja', text:'Wat een heerlijke dag!' } } ] },
-    { t:'say', who:'neef', text:'Zie je? Niet alleen je geld is beperkt, ook je tijd. Je kunt niet tegelijk in de tuin werken én naar het strand. Ook dan moet je kiezen.' },
-    { t:'say', who:'neef', text:'En nog iets: sommige behoeften kun je helemaal niet kopen. Een dag met een vriendin op het strand, gezondheid, rust… daar betaal je niet voor. Kun jij ze herkennen?' },
+    { t:'say', who:'neef', text:'Zie je? Niet alleen je geld is beperkt, ook je tijd. Je kunt niet tegelijk in de tuin werken én naar het strand. Ook dan moet je kiezen.', note:{ word:'Keuzes maken', def:'Je hebt niet genoeg geld én tijd om in al je behoeften te voorzien. Daarom moet je kiezen.' } },
+    { t:'say', who:'neef', text:'En nog iets: sommige behoeften kun je helemaal niet kopen. Een dag met een vriendin op het strand, gezondheid, rust… daar betaal je niet voor. Kun jij ze herkennen?', note:{ word:'Niet alles is te koop', def:'Sommige behoeften kun je niet kopen, zoals vriendschap, gezondheid en rust.' } },
     { t:'sort', key:'d1_tekoop', title:'Te koop of niet te koop?', who:'neef', seconds:60, left:'Te koop', right:'Niet te koop',
       intro:'Tweede minigame! Je ziet steeds een behoefte. Kun je die kopen, of niet? 60 seconden, zo snel mogelijk!',
       after:'Je behoeften zijn niet allemaal te koop. Vriendschap, gezondheid en rust kun je niet in een winkel halen.',
@@ -1119,7 +1125,7 @@ DAY_DEFS[1] = {
       items:[ {t:'€ 2,50',side:'l'},{t:'€ 12,35',side:'l'},{t:'€ 3,-',side:'l'},{t:'€ 0,95',side:'l'},{t:'€ 1.250,00',side:'l'},{t:'€ 17,50',side:'l'},{t:'€ 4,05',side:'l'},{t:'€ 65,-',side:'l'},
               {t:'2,50 €',side:'r'},{t:'€ 2,5',side:'r'},{t:'€ 3.50',side:'r'},{t:'€ 0,9',side:'r'},{t:'12,35 €',side:'r'},{t:'€ 7.25',side:'r'},{t:'€ 17,5',side:'r'},{t:'4 euro 05',side:'r'} ] },
     { t:'say', who:'karin', text:'Wist je trouwens dat ik voor jou elk kwartaal kinderbijslag krijg? Dat geld komt van de overheid.' },
-    { t:'say', who:'neef', text:'Precies. De overheid speelt ook een rol in de economie. Zij maakt wetten en regels, heft belasting en betaalt bijvoorbeeld kinderbijslag. Zo bepaalt de overheid mee hoeveel geld mensen te besteden hebben.' },
+    { t:'say', who:'neef', text:'Precies. De overheid speelt ook een rol in de economie. Zij maakt wetten en regels, heft belasting en betaalt bijvoorbeeld kinderbijslag. Zo bepaalt de overheid mee hoeveel geld mensen te besteden hebben.', note:{ word:'Overheid', def:'Speelt een rol in de economie: maakt wetten en regels, heft belasting en betaalt bijvoorbeeld kinderbijslag.' } },
     { t:'say', who:'neef', text:'Nu ga ik kijken wat je hebt geleerd. Je krijgt vijf vragen. Fout? Dan krijg je nog één kans.', btn:'Start de vragen' },
     { t:'q', nr:1, id:'d1_behoeften', text:'Wat zijn behoeften?', answer:'a', options:[
       { v:'a', l:'Alles wat je nodig hebt of graag wilt hebben' }, { v:'b', l:'Alleen eten en drinken' }, { v:'c', l:'Alles wat je in een winkel koopt' }, { v:'d', l:'Het geld dat je elke week krijgt' } ],
