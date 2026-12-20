@@ -964,7 +964,7 @@ STEP.change = function(s){
     const next = () => {
       if (round >= rounds) return end();
       round++;
-      const price = rnd(30, 1800) * 5; const pays = [500, 1000, 2000].find(b => b > price) || 2000;
+      const price = rnd(10, 390) * 5; const pays = [500, 1000, 2000].find(b => b > price);
       const change = pays - price; let tray = [];
       const draw = () => {
         const sum = tray.reduce((a, b) => a + b, 0);
