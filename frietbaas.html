@@ -230,6 +230,11 @@ table.cmp{border-collapse:collapse;width:100%;font-size:15px}table.cmp th,table.
 .vtab{display:block;margin:10px auto}.vtab .vl{stroke:var(--donker);stroke-width:4;stroke-linecap:round}.vtab .va{fill:none;stroke:var(--knop);stroke-width:3}
 .vtab .vt{font:800 22px Nunito,sans-serif;fill:var(--donker);text-anchor:middle}.vtab .vo{font:800 18px Nunito,sans-serif;fill:var(--midden);text-anchor:middle}.vtab .vlab{font:400 24px 'Lilita One',sans-serif;fill:var(--geel);text-anchor:middle;stroke:var(--donker);stroke-width:.6}
 .vwrap{display:flex;justify-content:center}
+
+.spanel{background:#FFFBEA;border:3px solid var(--donker);border-radius:20px;box-shadow:0 7px 0 rgba(20,48,31,.18);padding:12px;margin:0 0 16px}
+.spanel h3{font-family:'Lilita One',sans-serif;font-weight:400;font-size:21px;margin:0 0 2px}.spanel .nsub{font-size:13px;color:var(--midden);font-weight:800;margin-bottom:6px}
+.srow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #E8D9A0}.srow .si{font-size:24px;line-height:1}.srow .st{font-weight:900;font-size:14px;color:var(--midden)}.srow .sv{font-weight:800}
+@media (min-width:1280px){ .spanel{position:fixed;right:14px;top:96px;width:250px;margin:0;z-index:4} body.study-on main{max-width:calc(100vw - 560px)} }
 </style>
 </head>
 <body>
@@ -546,7 +551,7 @@ const DAYS = [
   { n:5, title:'Checkpoint 1', par:'De grote zakgeldtest' }
 ];
 async function openMenu(){
-  stopSpeak();
+  stopSpeak(); document.body.classList.remove('study-on');
   app().innerHTML = `<div class="card"><h2>Laden…</h2></div>`;
   try { state = await loadState(); } catch(e){ console.error(e); app().innerHTML = `<div class="card"><h2>Je spel kon niet geladen worden.</h2><p>Controleer je internet en probeer het opnieuw.</p><button class="btn" onclick="openMenu()">Opnieuw</button></div>`; return; }
   if (!state) state = freshState();
@@ -1537,7 +1542,8 @@ DAY_DEFS[4] = {
 };
 
 // ===================== LEREN VOOR HET CHECKPOINT =====================
-const BLZ = { 1:'blz. 10–15', 2:'blz. 16–21', 3:'blz. 22–27', 4:'blz. 28–33' };
+const BLZ = { 1:'10–15', 2:'16–21', 3:'22–27', 4:'28–33' };
+const blzTxt = n => `Op bladzijde ${BLZ[n]} van je boek kun je hier meer over lezen.`;
 function studyItems(days){
   const out = [], seen = {};
   days.forEach(n => (DAY_DEFS[n] ? DAY_DEFS[n].steps() : []).forEach(s => {
@@ -1562,34 +1568,47 @@ async function openStudy(tab){
   tab = tab || 'lijst';
   app().innerHTML = `<div class="card noprint"><div class="banner">Leren voor het checkpoint <small>Telt niet mee voor sterren of cijfer</small></div>
     <div class="row" style="margin-top:12px">${tabs.map(([k, l]) => `<button class="btn small ${k === tab ? '' : 'ghost'}" data-tab="${k}" ${k === tab ? 'style="color:var(--donker);opacity:1"' : ''}>${l}</button>`).join('')}</div></div>
+    <aside id="spanel" class="spanel noprint" aria-label="Jouw scores"></aside>
     <div id="studyBody"></div>
     <div class="row noprint"><button class="btn ghost small" id="stBack">← Terug naar het menu</button></div>`;
+  document.body.classList.add('study-on'); studyPanel();
   app().querySelectorAll('[data-tab]').forEach(b => b.onclick = () => openStudy(b.dataset.tab));
-  $('stBack').onclick = () => { study = null; openMenu(); };
+  $('stBack').onclick = () => { study = null; document.body.classList.remove('study-on'); openMenu(); };
   ({ lijst:studyList, kaart:studyCards, spel:studyGame, reken:studyCalc, proef:studyTest })[tab]();
+}
+function studyPanel(){
+  const st = state.study || {}; const el = $('spanel'); if (!el) return;
+  const row = (icon, title, main, sub) => `<div class="srow"><div class="si">${icon}</div><div><div class="st">${title}</div><div class="sv">${main}</div>${sub ? `<div class="small">${sub}</div>` : ''}</div></div>`;
+  const k = st.kaartLast;
+  el.innerHTML = `<h3>📈 Jouw scores</h3><div class="nsub">Zo goed ben je al bezig</div>
+    ${row('🃏', 'Flitskaarten', k ? `${k.first} van ${k.total} meteen gekend` : 'Nog niet gedaan', k ? `Rondes afgemaakt: ${st.kaartRondes || 0}${st.kaartBest != null ? ` · beste: ${st.kaartBest} van ${k.total}` : ''}` : '')}
+    ${row('⚡', 'Begrippenspel', st.spelBest != null ? `Record: ${st.spelBest} punten` : 'Nog niet gedaan', st.spelLast != null ? `Laatste keer: ${st.spelLast} punten` : '')}
+    ${row('🧮', 'Rekenen', st.rekenDone ? `${st.rekenGood} van ${st.rekenDone} goed` : 'Nog niet gedaan', st.rekenDone ? `Dat is ${Math.round(100 * st.rekenGood / st.rekenDone)}% goed` : '')}
+    ${row('📝', 'Proeftoets', st.proefBest != null ? `Beste: ${st.proefBest} van 10` : 'Nog niet gedaan', st.proefLast != null ? `Laatste keer: ${st.proefLast} van 10` : '')}
+    <div class="small" style="margin-top:10px">${st.proefBest >= 7 ? '💪 Je bent klaar voor het checkpoint!' : 'Tip: haal bij de proeftoets minstens 7 van de 10.'}</div>`;
 }
 function studyList(){
   const it = study.items;
   $('studyBody').innerHTML = `<div class="card leerlijst"><div class="row noprint" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Leerlijst hoofdstuk 1</h2><button class="btn ghost small" onclick="window.print()">🖨️ Printen</button></div>
     <p class="small">Leer de begrippen en de uitleg. Weet je het niet zeker? Kijk dan in je boek op de bladzijden die erbij staan.</p>
     ${study.days.map(n => { const d = DAYS.find(x => x.n === n); const b = it.filter(x => x.dag === n && x.type === 'begrip'), u = it.filter(x => x.dag === n && x.type === 'uitleg');
-      return `<h3>${d.par} <span class="small">(${BLZ[n]})</span></h3>
+      return `<h3>${d.par}</h3><div class="small" style="margin-bottom:4px">📖 ${blzTxt(n)}</div>
       <div class="ll-k">Begrippen</div>${b.map(x => `<div class="ll"><b>${esc(x.word)}</b> – ${esc(x.def)}</div>`).join('')}
       ${u.length ? `<div class="ll-k">Uitleg en regels</div>${u.map(x => `<div class="ll"><b>${esc(x.word)}</b> – ${esc(x.def)}</div>`).join('')}` : ''}`; }).join('')}</div>`;
 }
 function studyCards(){
-  let deck = shuffle(study.items.filter(x => x.type === 'begrip')), known = 0; const total = deck.length;
+  let deck = shuffle(study.items.filter(x => x.type === 'begrip')), known = 0; const total = deck.length; const missed = new Set();
   const show = () => {
-    if (!deck.length){ $('studyBody').innerHTML = `<div class="card"><h2>🎉 Alle ${total} begrippen gekend!</h2><div class="row"><button class="btn" id="again">Nog een keer</button></div></div>`; $('again').onclick = studyCards; return; }
+    if (!deck.length){ const first = total - missed.size; state.study.kaartLast = { first, total }; state.study.kaartRondes = (state.study.kaartRondes || 0) + 1; if (state.study.kaartBest == null || first > state.study.kaartBest) state.study.kaartBest = first; saveNow(); studyPanel(); $('studyBody').innerHTML = `<div class="card"><h2>🎉 Alle ${total} begrippen gekend!</h2><p>${total - missed.size} van de ${total} wist je meteen.</p><div class="row"><button class="btn" id="again">Nog een keer</button></div></div>`; $('again').onclick = studyCards; return; }
     const c = deck[0];
     $('studyBody').innerHTML = `<div class="card"><div class="small">Gekend: ${known} van ${total} · nog ${deck.length} kaarten</div>
       <div class="flash" id="fc"><div class="fw">${esc(c.word)}</div><div class="small">Wat betekent dit? Denk eerst zelf na.</div></div>
       <div class="row" id="fcBtns"><button class="btn" id="turn">Draai om</button></div></div>`;
     $('turn').onclick = () => {
-      $('fc').innerHTML = `<div class="fw">${esc(c.word)}</div><div class="fd">${esc(c.def)}</div><div class="small">Dag ${c.dag} · ${BLZ[c.dag]}</div>`;
+      $('fc').innerHTML = `<div class="fw">${esc(c.word)}</div><div class="fd">${esc(c.def)}</div><div class="small">📖 ${blzTxt(c.dag)}</div>`;
       $('fcBtns').innerHTML = `<button class="btn" id="yes">✓ Wist ik</button><button class="btn ghost" id="no">↻ Nog oefenen</button>`;
       $('yes').onclick = () => { deck.shift(); known++; show(); };
-      $('no').onclick = () => { deck.shift(); deck.splice(Math.min(3, deck.length), 0, c); show(); };
+      $('no').onclick = () => { missed.add(c.word); deck.shift(); deck.splice(Math.min(3, deck.length), 0, c); show(); };
     };
   };
   show();
@@ -1615,7 +1634,7 @@ function studyGame(){
       });
     };
     const finish = () => {
-      const rec = pts > (state.study.spelBest || 0); if (rec){ state.study.spelBest = pts; saveNow(); }
+      const rec = pts > (state.study.spelBest || 0); if (rec) state.study.spelBest = pts; state.study.spelLast = pts; saveNow(); studyPanel();
       $('studyBody').innerHTML = `<div class="card"><h2>Tijd! ${pts} punten</h2><p>${rec ? '🏆 Nieuw record!' : `Jouw record: ${state.study.spelBest || 0} punten.`}</p><div class="row"><button class="btn" id="again">Nog een keer</button></div></div>`;
       $('again').onclick = studyGame;
     };
@@ -1632,7 +1651,7 @@ function studyCalc(){
       <div id="tFb"></div></div>`;
     const check = v => {
       let ok; if (q.opts) ok = v === q.a; else { const n = parseMoney(v); if (isNaN(n)){ $('tFb').innerHTML = '<div class="fb fout">Typ een bedrag, bijvoorbeeld 3,25.</div>'; return; } ok = Math.abs(n - q.a) < 0.005; }
-      done++; if (ok) good++;
+      done++; if (ok) good++; state.study.rekenDone = (state.study.rekenDone || 0) + 1; if (ok) state.study.rekenGood = (state.study.rekenGood || 0) + 1; studyPanel(); if (done % 5 === 0) saveNow();
       app().querySelectorAll('.opt').forEach(b => { b.disabled = true; if (b.dataset.v === q.a) b.classList.add('goed'); });
       if ($('tIn')){ $('tIn').disabled = true; $('tGo').disabled = true; }
       $('tFb').innerHTML = `<div class="fb ${ok ? 'goed' : 'fout'}"><div class="head">${ok ? '✓ Goed!' : '✗ Niet goed.'}</div>${ok ? '' : `Goed is: <b>${q.opts ? esc(q.a) : eur(q.a)}</b>. `}${q.why || ''}</div><div class="row"><button class="btn" id="nx">Volgende som</button></div>`;
@@ -1674,7 +1693,7 @@ function studyTest(){
   const done = () => {
     const s10 = Math.round(score / qs.length * 10);
     const rec = state.study.proefBest == null || s10 > state.study.proefBest;
-    state.study.proefLast = s10; if (rec) state.study.proefBest = s10; saveNow();
+    state.study.proefLast = s10; if (rec) state.study.proefBest = s10; saveNow(); studyPanel();
     $('studyBody').innerHTML = `<div class="card"><h2>Je had er ${score} van de ${qs.length} goed</h2><p>${s10 >= 7 ? '💪 Goed bezig!' : 'Blijf oefenen met de leerlijst en de flitskaarten.'} ${rec ? '🏆 Je beste score tot nu toe!' : `Je beste score: ${state.study.proefBest} van 10.`}</p></div>
       <div class="card"><div class="moment">Zo gaat een open vraag</div>
       <p>Bij het checkpoint krijg je ook <b>open vragen</b> over je eigen keuzes in het spel. Gebruik altijd het begrip en leg uit <b>waarom</b>.</p>
