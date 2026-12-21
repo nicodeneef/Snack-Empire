@@ -227,10 +227,8 @@ table.cmp{border-collapse:collapse;width:100%;font-size:15px}table.cmp th,table.
 .flash .fw{font-family:'Lilita One',sans-serif;font-size:32px;color:var(--donker)}.flash .fd{font-size:19px;font-weight:700;line-height:1.45}
 @media print{header,#hud,.hud,#scene,canvas,.npanel,#notesBtn,.noprint,footer{display:none!important}body,html{background:#fff!important}main{max-width:none!important}.card{box-shadow:none!important;border:none!important}}
 
-.vtab{border-collapse:separate;border-spacing:0;margin:12px 0;font-weight:800;font-size:18px}.vtab td{padding:6px 14px;text-align:center}
-.vtab tr:nth-child(2) td:not(.vh){background:var(--mint);border-top:3px solid var(--donker)}.vtab tr:nth-child(3) td:not(.vh){background:var(--wit);border-bottom:3px solid var(--donker);border-top:2px solid var(--donker)}
-.vtab tr:nth-child(2) td:not(.vh),.vtab tr:nth-child(3) td:not(.vh){border-left:3px solid var(--donker)}.vtab tr:nth-child(n+2) td:last-child{border-right:3px solid var(--donker)}.vtab{width:auto!important}.vtab td{border-bottom:none;min-width:90px}.vtab tr:nth-child(3) td:not(.vh){border-bottom:3px solid var(--donker)}
-.vtab .vh{font-family:'Lilita One',sans-serif;color:var(--midden);padding-right:8px}.vtab .vop{font-size:14px;color:var(--midden);text-align:left;padding:0 6px 2px}
+.vtab{display:block;margin:10px auto}.vtab .vl{stroke:var(--donker);stroke-width:4;stroke-linecap:round}.vtab .va{fill:none;stroke:var(--knop);stroke-width:3}
+.vtab .vt{font:800 22px Nunito,sans-serif;fill:var(--donker);text-anchor:middle}.vtab .vo{font:800 18px Nunito,sans-serif;fill:var(--midden);text-anchor:middle}.vtab .vlab{font:400 24px 'Lilita One',sans-serif;fill:var(--geel);text-anchor:middle;stroke:var(--donker);stroke-width:.6}
 .vwrap{display:flex;justify-content:center}
 </style>
 </head>
@@ -737,11 +735,24 @@ function vRoute(p){
   return [{ pct:100 }, { pct:1, op:'÷ 100' }, { pct:p, op:'× ' + p }];
 }
 function vE(v){ const k = Math.round(v * 1000) / 1000; return '€ ' + (Math.abs(Math.round(k * 100) - k * 100) < 1e-6 ? k.toFixed(2) : k.toFixed(3)).replace('.', ','); }
-function vtab(p, tot, hide){
-  const cols = vRoute(p).map(c => ({ ...c, v: tot * c.pct / 100 }));
-  return `<table class="vtab"><tr><td class="vh"></td>${cols.map((c, i) => `<td class="vop">${c.op ? '→ ' + c.op : ''}</td>`).join('')}</tr>
-    <tr><td class="vh">%</td>${cols.map(c => `<td>${c.pct}%</td>`).join('')}</tr>
-    <tr><td class="vh">€</td>${cols.map((c, i) => `<td>${hide && i === cols.length - 1 ? '<b>?</b>' : vE(c.v)}</td>`).join('')}</tr></table>`;
+function vtab(p, tot, hide, route){
+  const cols = (route ? route.map((pct, i) => ({ pct, op: i ? (pct > route[i - 1] ? '× ' + (pct / route[i - 1]) : '÷ ' + (route[i - 1] / pct)) : '' })) : vRoute(p)).map(c => ({ ...c, v: tot * c.pct / 100 }));
+  const W = 120, L = 46, n = cols.length, w = L + n * W + 10, H = 230, yM = 115;
+  const cx = i => L + i * W + W / 2;
+  let g = '';
+  cols.forEach((c, i) => {
+    g += `<line x1="${L + i * W}" y1="${yM - 45}" x2="${L + i * W}" y2="${yM + 45}" class="vl"/>`;
+    g += `<text x="${cx(i)}" y="${yM - 14}" class="vt">${c.pct}%</text>`;
+    g += `<text x="${cx(i)}" y="${yM + 34}" class="vt">${hide && i === n - 1 ? '?' : vE(c.v)}</text>`;
+    if (i){
+      const a = cx(i - 1) + 14, b = cx(i) - 14, m = (a + b) / 2;
+      g += `<path d="M${a} ${yM - 50} Q${m} ${yM - 92} ${b} ${yM - 50}" class="va"/><text x="${m}" y="${yM - 80}" class="vo">${c.op}</text>`;
+      g += `<path d="M${a} ${yM + 50} Q${m} ${yM + 92} ${b} ${yM + 50}" class="va"/><text x="${m}" y="${yM + 102}" class="vo">${c.op}</text>`;
+    }
+  });
+  g += `<line x1="${L - 36}" y1="${yM}" x2="${w - 6}" y2="${yM}" class="vl"/>`;
+  g += `<text x="${L - 22}" y="${yM - 14}" class="vlab">%</text><text x="${L - 22}" y="${yM + 34}" class="vlab">€</text>`;
+  return `<svg class="vtab" viewBox="0 0 ${w} ${H}" width="${w}" style="max-width:100%;height:auto" role="img" aria-label="${esc(vtext(p, tot))}">${g}</svg>`;
 }
 function vtext(p, tot){
   const cols = vRoute(p).map(c => ({ ...c, v: tot * c.pct / 100 }));
@@ -1339,7 +1350,7 @@ DAY_DEFS[3] = {
               {t:'Knippen bij de kapper',side:'r',e:'💇'},{t:'Band plakken bij de fietsenmaker',side:'r',e:'🔧'},{t:'Controle bij de tandarts',side:'r',e:'🦷'},{t:'Rijles',side:'r',e:'🚗'},{t:'Een busrit',side:'r',e:'🚌'},{t:'Bijles wiskunde',side:'r',e:'📚'},{t:'Oppassen op je zusje',side:'r',e:'👶'} ] },
     { t:'clock', from:{d:2,h:13,m:30}, to:{d:4,h:12,m:15}, msgs:['Donderdag: Cees hangt een nieuw bord op. "PATAT NU € 2,60".','Vrijdag: er hangt een tweede bord naast…','"VANDAAG 25% KORTING!"'] },
     { t:'say', who:'cees', moment:'Vrijdagpauze', text:'Vandaag 25% korting op patat! Normaal € 2,60. Hoeveel je betaalt? Reken maar uit!' },
-    { t:'say', who:'neef', text:'Procenten reken je uit met een verhoudingstabel. Voorbeeld: 20% van € 15,00. Bovenaan zet je de procenten, onderaan de euro\'s. 100% is het hele bedrag: € 15,00. Je wilt naar 20%: dat is 100 gedeeld door 5. Dus doe je het bedrag ook gedeeld door 5: € 15,00 ÷ 5 = € 3,00. Wat je boven doet, doe je ook onder!', html: () => vtab(20, 15), note:{ word:'Rekenen met procenten', def:'Gebruik een verhoudingstabel: bovenaan de procenten, onderaan de euro\'s. Begin met 100% = het hele bedrag. Wat je boven doet, doe je ook onder. Voorbeeld 20% van € 15,00: 100% = € 15,00 → ÷ 5 → 20% = € 3,00. Lastig percentage? Ga eerst naar 1% (÷ 100) of 10% (÷ 10).' } },
+    { t:'say', who:'neef', text:'Procenten reken je uit met een verhoudingstabel. Voorbeeld: 20% van € 15,00. Bovenaan zet je de procenten, onderaan de euro\'s. Begin met 100% = € 15,00. Stap 1: ÷ 100, dan heb je 1% = € 0,15. Stap 2: × 10, dan heb je 10% = € 1,50. Stap 3: × 2, dan heb je 20% = € 3,00. Wat je boven doet, doe je ook onder!', html: () => vtab(20, 15, false, [100, 1, 10, 20]), note:{ word:'Rekenen met procenten', def:'Gebruik een verhoudingstabel: bovenaan de procenten, onderaan de euro\'s. Begin met 100% = het hele bedrag. Wat je boven doet, doe je ook onder. Voorbeeld 20% van € 15,00: 100% = € 15,00 → ÷ 100 → 1% = € 0,15 → × 10 → 10% = € 1,50 → × 2 → 20% = € 3,00. Sneller mag ook: 100% → ÷ 5 → 20%.' } },
     { t:'q', practice:true, moment:'Reken mee', who:'cees', kind:'num', id:'d3_korting', text:'Hoeveel korting krijg je? 25% van € 2,60 = …', answer:0.65,
       tip: () => 'Maak een verhoudingstabel. 25% is 100% gedeeld door 4.' + vtab(25, 2.60, true), hint:'Verhoudingstabel: 100% = € 2,60. 25% is 100% ÷ 4. Dus € 2,60 ÷ 4 = …', explain: () => 'Je krijgt € 0,65 korting.' + vtab(25, 2.60) },
     { t:'q', practice:true, moment:'Reken mee', who:'cees', kind:'num', id:'d3_nieuweprijs', text:'De patat kost € 2,60 en je krijgt € 0,65 korting. Wat betaal je nu?', answer:1.95,
