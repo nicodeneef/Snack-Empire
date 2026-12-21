@@ -253,6 +253,10 @@ table.cmp{border-collapse:collapse;width:100%;font-size:15px}table.cmp th,table.
 .opt.sel{border-color:var(--donker);background:var(--mint);box-shadow:0 0 0 3px var(--knop) inset}
 .cprev{border:2px solid var(--mint);border-radius:14px;padding:10px 14px;margin:8px 0}.cprev.ok{border-color:var(--knop)}.cprev.nok{border-color:var(--rood)}
 .bar{height:10px;background:var(--mint);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--knop)}
+
+.rk{display:flex;gap:10px;align-items:center;padding:6px 10px;border-bottom:1px dashed var(--mint);font-weight:800}.rk.me{background:#FFF6D6;border-radius:10px}
+.rk .rp{width:26px;height:26px;border-radius:50%;background:var(--mint);display:inline-flex;align-items:center;justify-content:center;font-size:14px}.rk:nth-child(1) .rp{background:var(--geel)}.rk:nth-child(2) .rp{background:#D7DDE0}.rk:nth-child(3) .rp{background:#E8B48A}
+.rk .rn{flex:1}.rk .rs{color:#B8860B}
 </style>
 </head>
 <body>
@@ -664,6 +668,21 @@ const DAYS = [
   { n:4, title:'Weet wat je koopt!', par:'1.4 Weet wat je koopt!' },
   { n:5, title:'Checkpoint 1', par:'Heb jij level 1 begrepen?' }
 ];
+async function loadRanking(){
+  const box = $('rankBox'); if (!box) return;
+  let rows = null;
+  if (session.trial){
+    rows = [['Sam K.', 14, 412], ['Lina B.', 13, 398], ['Proefspeler', 12, 377, true], ['Daan V.', 11, 360], ['Yara M.', 9, 301]].map(r => ({ name:r[0], stars:r[1], score:r[2], me:!!r[3] }));
+  } else if (sb && session.student){
+    try { const { data } = await sb.rpc('klas2_leaderboard', { p_student_id: session.student.id, p_pin: session.pin }); if (data && data.length) rows = data; } catch(e){ console.error(e); }
+  }
+  if (!rows || !$('rankBox')) return;
+  const top = rows.slice(0, 10), meI = rows.findIndex(r => r.me);
+  const line = (r, i) => `<div class="rk ${r.me ? 'me' : ''}"><span class="rp">${i + 1}</span><span class="rn">${esc(r.name)}${r.me ? ' (jij)' : ''}</span><span class="rs">★ ${r.stars}</span><span class="small">${r.score} pt</span></div>`;
+  box.innerHTML = `<div class="card"><div class="banner">🏆 Ranglijst ${session.trial ? '(voorbeeld)' : 'klas ' + esc(session.student.class)} <small>sterren van dag 1 t/m 4</small></div>
+    <div style="margin-top:10px">${top.map(line).join('')}${meI >= 10 ? '<div class="small" style="text-align:center">…</div>' + line(rows[meI], meI) : ''}</div>
+    <p class="small">Gelijk aantal sterren? Dan telt het totaal aantal punten. Speel een dag opnieuw om hoger te komen!</p></div>`;
+}
 async function openMenu(){
   stopSpeak(); document.body.classList.remove('study-on');
   app().innerHTML = `<div class="card"><h2>Laden…</h2></div>`;
@@ -703,7 +722,9 @@ async function openMenu(){
     }).join('')}</div>
   </div>
   ${opens.slice(0, 4).some(Boolean) ? `<div class="card study-cta"><div style="flex:1;min-width:220px"><b style="font-size:20px">📚 Leren voor het checkpoint</b><div class="small">Leerlijst, flitskaarten, begrippenspel, rekenen en een oefencheckpoint. Ook thuis! Telt niet mee voor je sterren.</div></div><button class="btn" id="studyBtn">Ga leren</button></div>` : ''}
+  <div id="rankBox"></div>
   <div class="row"><button class="btn ghost small" onclick="logout()">Uitloggen</button></div>`;
+  loadRanking();
   if ($('avEdit')) $('avEdit').onclick = () => { run = null; scene.show(false); notes.show(false); chooseAvatar(); };
   if ($('studyBtn')) $('studyBtn').onclick = () => { study = null; openStudy(); };
   app().querySelectorAll('.day').forEach(b => b.onclick = () => startDay(+b.dataset.day));
@@ -2207,6 +2228,8 @@ async function teacherPanel(cls){
       <h3>Dagen openzetten</h3>
       <div>${DAYS.map(d => `<label class="toggle"><input type="checkbox" data-g="klas2_dag${d.n}" ${open.has('klas2_dag' + d.n) ? 'checked' : ''}> Dag ${d.n}${d.n === 5 ? ' (checkpoint)' : ''}</label>`).join('')}</div>
       <p class="small">Zet elke week alleen de dag van die les open. Een dag die open staat, blijft open.</p>
+      <label class="toggle"><input type="checkbox" data-g="klas2_ranglijst" ${open.has('klas2_ranglijst') ? 'checked' : ''}> 🏆 Ranglijst tonen aan deze klas</label>
+      <p class="small">Standaard uit. Aan = leerlingen zien in hun menu de top 10 van de klas (voornaam + eerste letter achternaam, sterren en punten) en hun eigen plek.</p>
       <div class="row"><button class="btn small" id="cpGrade">✏️ Checkpoint 1 nakijken en vrijgeven</button></div></div>
       <div class="card"><h2>Voortgang (${rows.length} leerlingen)</h2>
       <table><tr><th>Code</th><th>Naam</th>${DAYS.slice(0, 4).map(d => `<th>Dag ${d.n}</th>`).join('')}<th>Oefencheckpoint</th><th>Checkpoint 1</th><th></th></tr>
