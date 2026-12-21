@@ -2072,11 +2072,15 @@ function cpIsCorrect(q, v){
 }
 function cpShow(v, q){ if (v == null || v === '') return '<i>geen antwoord</i>'; if (q.t === 'sort') return q.items.map((it, j) => `${esc(it[0])}: ${v[j] === 'l' ? q.left : v[j] === 'r' ? q.right : '–'}`).join('<br>'); if (q.t === 'num') return esc(String(v)); return esc(v); }
 function cpCorrect(q){ if (q.t === 'sort') return q.items.map(it => `${esc(it[0])}: ${it[1] === 'l' ? q.left : q.right}`).join('<br>'); if (q.t === 'num') return q.unit === '' ? String(q.a).replace('.', ',') : eur(q.a); return esc(q.a); }
-function cpGrade(cp, openScores){
+const NIVEAU = c => { c = String(c || '').toUpperCase().replace(/^N/, ''); return c === '2A' || c === '2B' ? 'basis' : c === '2H' ? 'tl' : 'kader'; };
+const CESUUR = { basis:.50, kader:.55, tl:.60 };
+function cpCijfer(frac, cls){ const c = CESUUR[NIVEAU(cls)]; const v = frac >= c ? 5.5 + 4.5 * (frac - c) / (1 - c) : 1 + 4.5 * frac / c; return Math.round(Math.max(1, Math.min(10, v)) * 10) / 10; }
+function cpGrade(cp, openScores, cls){
   const k = cp.qs.kennis.filter(q => cpIsCorrect(q, cp.ans[q.id])).length, r = cp.qs.reken.filter(q => cpIsCorrect(q, cp.ans[q.id])).length;
   const o = openScores ? cp.open.reduce((a, q) => a + (openScores[q.id] || 0), 0) : null;
-  const cijfer = o == null ? null : Math.round((1 + 9 * (.4 * k / cp.qs.kennis.length + .3 * r / cp.qs.reken.length + .3 * o / (2 * cp.open.length))) * 10) / 10;
-  return { k, r, o, cijfer };
+  const frac = o == null ? null : .4 * k / cp.qs.kennis.length + .3 * r / cp.qs.reken.length + .3 * o / (2 * cp.open.length);
+  const cijfer = frac == null ? null : cpCijfer(frac, cls);
+  return { k, r, o, cijfer, pct: frac == null ? null : Math.round(frac * 100) };
 }
 async function openCheckpoint(n){
   stopSpeak(); run = null; scene.show(false); notes.show(false);
@@ -2134,7 +2138,7 @@ async function cpResult(n){
       else { const o = await sb.rpc('game_is_unlocked', { p_class: session.student.class, p_game: CP_GAME[n] + '_vrij' }); released = !!o.data; }
     } catch(e){ console.error(e); }
   }
-  const g = cpGrade(cp, released && !session.trial ? (grades || {}) : null);
+  const g = cpGrade(cp, released && !session.trial ? (grades || {}) : null, session.student && session.student.class);
   const tiles = `<div class="tiles" style="margin-top:12px"><div class="tile"><div class="l">Deel 1 · Kennis</div><div class="v">${g.k} / ${cp.qs.kennis.length}</div></div><div class="tile"><div class="l">Deel 2 · Rekenen</div><div class="v">${g.r} / ${cp.qs.reken.length}</div></div>
     <div class="tile"><div class="l">Deel 3 · Open vragen</div><div class="v">${released && !session.trial ? `${g.o} / ${2 * cp.open.length}` : '…'}</div></div>${released && !session.trial ? `<div class="tile"><div class="l">Cijfer</div><div class="v">${String(g.cijfer).replace('.', ',')}</div></div>` : ''}</div>`;
   let review = '';
@@ -2145,7 +2149,7 @@ async function cpResult(n){
   }
   app().innerHTML = `<div class="card"><div class="banner">Checkpoint ${n} ingeleverd! <small>Heb jij level ${n} begrepen?</small></div>${tiles}
     <p style="margin-top:14px">${released ? (session.trial ? 'Proefmodus: hieronder zie je meteen alle antwoorden. Deel 3 wordt in het echt door de begeleider nagekeken.' : 'Je begeleider heeft de uitslag vrijgegeven. Hieronder zie je wat goed en fout was.') : 'Goed gedaan! Je begeleider kijkt deel 3 nog na. Daarna zie je hier je cijfer en welke antwoorden goed waren.'}</p>
-    <p class="small">Cijfer = kennis 40% + rekenen 30% + open vragen 30%.</p>
+    <p class="small">Je score = kennis 40% + rekenen 30% + open vragen 30%. Voor een 5,5 heb je ${Math.round(CESUUR[NIVEAU(session.student && session.student.class)] * 100)}% van de punten nodig.</p>
     <div class="row"><button class="btn" onclick="openMenu()">Naar het menu</button></div></div>${review}`;
 }
 // ---------- begeleider: nakijken ----------
@@ -2172,7 +2176,7 @@ async function teacherGrade(cls, n, qi){
       <div class="row" style="margin:0">${[2, 1, 0].map(v => `<button class="btn small ${cur === v ? '' : 'ghost'}" data-sid="${r.student_id}" data-v="${v}">${v === 2 ? 'Goed (2)' : v === 1 ? 'Half (1)' : 'Fout (0)'}</button>`).join('')}</div></div>`; }).join('') || '<p>Nog niemand heeft ingeleverd.</p>'}
     </div>
     <div class="card"><h2>Uitslag</h2><label class="toggle"><input type="checkbox" id="rel" ${released ? 'checked' : ''}> Uitslag checkpoint ${n} vrijgeven voor klas ${esc(cls)}</label>
-    <p class="small">Zet dit pas aan als alles is nagekeken. Dan zien de leerlingen hun cijfer en welke antwoorden goed waren.</p>
+    <p class="small">Zet dit pas aan als alles is nagekeken. Dan zien de leerlingen hun cijfer en welke antwoorden goed waren. Klas ${esc(cls)} is niveau ${NIVEAU(cls)}: een 5,5 bij ${Math.round(CESUUR[NIVEAU(cls)] * 100)}% van de punten.</p>
     <div class="row"><button class="btn ghost small" id="copy">📋 Cijfers kopiëren (voor Magister)</button></div></div>
     <div class="row"><button class="btn ghost small" id="back">← Terug naar het overzicht</button></div>`;
   app().querySelectorAll('[data-q]').forEach(b => b.onclick = () => teacherGrade(cls, n, +b.dataset.q));
@@ -2184,8 +2188,8 @@ async function teacherGrade(cls, n, qi){
   });
   $('rel').onchange = async () => { const { error } = await sb.rpc('klas2_set_unlock', { p_key: teacher.key, p_class: cls, p_game: CP_GAME[n] + '_vrij', p_on: $('rel').checked }); if (error){ alertBox('Dat lukte niet: ' + error.message); $('rel').checked = !$('rel').checked; } };
   $('copy').onclick = async () => {
-    const lines = ['Code\tNaam\tKennis\tRekenen\tOpen\tCijfer'];
-    st.forEach(r => { const cp = r.state.cp[n]; const all = CP1_OPEN.every(o => G[r.student_id] && G[r.student_id][o.id] != null); const g = cpGrade(cp, all ? G[r.student_id] : null); lines.push([r.login_code, r.name, g.k, g.r, all ? g.o : '', all ? String(g.cijfer).replace('.', ',') : 'nog nakijken'].join('\t')); });
+    const lines = ['Code\tNaam\tNiveau\tKennis\tRekenen\tOpen\tScore %\tCijfer'];
+    st.forEach(r => { const cp = r.state.cp[n]; const all = CP1_OPEN.every(o => G[r.student_id] && G[r.student_id][o.id] != null); const g = cpGrade(cp, all ? G[r.student_id] : null, cls); lines.push([r.login_code, r.name, NIVEAU(cls), g.k, g.r, all ? g.o : '', all ? g.pct : '', all ? String(g.cijfer).replace('.', ',') : 'nog nakijken'].join('\t')); });
     try { await navigator.clipboard.writeText(lines.join('\n')); alertBox('De cijfers staan op het klembord. Plak ze in Excel of Magister.'); } catch(e){ alertBox('<pre style="white-space:pre-wrap">' + esc(lines.join('\n')) + '</pre>'); }
   };
   $('back').onclick = () => teacherPanel(cls);
