@@ -1742,8 +1742,9 @@ document.addEventListener('click', e => {
 });
 STEP.story = function(){
   const d = run.day; const f = { ...run.flags, kop: run.kop && run.kop.id };
-  const st = STORY[d](f, { left: r2(state.cash + state.bank), bank: state.bank });
-  run.storyHtml = st.html; run.storyFlags = f; run.lees = { good:0, max: st.qs.length };
+  const nums = { left: r2(state.cash + state.bank), bank: state.bank };
+  const st = STORY[d](f, nums);
+  run.storyHtml = st.html; run.storyFlags = { ...f, _n: nums }; run.lees = { good:0, max: st.qs.length };
   const title = st.title || 'Jouw week ' + d;
   app().innerHTML = `${progressBar()}${storyCard(st, title, `Lees het verhaal van jouw ${st.title ? 'hoofdstuk' : 'week'} goed. Daarna krijg je 2 leesvragen. Die tellen mee voor je sterren!`)}
     <div class="row"><button class="btn" id="go">Naar de leesvragen</button></div>`;
@@ -1768,7 +1769,8 @@ STEP.story = function(){
 STEP.prevstory = function(){
   const d = run.day - 1, prev = state.days[d];
   let st, note;
-  if (prev && prev.story){ st = { html: prev.story }; note = 'Weet je het nog? Dit gebeurde er vorige week.'; }
+  if (prev && prev.flags){ st = STORY[d](prev.flags, prev.flags._n || null); note = 'Weet je het nog? Dit gebeurde er vorige week.'; }
+  else if (prev && prev.story){ st = { html: prev.story }; note = 'Weet je het nog? Dit gebeurde er vorige week.'; }
   else { st = STORY[d](STORY_DEFAULT[d], null); note = 'Je hebt vorige week niet gespeeld. Zo had je week eruit kunnen zien:'; }
   app().innerHTML = `${progressBar()}${storyCard(st, d === 3 ? 'Vorige week' : 'Vorige week', note)}<div class="row"><button class="btn" id="go">Verder</button></div>`;
   readDelay('go', 'x'.repeat(300));
@@ -1823,8 +1825,8 @@ function studyPanel(){
 }
 function studyStories(){
   const ds = study.days;
-  $('studyBody').innerHTML = ds.map(d => { const st = state.days[d] && state.days[d].story ? { html: state.days[d].story } : STORY[d](STORY_DEFAULT[d], null);
-    return storyCard(st, d === 4 ? 'Het verhaal van hoofdstuk 1' : 'Week ' + d, state.days[d] && state.days[d].story ? '' : 'Je hebt deze dag nog niet gespeeld. Zo had je week eruit kunnen zien:'); }).join('');
+  $('studyBody').innerHTML = ds.map(d => { const sd = state.days[d]; const st = sd && sd.flags ? STORY[d](sd.flags, sd.flags._n || null) : sd && sd.story ? { html: sd.story } : STORY[d](STORY_DEFAULT[d], null);
+    return storyCard(st, d === 4 ? 'Het verhaal van hoofdstuk 1' : 'Week ' + d, sd && (sd.flags || sd.story) ? '' : 'Je hebt deze dag nog niet gespeeld. Zo had je week eruit kunnen zien:'); }).join('');
 }
 function studyList(){
   const it = study.items;
