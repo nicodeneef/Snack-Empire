@@ -626,18 +626,21 @@ function showLogin(){
     <div class="msg" id="lMsg" role="status"></div>
   </div>
   <div class="row">
-    <button class="btn ghost small" id="lTrial">Proefmodus (zonder inloggen)</button>
     <button class="btn ghost small" id="lTeach">Begeleider of docent</button>
   </div>`;
   $('lPin').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
   $('lGo').onclick = doLogin;
-  $('lTrial').onclick = async () => { session = { student:{ id:null, name:'Proefspeler', class:'—' }, pin:null, trial:true }; await openMenu(); };
+
   $('lTeach').onclick = showTeacherLogin;
 }
+const TRIAL_H = '638f757740e1fb4f49084f12c2b523ab82c3b6f74cf1568b0ebad9506b21f6eb';
+async function sha256hex(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+async function startTrial(){ session = { student:{ id:null, name:'Proefspeler', class:'—' }, pin:null, trial:true }; await openMenu(); }
 async function doLogin(){
   const code = $('lCode').value.trim().toUpperCase(), pin = $('lPin').value.trim();
   const m = $('lMsg');
   if (!code || !/^\d{4}$/.test(pin)){ m.className = 'msg bad'; m.textContent = 'Vul je inlogcode en je pincode van 4 cijfers in.'; return; }
+  try { if (await sha256hex('frietbaas-proef|' + code + '|' + pin) === TRIAL_H) return startTrial(); } catch(e){}
   if (!sb){ m.className = 'msg bad'; m.textContent = 'Er is geen verbinding met de database. Probeer het straks opnieuw.'; return; }
   m.className = 'msg info'; m.textContent = 'Bezig met inloggen…';
   try {
@@ -2209,7 +2212,7 @@ async function teacherPanel(cls){
       <table><tr><th>Code</th><th>Naam</th>${DAYS.slice(0, 4).map(d => `<th>Dag ${d.n}</th>`).join('')}<th>Oefencheckpoint</th><th>Checkpoint 1</th><th></th></tr>
       ${rows.map(s => `<tr><td>${esc(s.code)}</td><td>${esc(s.name)}</td>${[1, 2, 3, 4].map(n => `<td>${dayCell(s.state, n)}</td>`).join('')}<td>${s.state && s.state.study && s.state.study.proefBest != null ? s.state.study.proefBest + ' / 10' : '<span class="small">—</span>'}</td><td>${s.state && s.state.cp && s.state.cp[1] ? (s.state.cp[1].done ? (() => { const g = cpGrade(s.state.cp[1], null); return `${g.k}/15 · ${g.r}/5`; })() : '<span class="small">bezig</span>') : '<span class="small">—</span>'}</td><td><button class="btn ghost small" data-pin="${s.id}" data-n="${esc(s.name)}">Nieuwe pincode</button></td></tr>`).join('')}
       </table></div>
-      <div class="row"><button class="btn ghost small" onclick="teacherPanel('${esc(cls)}')">Vernieuwen</button><button class="btn ghost small" onclick="teacher=null;showLogin()">Uitloggen</button></div>`;
+      <div class="row"><button class="btn ghost small" onclick="teacherPanel('${esc(cls)}')">Vernieuwen</button><button class="btn ghost small" onclick="teacher=null;startTrial()">🎮 Spel uitproberen (proefmodus)</button><button class="btn ghost small" onclick="teacher=null;showLogin()">Uitloggen</button></div>`;
     app().querySelectorAll('[data-c]').forEach(b => b.onclick = () => teacherPanel(b.dataset.c));
     $('cpGrade').onclick = () => teacherGrade(cls, 1, 0);
     app().querySelectorAll('input[data-g]').forEach(i => i.onchange = async () => {
