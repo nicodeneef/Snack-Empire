@@ -637,14 +637,14 @@ function showLogin(){
 
   $('lTeach').onclick = showTeacherLogin;
 }
-const TRIAL_H = '638f757740e1fb4f49084f12c2b523ab82c3b6f74cf1568b0ebad9506b21f6eb';
+const TRIAL_H = ['638f757740e1fb4f49084f12c2b523ab82c3b6f74cf1568b0ebad9506b21f6eb','93a5cf44680374a1aaa6647d36ef1ef235a66dabbf762dba161713ff8e302e1d'];
 async function sha256hex(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 async function startTrial(){ session = { student:{ id:null, name:'Proefspeler', class:'—' }, pin:null, trial:true }; await openMenu(); }
 async function doLogin(){
   const code = $('lCode').value.trim().toUpperCase(), pin = $('lPin').value.trim();
   const m = $('lMsg');
   if (!code || !/^\d{4}$/.test(pin)){ m.className = 'msg bad'; m.textContent = 'Vul je inlogcode en je pincode van 4 cijfers in.'; return; }
-  try { if (await sha256hex('frietbaas-proef|' + code + '|' + pin) === TRIAL_H) return startTrial(); } catch(e){}
+  try { if (TRIAL_H.includes(await sha256hex('frietbaas-proef|' + code + '|' + pin))) return startTrial(); } catch(e){}
   if (!sb){ m.className = 'msg bad'; m.textContent = 'Er is geen verbinding met de database. Probeer het straks opnieuw.'; return; }
   m.className = 'msg info'; m.textContent = 'Bezig met inloggen…';
   try {
