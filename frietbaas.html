@@ -122,7 +122,7 @@ h1{font-size:40px} h2{font-size:28px}
 .btn{font-size:20px;border-radius:16px;border:3px solid var(--donker);border-bottom-width:7px;padding:10px 22px;transition:transform .08s}
 .btn:active:not(:disabled){transform:translateY(3px);border-bottom-width:4px}
 .btn.ghost{background:#fff;border-color:var(--donker);color:var(--donker)}
-.btn.small{font-size:16px;border-bottom-width:5px}
+.btn.small{font-size:16px;border-bottom-width:5px;color:var(--donker)}
 .opt{border:3px solid var(--donker);border-bottom-width:6px;border-radius:16px;font-size:18px}
 .opt:active:not(:disabled){transform:translateY(2px);border-bottom-width:4px}
 .moment{font-size:16px;padding:5px 14px;border:3px solid var(--donker);border-radius:12px;transform:rotate(-2deg)}
@@ -235,6 +235,13 @@ table.cmp{border-collapse:collapse;width:100%;font-size:15px}table.cmp th,table.
 .spanel h3{font-family:'Lilita One',sans-serif;font-weight:400;font-size:21px;margin:0 0 2px}.spanel .nsub{font-size:13px;color:var(--midden);font-weight:800;margin-bottom:6px}
 .srow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #E8D9A0}.srow .si{font-size:24px;line-height:1}.srow .st{font-weight:900;font-size:14px;color:var(--midden)}.srow .sv{font-weight:800}
 @media (min-width:1280px){ .spanel{position:fixed;right:14px;top:96px;width:250px;margin:0;z-index:4} body.study-on main{max-width:calc(100vw - 560px)} }
+
+.story-text p{font-size:18px;line-height:1.65;margin:0 0 12px}.story .bg{color:var(--midden);border-bottom:2px dotted var(--knop);cursor:pointer}.story .bg:hover{background:var(--mint)}
+.story-text .bg{color:var(--midden);border-bottom:2px dotted var(--knop);cursor:pointer}
+
+.avmaker{display:flex;gap:20px;flex-wrap:wrap;margin-top:14px}.avprev{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--mint);border:4px solid var(--donker);border-radius:20px;padding:14px;height:fit-content}
+.avopts{flex:1;min-width:260px}.avl{font-weight:900;color:var(--midden);font-size:14px;margin:10px 0 4px}.avrow{display:flex;flex-wrap:wrap;gap:8px}.avrow .btn.small{margin:0}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid var(--donker);cursor:pointer;box-shadow:0 3px 0 var(--donker)}.sw.sel{outline:4px solid var(--geel);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -322,26 +329,70 @@ const AVATARS = [
   {skin:'#E8B48A', hair:'#B4462B', shirt:'#7A3FA0', long:false},
   {skin:'#6B4226', hair:'#120C08', shirt:'#22B45E', long:true}
 ];
-function avatarSvg(i, size){
-  const a = AVATARS[i ?? 0] || AVATARS[0]; size = size || 96;
-  const hairBack = a.long ? `<rect x="10" y="14" width="28" height="22" fill="${a.hair}"/>` : '';
-  return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" shape-rendering="crispEdges" aria-hidden="true">
-    ${hairBack}
-    <rect x="12" y="38" width="24" height="10" fill="${a.shirt}"/>
-    <rect x="20" y="33" width="8" height="6" fill="${a.skin}"/>
-    <rect x="14" y="14" width="20" height="20" fill="${a.skin}"/>
-    <rect x="12" y="10" width="24" height="7" fill="${a.hair}"/>
-    <rect x="12" y="16" width="3" height="8" fill="${a.hair}"/><rect x="33" y="16" width="3" height="8" fill="${a.hair}"/>
-    <rect x="18" y="21" width="3" height="3" fill="#14301F"/><rect x="27" y="21" width="3" height="3" fill="#14301F"/>
-    <rect x="20" y="28" width="8" height="2" fill="#B5553A"/>
+// ===================== AVATAR (zelf samenstellen) =====================
+const AV_SKIN = ['#F7D7B5','#F2C9A0','#E8B48A','#C98E5C','#8D5A36','#5C3A21'];
+const AV_HAIRC = ['#1A120C','#4A2C17','#8A5A2B','#E7B34B','#B4462B','#9AA0A6','#2E6FD8','#E85AA8'];
+const AV_SHIRT = ['#22B45E','#E3171F','#1B6FB5','#F2C230','#7A3FA0','#F28C28','#14301F','#FAFDF6'];
+const AV_STYLE = [['kort','Kort'],['lang','Lang'],['staart','Staart'],['krul','Krullen'],['stekel','Stekels'],['kaal','Heel kort']];
+const AV_EXTRA = [['geen','Niets'],['pet','Pet'],['bril','Bril'],['koptelefoon','Koptelefoon'],['hoofddoek','Hoofddoek']];
+function avObj(av){
+  if (av && typeof av === 'object') return { skin:AV_SKIN[1], hair:AV_HAIRC[1], style:'kort', shirt:AV_SHIRT[0], extra:'geen', ...av };
+  const a = AVATARS[av ?? 0] || AVATARS[0];
+  return { skin:a.skin, hair:a.hair, style:a.long ? 'lang' : 'kort', shirt:a.shirt, extra:'geen' };
+}
+function avatarSvg(av, size, zoom){
+  const a = avObj(av); size = size || 96;
+  const r = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+  let back = '', top = '', over = '';
+  const hd = a.extra === 'hoofddoek';
+  if (!hd){
+    if (a.style === 'lang') back = r(10, 14, 28, 22, a.hair);
+    if (a.style === 'staart') back = r(34, 16, 6, 4, a.hair) + r(36, 20, 5, 12, a.hair);
+    if (a.style === 'kort' || a.style === 'lang' || a.style === 'staart') top = r(12, 10, 24, 7, a.hair) + r(12, 16, 3, 8, a.hair) + r(33, 16, 3, 8, a.hair);
+    if (a.style === 'krul') top = r(10, 8, 28, 8, a.hair) + r(8, 12, 4, 12, a.hair) + r(36, 12, 4, 12, a.hair) + r(12, 6, 6, 3, a.hair) + r(21, 5, 6, 3, a.hair) + r(30, 6, 6, 3, a.hair);
+    if (a.style === 'stekel') top = r(13, 10, 22, 5, a.hair) + r(13, 7, 3, 3, a.hair) + r(18, 5, 3, 5, a.hair) + r(23, 6, 3, 4, a.hair) + r(28, 5, 3, 5, a.hair) + r(32, 7, 3, 3, a.hair);
+    if (a.style === 'kaal') top = r(14, 12, 20, 3, a.hair);
+  } else {
+    back = r(10, 10, 28, 30, a.hair); top = r(12, 8, 24, 8, a.hair);
+  }
+  if (a.extra === 'pet') over = r(12, 8, 24, 7, '#E3171F') + r(26, 13, 14, 3, '#B5121A') + r(22, 9, 4, 2, '#fff');
+  if (a.extra === 'bril') over = r(16, 19, 7, 7, '#14301F') + r(25, 19, 7, 7, '#14301F') + r(17, 20, 5, 5, '#CDEBF7') + r(26, 20, 5, 5, '#CDEBF7') + r(23, 21, 2, 2, '#14301F') + r(18, 22, 2, 2, '#14301F') + r(27, 22, 2, 2, '#14301F');
+  if (a.extra === 'koptelefoon') over = r(12, 7, 24, 3, '#14301F') + r(10, 9, 3, 6, '#14301F') + r(35, 9, 3, 6, '#14301F') + r(8, 16, 6, 9, '#14301F') + r(34, 16, 6, 9, '#14301F') + r(9, 18, 4, 5, '#22B45E') + r(35, 18, 4, 5, '#22B45E');
+  const eyes = a.extra === 'bril' ? '' : r(18, 21, 3, 3, '#14301F') + r(27, 21, 3, 3, '#14301F');
+  const vb = zoom ? '7 4 34 40' : '0 0 48 48';
+  return `<svg width="${size}" height="${size}" viewBox="${vb}" shape-rendering="crispEdges" aria-hidden="true">
+    ${back}${r(12, 38, 24, 10, a.shirt)}${r(20, 33, 8, 6, a.skin)}${r(14, 14, 20, 20, a.skin)}${hd ? r(14, 14, 20, 4, a.hair) + r(12, 14, 3, 20, a.hair) + r(33, 14, 3, 20, a.hair) : ''}${top}${eyes}${r(20, 28, 8, 2, '#B5553A')}${over}
   </svg>`;
+}
+function chooseAvatar(){
+  let a = state.avatar !== null && state.avatar !== undefined ? avObj(state.avatar) : { skin:AV_SKIN[rnd(0, 5)], hair:AV_HAIRC[rnd(0, 4)], style:AV_STYLE[rnd(0, 3)][0], shirt:AV_SHIRT[rnd(0, 5)], extra:'geen' };
+  const fromMenu = !run;
+  const sw = (key, list) => list.map(c => `<button class="sw ${a[key] === c ? 'sel' : ''}" data-k="${key}" data-v="${c}" style="background:${c}" aria-label="${key} ${c}"></button>`).join('');
+  const tx = (key, list) => list.map(([v, l]) => `<button class="btn small ${a[key] === v ? '' : 'ghost'}" data-k="${key}" data-v="${v}">${l}</button>`).join('');
+  const render = () => {
+    app().innerHTML = `${run ? progressBar() : ''}<div class="card">${sayHtml('neef', 'Maak je eigen poppetje! Dit ben jij in het spel. Je kunt het later in het menu nog aanpassen.')}
+      <div class="avmaker"><div class="avprev">${avatarSvg(a, 170)}<button class="btn ghost small" id="rand">🎲 Verras me</button></div>
+      <div class="avopts">
+        <div class="avl">Huidskleur</div><div class="avrow">${sw('skin', AV_SKIN)}</div>
+        <div class="avl">Haar</div><div class="avrow">${tx('style', AV_STYLE)}</div>
+        <div class="avl">Kleur haar ${a.extra === 'hoofddoek' ? '/ hoofddoek' : ''}</div><div class="avrow">${sw('hair', AV_HAIRC)}</div>
+        <div class="avl">Shirt</div><div class="avrow">${sw('shirt', AV_SHIRT)}</div>
+        <div class="avl">Extra</div><div class="avrow">${tx('extra', AV_EXTRA)}</div>
+      </div></div>
+      <div class="row"><button class="btn" id="go">Dit ben ik!</button>${fromMenu ? '<button class="btn ghost" id="cancel">Annuleren</button>' : ''}</div></div>`;
+    app().querySelectorAll('[data-k]').forEach(b => b.onclick = () => { a[b.dataset.k] = b.dataset.v; render(); });
+    $('rand').onclick = () => { a = { skin:AV_SKIN[rnd(0, 5)], hair:AV_HAIRC[rnd(0, 7)], style:AV_STYLE[rnd(0, 5)][0], shirt:AV_SHIRT[rnd(0, 7)], extra:AV_EXTRA[rnd(0, 4)][0] }; render(); };
+    $('go').onclick = () => { state.avatar = a; saveNow(); updateMeters(); if (fromMenu) openMenu(); else nextStep(); };
+    if ($('cancel')) $('cancel').onclick = openMenu;
+  };
+  render();
 }
 
 
 // ===================== PIXEL-SCHOOLPLEIN =====================
 const scene = (() => {
   let cv, cx, raf = null, t = 0, on = false;
-  const W = 420, H = 80;
+  const W = 420, H = 80, KX = 250;
   const kids = [
     { x: 30, dir: 1, sp: .35, skin:'#F2C9A0', hair:'#2A1A10', shirt:'#1B6FB5' },
     { x: 150, dir: -1, sp: .25, skin:'#8D5A36', hair:'#120C08', shirt:'#F2C230' },
@@ -349,43 +400,91 @@ const scene = (() => {
     { x: 240, dir: -1, sp: .45, skin:'#C98E5C', hair:'#6B3F1F', shirt:'#7A3FA0' }
   ];
   const clouds = [{ x: 40, y: 10, w: 34 }, { x: 200, y: 6, w: 46 }, { x: 330, y: 14, w: 28 }];
+  const drops = Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * H, s: 2 + Math.random() * 2 }));
+  let px = 206, nx = -16, nVis = false;
   const R = (x, y, w, h, c) => { cx.fillStyle = c; cx.fillRect(Math.round(x), Math.round(y), w, h); };
-  function person(x, y, k, frame, cap){
-    const leg = frame % 2;
+  const TXT = (s, x, y, c, size) => { cx.fillStyle = c; cx.font = (size || 7) + 'px "Lilita One", sans-serif'; cx.textBaseline = 'top'; cx.fillText(s, x, y); };
+  function person(x, y, k, frame, o){
+    o = o || {}; const leg = frame % 2;
+    if (k.style === 'lang' && k.extra !== 'hoofddoek') R(x, y + 1, 7, 8, k.hair);
+    if (k.style === 'staart' && k.extra !== 'hoofddoek') R(x + 6, y + 2, 2, 5, k.hair);
+    if (k.extra === 'hoofddoek') R(x - 1, y, 9, 9, k.hair);
     R(x + 1, y + 13, 2, 4 - leg, '#14301F'); R(x + 4, y + 13, 2, 3 + leg, '#14301F');
-    R(x, y + 7, 7, 6, k.shirt); R(x + 1, y + 1, 5, 6, k.skin); R(x + 1, y, 5, 2, k.hair); R(x, y + 1, 1, 3, k.hair); R(x + 6, y + 1, 1, 3, k.hair);
+    R(x, y + 7, 7, 6, k.shirt); R(x + 1, y + 1, 5, 6, k.skin);
+    if (k.extra !== 'hoofddoek'){
+      if (k.style === 'kaal') R(x + 1, y, 5, 1, k.hair);
+      else if (k.style === 'krul'){ R(x, y - 1, 7, 3, k.hair); R(x - 1, y + 1, 1, 4, k.hair); R(x + 7, y + 1, 1, 4, k.hair); }
+      else if (k.style === 'stekel'){ R(x + 1, y, 5, 1, k.hair); R(x + 1, y - 1, 1, 1, k.hair); R(x + 3, y - 2, 1, 2, k.hair); R(x + 5, y - 1, 1, 1, k.hair); }
+      else { R(x + 1, y, 5, 2, k.hair); R(x, y + 1, 1, 3, k.hair); R(x + 6, y + 1, 1, 3, k.hair); }
+    } else R(x, y, 7, 1, k.hair);
     R(x + 2, y + 3, 1, 1, '#14301F'); R(x + 4, y + 3, 1, 1, '#14301F');
-    if (cap) R(x, y - 1, 7, 2, cap);
+    if (k.extra === 'pet' || o.cap){ R(x, y - 1, 7, 2, o.cap || '#E3171F'); R(x + 5, y, 3, 1, o.cap || '#B5121A'); }
+    if (k.extra === 'bril'){ R(x + 1, y + 3, 2, 1, '#14301F'); R(x + 4, y + 3, 2, 1, '#14301F'); }
+    if (k.extra === 'koptelefoon'){ R(x, y - 1, 7, 1, '#14301F'); R(x - 1, y + 2, 2, 3, '#14301F'); R(x + 6, y + 2, 2, 3, '#14301F'); }
+    if (o.wave) R(x + 7, y + (frame % 2 ? 3 : 5), 2, 4, k.skin);
+    if (o.clip){ R(x + 6, y + 7, 4, 5, '#fff'); R(x + 6, y + 7, 4, 1, '#8A5A2B'); }
+  }
+  function info(){
+    const r = run; const time = (r && r.sceneTime) || { d: 0, h: r ? 7 : 12, m: 30 };
+    const step = r && r.steps[r.i - 1]; const who = step ? step.who : null; const d = r ? r.day : 0;
+    let board = ['PATAT € 2,50'];
+    if (d === 2 && time.d >= 1) board = ['PATAT € 2,87', 'MET SPECIAALSAUS', 'PINNEN? GRAAG!'];
+    if (d === 3) board = time.d >= 4 ? ['PATAT € 2,60', '25% KORTING!'] : time.d >= 3 ? ['PATAT € 2,60'] : ['PATAT € 2,50'];
+    if (d === 4) board = time.d >= 6 ? ['PATAT € 2,60'] : time.d >= 4 ? ['10/10 – C. PATAT', 'BESTE PATAT!'] : ['PATAT € 2,60'];
+    return { time, who, d, board, rain: d === 3 && time.d === 1, puddles: d === 3 && time.d === 2, inspect: d === 4 && time.d >= 6,
+      toKraam: who === 'cees' && step && step.t === 'choice' };
+  }
+  function skyFor(i){
+    if (i.rain) return ['#8FA3AE','#9AADB7','#A6B7C0','#B1C0C8'];
+    const h = i.time.h + i.time.m / 60;
+    if (h < 9) return ['#F4B8A0','#F7CBB0','#FADDC4','#FCEBD6'];
+    if (h < 16) return ['#9BD3F0','#A9DAF2','#B8E1F4','#C8E8F6'];
+    if (h < 19) return ['#F08A4B','#F4A563','#F7BF80','#FAD7A0'];
+    return ['#24365F','#2F4473','#3B5287','#48619B'];
   }
   function draw(){
-    // lucht
-    const sky = ['#9BD3F0','#A9DAF2','#B8E1F4','#C8E8F6'];
-    sky.forEach((c, i) => R(0, i * 9, W, 9, c));
-    // wolken
-    clouds.forEach(c => { c.x += .08; if (c.x > W + 10) c.x = -c.w; R(c.x, c.y, c.w, 5, '#fff'); R(c.x + 5, c.y - 3, c.w - 12, 4, '#fff'); });
-    // bomen achter
-    for (let x = 0; x < W; x += 26){ R(x, 30, 22, 14, '#3E8E4E'); R(x + 4, 25, 14, 6, '#4E9A5C'); }
+    const i = info(); const evening = !i.rain && i.time.h >= 19;
+    skyFor(i).forEach((c, k) => R(0, k * 9, W, 9, c));
+    if (evening){ R(370, 6, 8, 8, '#FFF6C8'); R(372, 6, 6, 6, '#24365F'); }
+    clouds.forEach(c => { c.x += .08; if (c.x > W + 10) c.x = -c.w; const col = i.rain ? '#C9D3D8' : evening ? '#5B6E9E' : '#fff'; R(c.x, c.y, c.w, 5, col); R(c.x + 5, c.y - 3, c.w - 12, 4, col); });
+    for (let x = 0; x < W; x += 26){ R(x, 30, 22, 14, i.rain ? '#356F42' : '#3E8E4E'); R(x + 4, 25, 14, 6, i.rain ? '#3F7A4B' : '#4E9A5C'); }
     // school
     R(8, 14, 110, 42, '#B5553A'); for (let y = 16; y < 54; y += 4) for (let x = 8 + ((y / 4) % 2) * 4; x < 116; x += 8) R(x, y, 7, 3, '#C2643F');
-    R(6, 10, 114, 5, '#6B2E1E'); R(30, 4, 66, 8, '#14301F'); cx.fillStyle = '#A6D93B'; cx.font = '7px "Lilita One", sans-serif'; cx.textBaseline = 'top'; cx.fillText('GEMINI COLLEGE', 34, 4.5);
-    for (let x = 16; x < 110; x += 20){ R(x, 22, 12, 10, '#CDEBF7'); R(x, 22, 12, 1, '#fff'); }
+    R(6, 10, 114, 5, '#6B2E1E'); R(30, 4, 66, 8, '#14301F'); TXT('GEMINI COLLEGE', 34, 4.5, '#A6D93B');
+    for (let x = 16; x < 110; x += 20){ R(x, 22, 12, 10, evening ? '#FFE08A' : '#CDEBF7'); R(x, 22, 12, 1, '#fff'); }
     R(56, 40, 16, 16, '#5B3A1E');
     // grond
-    R(0, 56, W, 24, '#BDBDB5'); for (let x = 0; x < W; x += 12) R(x, 56, 1, 24, '#ABABA3'); R(0, 66, W, 1, '#ABABA3');
-    // kraam van Cees
-    const kx = 250;
-    R(kx, 30, 90, 26, '#7A4A28'); R(kx + 4, 34, 82, 14, '#5B361C');
-    for (let i = 0; i < 9; i++) R(kx - 4 + i * 11, 22, 11, 9, i % 2 ? '#fff' : '#E3171F');
-    R(kx - 4, 30, 99, 2, '#14301F');
-    R(kx + 20, 10, 50, 11, '#14301F'); cx.fillStyle = '#F2C230'; cx.font = '8px "Lilita One", sans-serif'; cx.fillText('CEES PATAT', kx + 23, 11);
-    person(kx + 40, 33, { skin:'#E8B48A', hair:'#3A2A20', shirt:'#fff' }, 0, '#E3171F');
-    // stoom
-    const st = Math.sin(t / 8) * 2; R(kx + 64 + st, 26 - (t % 20) / 4, 4, 3, 'rgba(255,255,255,.7)');
-    R(kx + 2, 46, 86, 10, '#E3171F'); cx.fillStyle = '#fff'; cx.font = '7px "Lilita One", sans-serif'; cx.fillText('PATAT € 2,50', kx + 24, 47);
-    // speler
-    if (state && state.avatar !== null && state.avatar !== undefined){ const a = AVATARS[state.avatar]; person(206, 58, { skin:a.skin, hair:a.hair, shirt:a.shirt }, 0); }
+    R(0, 56, W, 24, i.rain ? '#A6A6A0' : '#BDBDB5'); for (let x = 0; x < W; x += 12) R(x, 56, 1, 24, '#ABABA3'); R(0, 66, W, 1, '#ABABA3');
+    if (i.puddles || i.rain){ [[60, 70, 18], [170, 74, 24], [360, 68, 16]].forEach(([x, y, w]) => { R(x, y, w, 3, '#8FB8D8'); R(x + 3, y, w - 8, 1, '#CFE5F5'); }); }
+    // kraam
+    R(KX, 30, 90, 26, '#7A4A28'); R(KX + 4, 34, 82, 14, '#5B361C');
+    for (let k = 0; k < 9; k++) R(KX - 4 + k * 11, 22, 11, 9, k % 2 ? '#fff' : '#E3171F');
+    R(KX - 4, 30, 99, 2, '#14301F');
+    R(KX + 20, 10, 50, 11, '#14301F'); TXT('CEES PATAT', KX + 23, 11, '#F2C230', 8);
+    const sad = i.inspect;
+    person(KX + 40, 33, { skin:'#E8B48A', hair:'#3A2A20', shirt:'#fff' }, Math.floor(t / 5), { cap:'#E3171F', wave: i.who === 'cees' && !sad });
+    if (sad){ R(KX + 42, 39, 3, 1, '#14301F'); }
+    const st = Math.sin(t / 8) * 2; R(KX + 64 + st, 26 - (t % 20) / 4, 4, 3, 'rgba(255,255,255,.7)');
+    const bt = i.board[Math.floor(t / 40) % i.board.length];
+    R(KX + 2, 46, 86, 10, bt.includes('%') || bt.includes('10/10') || bt.includes('BESTE') ? '#F2C230' : '#E3171F');
+    cx.font = '7px "Lilita One", sans-serif'; const tw = cx.measureText(bt).width; TXT(bt, KX + 45 - tw / 2, 47, bt.includes('%') || bt.includes('10/10') || bt.includes('BESTE') ? '#14301F' : '#fff');
+    if (i.inspect){
+      person(KX - 16, 58, { skin:'#C98E5C', hair:'#1A120C', shirt:'#22B45E' }, 0, { clip:true });
+      person(KX + 96, 58, { skin:'#F2C9A0', hair:'#9AA0A6', shirt:'#F2C230' }, 0, { clip:true, cap:'#14301F' });
+    }
     // kinderen
-    kids.forEach((k, i) => { k.x += k.sp * k.dir; if (k.x > W - 10 || k.x < 2) k.dir *= -1; person(k.x, 58 + (i % 2) * 4, k, Math.floor(t / 6 + i)); });
+    kids.forEach((k, n) => { k.x += k.sp * k.dir; if (k.x > W - 10 || k.x < 2) k.dir *= -1; person(k.x, 58 + (n % 2) * 4, k, Math.floor(t / 6 + n)); });
+    // Nadja
+    if (i.who === 'nadja'){ if (!nVis){ nVis = true; nx = -16; } }
+    const nT = i.who === 'nadja' ? Math.min(px - 14, 186) : -24;
+    if (nVis){ const walking = Math.abs(nx - nT) > .6; if (walking) nx += Math.sign(nT - nx) * 1.4; person(nx, 59, { skin:'#F2C9A0', hair:'#6B3F1F', shirt:'#A6D93B', style:'lang' }, walking ? Math.floor(t / 4) : 0); if (nx <= -22 && i.who !== 'nadja') nVis = false; }
+    // speler
+    if (state && state.avatar !== null && state.avatar !== undefined){
+      const pT = i.toKraam ? KX + 32 : 206; const walking = Math.abs(px - pT) > .6; if (walking) px += Math.sign(pT - px) * 1.6;
+      person(px, 59, avObj(state.avatar), walking ? Math.floor(t / 4) : 0);
+      if (!walking && (i.who === 'me')){ R(px + 2, 50, 4, 4, '#fff'); R(px + 3, 54, 1, 1, '#fff'); }
+    }
+    if (i.rain) drops.forEach(dp => { dp.y += dp.s * 2; dp.x -= .5; if (dp.y > H){ dp.y = -4; dp.x = Math.random() * W; } R(dp.x, dp.y, 1, 3, 'rgba(220,235,245,.8)'); });
     t++;
   }
   function loop(){ if (!on) return; draw(); raf = setTimeout(() => requestAnimationFrame(loop), 70); }
@@ -569,7 +668,7 @@ async function openMenu(){
   app().innerHTML = `
   <div class="card">
     <div class="profile">
-      <div class="big">${state.avatar === null || state.avatar === undefined ? '<div style="font-size:54px;text-align:center;line-height:88px">?</div>' : avatarSvg(state.avatar, 88)}</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div class="big">${state.avatar === null || state.avatar === undefined ? '<div style="font-size:54px;text-align:center;line-height:88px">?</div>' : avatarSvg(state.avatar, 88)}</div>${state.avatar !== null && state.avatar !== undefined ? '<button class="btn ghost small" id="avEdit" style="margin:0">✏️ Aanpassen</button>' : ''}</div>
       <div style="flex:1;min-width:200px">${sayHtml('neef', `Welkom terug, ${esc(first)}! ${nextDay ? `Vandaag speel je <b>dag ${nextDay.n}</b>. Succes!` : 'Kies een dag. Opnieuw spelen mag: je hoogste score telt.'}`)}</div>
     </div>
     <div class="tiles" style="margin-top:16px">
@@ -590,6 +689,7 @@ async function openMenu(){
   </div>
   ${opens.slice(0, 4).some(Boolean) ? `<div class="card study-cta"><div style="flex:1;min-width:220px"><b style="font-size:20px">📚 Leren voor het checkpoint</b><div class="small">Leerlijst, flitskaarten, begrippenspel, rekenen en een oefencheckpoint. Ook thuis! Telt niet mee voor je sterren.</div></div><button class="btn" id="studyBtn">Ga leren</button></div>` : ''}
   <div class="row"><button class="btn ghost small" onclick="logout()">Uitloggen</button></div>`;
+  if ($('avEdit')) $('avEdit').onclick = () => { run = null; scene.show(false); notes.show(false); chooseAvatar(); };
   if ($('studyBtn')) $('studyBtn').onclick = () => { study = null; openStudy(); };
   app().querySelectorAll('.day').forEach(b => b.onclick = () => startDay(+b.dataset.day));
 }
@@ -604,7 +704,10 @@ function startDay(n){
   if (!state.dayStart[n]) state.dayStart[n] = { cash: state.cash, bank: state.bank, happy: 50, hasBank: state.hasBank };
   const s0 = state.dayStart[n];
   state.cash = s0.cash; state.bank = s0.bank; state.happy = s0.happy; state.hasBank = s0.hasBank;
-  run = { day:n, steps: def.steps(), i:0, quiz:{ points:0, max:0 }, log:[], flags:{}, spent:0, received:0 };
+  const steps = def.steps();
+  if (n > 1 && n < 5 && STORY[n - 1]) steps.unshift({ t:'prevstory' });
+  if (STORY[n]){ const ti = steps.findIndex(x => x.t === 'trainer'); steps.splice(ti < 0 ? steps.length : ti, 0, { t:'story' }); }
+  run = { sceneTime:{ d:0, h:7, m:30 }, day:n, steps, i:0, quiz:{ points:0, max:0 }, log:[], flags:{}, spent:0, received:0 };
   updateMeters(); nextStep();
 }
 function nextStep(){
@@ -614,6 +717,11 @@ function nextStep(){
   const step = run.steps[run.i++];
   if (step.if && !step.if(run)) return nextStep();
   window.scrollTo({ top:0, behavior:'smooth' });
+  if (step.moment && run.sceneTime){ const m = step.moment.toLowerCase(), st = { ...run.sceneTime };
+    const dn = ['maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag','zondag'].findIndex(w => m.includes(w)); if (dn >= 0 && !m.includes('erna')) st.d = dn;
+    const hm = m.match(/(\d{1,2}):(\d{2})/);
+    if (hm){ st.h = +hm[1]; st.m = +hm[2]; } else if (m.includes('pauze')){ st.h = 12; st.m = 15; } else if (m.includes('na school')){ st.h = 15; st.m = 30; } else if (m.includes('middag')){ st.h = 14; st.m = 0; } else if (m.includes('avond')){ st.h = 19; st.m = 30; }
+    run.sceneTime = st; }
   scene.show(['say','teach','choice','clock','fn','recap'].includes(step.t));
   notes.show(['say','teach','choice','clock','fn','sort','change','trainer'].includes(step.t) && !step.noNotes); notes.render();
   updateMeters();
@@ -621,7 +729,7 @@ function nextStep(){
 }
 function progressBar(){ const p = Math.round(100 * (run.i - 1) / run.steps.length); return `<div class="progress" aria-hidden="true"><i style="width:${p}%"></i></div>`; }
 function faceHtml(who){
-  if (who === 'me') return `<div class="face me" style="--c:var(--knop)">${avatarSvg(state.avatar, 86)}</div>`;
+  if (who === 'me') return `<div class="face me" style="--c:var(--knop)">${avatarSvg(state.avatar, 92, true)}</div>`;
   const p = PEOPLE[who]; return `<div class="face" style="--c:${p.c}"><img src="${p.img}" alt="${esc(p.name)}"></div>`;
 }
 function sayHtml(who, text){
@@ -771,12 +879,13 @@ function finishDay(){
   const available = (start.cash + start.bank) + run.received;
   const left = state.cash + state.bank;
   const savePart = available > 0 ? clamp(left / available, 0, 1) : 0;
-  const score = Math.round(60 * quizPart + 20 * (state.happy / 100) + 20 * Math.min(1, savePart * 1.6));
+  const leesPart = run.lees && run.lees.max ? run.lees.good / run.lees.max : 0;
+  const score = Math.round((run.lees ? 50 : 60) * quizPart + (run.lees ? 10 * leesPart : 0) + 20 * (state.happy / 100) + 20 * Math.min(1, savePart * 1.6));
   const stars = starsFor(score);
   const prev = state.days[d] || {};
   const better = !prev.done || score >= (prev.bestScore || 0);
   state.days[d] = { done:true, bestScore: Math.max(score, prev.bestScore || 0), bestStars: Math.max(stars, prev.bestStars || 0),
-    bestQuiz: Math.max(run.quiz.points, prev.bestQuiz || 0), bonus: Math.max(run.bonus || 0, prev.bonus || 0), games: run.games || prev.games || [], last:{ score, stars, quiz:run.quiz.points, happy:Math.round(state.happy), left:r2(left), keuzes:run.log }, plays:(prev.plays || 0) + 1 };
+    story: run.storyHtml || prev.story, flags: run.storyFlags || prev.flags, bestQuiz: Math.max(run.quiz.points, prev.bestQuiz || 0), bonus: Math.max(run.bonus || 0, prev.bonus || 0), games: run.games || prev.games || [], last:{ score, stars, quiz:run.quiz.points, happy:Math.round(state.happy), left:r2(left), keuzes:run.log }, plays:(prev.plays || 0) + 1 };
   // startstand van de volgende dag = eindstand van deze dag (alleen als die dag nog niet gespeeld is of dit de laatst gespeelde dag is)
   const next = d + 1;
   if (!state.days[next]) state.dayStart[next] = { cash: state.cash, bank: state.bank, happy: 50, hasBank: state.hasBank };
@@ -794,6 +903,7 @@ function finishDay(){
     </div>
     <div class="card"><div class="tiles">
       <div class="tile"><div class="l">Vragen</div><div class="v">${run.quiz.points}/${run.quiz.max}</div></div>
+      ${run.lees ? `<div class="tile"><div class="l">Leesvragen</div><div class="v">${run.lees.good}/${run.lees.max}</div></div>` : ''}
       <div class="tile"><div class="l">Geld over</div><div class="v">${eur(left)}</div></div>
       <div class="tile"><div class="l">Blijheid</div><div class="v">${Math.round(state.happy)}</div></div>
       <div class="tile"><div class="l">Score</div><div class="v">${score}</div></div>
@@ -854,6 +964,7 @@ STEP.clock = function(s){
     k++; const t = from.h * 60 + from.m + Math.round(total * k / steps);
     const day = from.d + Math.floor(t / 1440), mins = ((t % 1440) + 1440) % 1440;
     $('clk').innerHTML = clockSvg(Math.floor(mins / 60), mins % 60);
+    if (run) run.sceneTime = { d: day, h: Math.floor(mins / 60), m: mins % 60 };
     WEEKDAYS.forEach((w, i) => { const e = $('wd' + i); if (e) e.className = i < day ? 'past' : i === day ? 'now' : ''; });
     if (msgs.length && k % Math.ceil(steps / msgs.length) === 0) showMsg();
     if (k >= steps){ clearInterval(iv); $('go').disabled = false; $('go').focus(); }
@@ -1095,16 +1206,6 @@ STEP.recap = function(s){
   show();
 };
 
-// ===================== AVATAR KIEZEN =====================
-function chooseAvatar(){
-  let sel = state.avatar ?? null;
-  app().innerHTML = `${progressBar()}<div class="card">${sayHtml('neef', 'Kies eerst hoe jij eruitziet in het spel. Dit is jouw poppetje.')}
-    <div class="avatars">${AVATARS.map((a, i) => `<button class="av ${sel === i ? 'sel' : ''}" data-i="${i}" aria-label="Poppetje ${i + 1}">${avatarSvg(i, 84)}</button>`).join('')}</div>
-    <div class="row"><button class="btn" id="go" ${sel === null ? 'disabled' : ''}>Dit ben ik</button></div></div>`;
-  app().querySelectorAll('.av').forEach(b => b.onclick = () => { sel = +b.dataset.i; app().querySelectorAll('.av').forEach(x => x.classList.toggle('sel', x === b)); $('go').disabled = false; });
-  $('go').onclick = () => { state.avatar = sel; saveNow(); nextStep(); };
-}
-
 // ===================== PRIJSBORD (dag 1) =====================
 function priceBoard(){
   const items = [
@@ -1145,8 +1246,8 @@ DAY_DEFS[1] = {
     { t:'teach', word:'Economie', def:'Economie gaat over de behoeften die mensen hebben en hoe zij die kunnen vervullen.', intro:'En daarmee weet je ook meteen waar ons vak over gaat.', ex:'Het probleem: je hebt meer behoeften dan geld. Je moet dus kiezen. Kiezen is het hart van economie.' },
     { t:'clock', from:{d:0,h:7,m:30}, to:{d:0,h:12,m:15}, msgs:['Je fietst naar school. Het regent een beetje.','Eerste uur: wiskunde. Je maag knort al.','Vanuit het raam zie je Cees zijn frituur aanzetten.','RIIING! Pauze!'] },
     { t:'choice', who:'cees', moment:'Maandagpauze', text:'Goeiemiddag! Wat mag het zijn? Patat is vers uit het vet!', options:[
-      { label:'Een patatje', cost:2.50, happy:12, reply:{ who:'cees', text:'Alsjeblieft, met een toef mayo. Smakelijk!' } },
-      { label:'Een frikandel', cost:2.00, happy:9, reply:{ who:'cees', text:'Eén frikandel, komt eraan!' } },
+      { label:'Een patatje', cost:2.50, happy:12, flag:'d1patat', reply:{ who:'cees', text:'Alsjeblieft, met een toef mayo. Smakelijk!' } },
+      { label:'Een frikandel', cost:2.00, happy:9, flag:'d1frik', reply:{ who:'cees', text:'Eén frikandel, komt eraan!' } },
       { label:'Niets, ik spaar mijn geld', happy:-3, reply:{ who:'cees', text:'Hmpf. Morgen dan maar?' } } ] },
     { t:'teach', word:'Consumeren', def:'Goederen of diensten kopen voor je eigen behoeften. Wie consumeert, is een consument.', intro:'Bij de kraam van Cees gebeurde iets economisch.', ex: r => r.log.at(-1) && /Niets/.test(r.log.at(-1).keuze) ? 'Als jij bij Cees iets koopt, ben jij de consument.' : 'Jij kocht iets bij Cees voor je eigen behoefte. Jij was dus de consument.' },
     { t:'teach', word:'Producenten', def:'Winkels, webshops en bedrijven die iets maken of voor je doen.', intro:'En Cees? Die heeft ook een rol.', ex:'Cees bakt patat en verkoopt die: hij is een producent. Consumenten en producenten hebben elkaar nodig: jij wilt patat, Cees wil geld verdienen.' },
@@ -1160,9 +1261,9 @@ DAY_DEFS[1] = {
         STEP.say({ who:'me', moment:'Dinsdag 10:00', text: lucky ? 'Hé, wat ligt daar? Een muntje van 50 cent! Niemand in de buurt… die mag ik houden.' : 'Oh nee! Er zit een gat in mijn jaszak. Ik ben 50 cent kwijt…' }); } },
     { t:'clock', from:{d:1,h:10,m:0}, to:{d:2,h:13,m:30}, msgs:['Nadja appt: "Zin in woensdag? 🎬"','Meneer De Neef schrijft "keuzes maken" op het bord.','Woensdagmiddag: school is uit!'] },
     { t:'choice', who:'nadja', moment:'Woensdagmiddag', text:'Hé! Zullen we de stad in gaan? Er draait een nieuwe film, en jij wilde toch die nieuwe skin voor je game?', options:[
-      { label:'De game-skin kopen', cost:4.99, happy:14, reply:{ who:'nadja', text:'Cool! Laat je straks zien hoe hij eruitziet?' } },
-      { label:'Mee naar de film', cost:9.50, happy:16, reply:{ who:'nadja', text:'Gezellig! Popcorn moet je dan wel zelf betalen, hoor.' } },
-      { label:'Alleen gezellig rondkijken', happy:5, reply:{ who:'nadja', text:'Ook leuk! Kijken kost niks.' } } ] },
+      { label:'De game-skin kopen', cost:4.99, happy:14, flag:'skin', reply:{ who:'nadja', text:'Cool! Laat je straks zien hoe hij eruitziet?' } },
+      { label:'Mee naar de film', cost:9.50, happy:16, flag:'film', reply:{ who:'nadja', text:'Gezellig! Popcorn moet je dan wel zelf betalen, hoor.' } },
+      { label:'Alleen gezellig rondkijken', happy:5, flag:'kijken', reply:{ who:'nadja', text:'Ook leuk! Kijken kost niks.' } } ] },
     { t:'say', who:'neef', if: () => state.cash < 9.50, text:'Zag je dat? De film kon je niet betalen. Je hebt meer wensen dan geld. Daarom moet je kiezen: wat vind jij het belangrijkst?' },
     { t:'clock', from:{d:2,h:13,m:30}, to:{d:3,h:15,m:0}, msgs:['Je kijkt thuis een serie.','Donderdag: gym. Je bent kapot.','Bij de bushalte staat Nadja. Ze kijkt in haar portemonnee…'] },
     { t:'choice', who:'nadja', moment:'Donderdag 15:00', text:'Oeps… ik heb te weinig geld voor de bus. Mag ik € 1,00 van je lenen? Vrijdag krijg je het terug, echt!', options:[
@@ -1175,8 +1276,8 @@ DAY_DEFS[1] = {
       { label:'Geen schrift kopen', reply:{ who:'me', text:'Ach, ik leen wel een blaadje van iemand…' } } ] },
     { t:'clock', from:{d:4,h:15,m:30}, to:{d:5,h:10,m:0}, msgs:['Vrijdagavond: pizza!','Zaterdagochtend. Je slaapt lekker uit.'] },
     { t:'choice', who:'karin', moment:'Zaterdag 10:00', text:'De buren vragen of je vandaag helpt in de tuin. Ze betalen je € 5,00. Maar Nadja vroeg ook of je meegaat naar het strand…', options:[
-      { label:'De buren helpen in de tuin', gain:5.00, happy:2, reply:{ who:'karin', text:'Wat goed van je! Hier zijn je vijf euro van de buren.' } },
-      { label:'Met Nadja naar het strand', happy:12, reply:{ who:'nadja', text:'Wat een heerlijke dag!' } } ] },
+      { label:'De buren helpen in de tuin', gain:5.00, happy:2, flag:'buren', reply:{ who:'karin', text:'Wat goed van je! Hier zijn je vijf euro van de buren.' } },
+      { label:'Met Nadja naar het strand', happy:12, flag:'strand', reply:{ who:'nadja', text:'Wat een heerlijke dag!' } } ] },
     { t:'say', who:'neef', text:'Zie je? Niet alleen je geld is beperkt, ook je tijd. Je kunt niet tegelijk in de tuin werken én naar het strand. Ook dan moet je kiezen.', note:{ word:'Keuzes maken', def:'Je hebt niet genoeg geld én tijd om in al je behoeften te voorzien. Daarom moet je kiezen.' } },
     { t:'say', who:'neef', text:'En nog iets: sommige behoeften kun je helemaal niet kopen. Een dag met een vriendin op het strand, gezondheid, rust… daar betaal je niet voor. Kun jij ze herkennen?', note:{ word:'Niet alles is te koop', def:'Sommige behoeften kun je niet kopen, zoals vriendschap, gezondheid en rust.' } },
     { t:'sort', key:'d1_tekoop', title:'Te koop of niet te koop?', who:'neef', seconds:60, left:'Te koop', right:'Niet te koop',
@@ -1541,6 +1642,111 @@ DAY_DEFS[4] = {
   ]
 };
 
+// ===================== WEEKVERHALEN =====================
+const B = (w, shown) => `<b class="bg" data-w="${w}">${shown || w}</b>`;
+const STORY_DEFAULT = {
+  1: { d1patat:1, kijken:1, lent:1, schrift:1, buren:1, lucky:true },
+  2: { ruil:1, pin:1, opnemen:1, veilig:1 },
+  3: { schoenen:1, plakken:1, patat:1, bakken:1 },
+  4: { bond:1, kop:'D', review:1 }
+};
+const STORY_KORT = {
+  1: f => `In week 1 kreeg je je eerste zakgeld. Je ontdekte dat je meer ${B('Behoeften', 'behoeften')} hebt dan geld en tijd, dus moest je kiezen. ${f.d1patat || f.d1frik ? 'Bij Cees kocht je iets te eten: jij was de consument, Cees de producent.' : 'Bij Cees zag je hoe consumenten iets kopen van een producent.'}`,
+  2: f => `In week 2 kreeg je een bankpas. Je leerde het verschil tussen ${B('Chartaal geld', 'chartaal')} en ${B('Giraal geld', 'giraal')} geld, en tussen ${B('Directe ruil', 'directe')} en ${B('Indirecte ruil', 'indirecte ruil')}. ${f.veilig ? 'Een nep-appje van "de bank" trapte je niet in.' : 'Een nep-appje kostte je € 3,00: een bank vraagt nooit om je pincode!'}`,
+  3: f => `In week 3 ${f.schoenen ? 'koos je eerst voor nieuwe schoenen, een ' + B('Basisbehoeften', 'basisbehoefte') : 'kocht je een game-uitbreiding en kreeg je natte sokken. Schoenen zijn een ' + B('Basisbehoeften', 'basisbehoefte')}. ${f.bakken ? 'Je bakte zelf patat:' : 'Karin bakte samen met jou patat:'} ${B('Zelfvoorziening', 'zelfvoorziening')}. Nadja vond hem lekkerder dan die van Cees!`
+};
+const STORY = {
+  1: (f, n) => ({
+    html: `<p>Maandagochtend kreeg je ${eur(ZAKGELD)} zakgeld van Karin. Je had meteen allerlei wensen: een nieuwe game-skin, naar de film, een patatje… Alles wat je nodig hebt of graag wilt hebben, noem je ${B('Behoeften', 'behoeften')}. Maar je geld was beperkt. Je moest dus kiezen.</p>
+      <p>${f.d1patat ? `In de pauze kocht je een patatje bij Cees. Op dat moment was jij de consument: je kocht iets voor je eigen behoefte. Dat heet ${B('Consumeren', 'consumeren')}. Cees is een ${B('Producenten', 'producent')}: hij maakt de patat en verkoopt die.` : f.d1frik ? `In de pauze kocht je een frikandel bij Cees. Jij was de consument: je kocht iets voor je eigen behoefte. Dat heet ${B('Consumeren', 'consumeren')}. Cees is een ${B('Producenten', 'producent')}: hij maakt en verkoopt eten.` : `In de pauze kocht je niets bij Cees. Je zag wel hoe andere leerlingen in de rij stonden. Zij waren aan het ${B('Consumeren', 'consumeren')}. Cees is een ${B('Producenten', 'producent')}: hij maakt de patat en verkoopt die.`}</p>
+      <p>${f.lucky ? 'Dinsdag vond je een muntje van 50 cent.' : 'Dinsdag verloor je 50 cent door een gat in je jaszak.'} Woensdag wilde Nadja de stad in. ${f.film ? 'Jullie gingen samen naar de film. Dat kostte wel € 9,50!' : f.skin ? 'Jij kocht de nieuwe game-skin van € 4,99.' : 'Jullie keken alleen rond. Kijken kost niks.'} ${f.lent ? 'Donderdag leende je Nadja € 1,00 voor de bus. Vrijdag kreeg je hem netjes terug.' : 'Donderdag vroeg Nadja of ze € 1,00 mocht lenen, maar dat deed je niet.'}</p>
+      <p>${f.schrift ? 'Vrijdag kocht je een nieuw schrift voor school.' : 'Vrijdag kocht je geen schrift. Maandag had meneer De Neef daar wat over te zeggen…'} Zaterdag moest je weer kiezen: ${f.strand ? 'je ging met Nadja naar het strand, in plaats van de buren te helpen in de tuin.' : 'je hielp de buren in de tuin en verdiende € 5,00, in plaats van naar het strand te gaan.'} Je kon niet allebei doen. Niet alleen je geld, ook je tijd is beperkt.</p>
+      <p>Thuis vertelde Karin over de kinderbijslag. Die krijgt zij van de overheid. De overheid maakt wetten, heft belasting en speelt zo ook een rol in de economie.${n ? ` Aan het eind van de week had je nog ${eur(n.left)} over.` : ''}</p>`,
+    qs: [
+      { q:'Waarom moest je deze week steeds kiezen?', o:['Omdat je geld en tijd beperkt zijn','Omdat Karin dat wilde','Omdat Cees geen patat meer had'], a:'Omdat je geld en tijd beperkt zijn' },
+      f.strand || f.buren ? { q:'Wat deed je op zaterdag?', o:['De buren helpen in de tuin','Met Nadja naar het strand','Thuis een game spelen'], a: f.strand ? 'Met Nadja naar het strand' : 'De buren helpen in de tuin' }
+        : { q:'Wie is in het verhaal de producent?', o:['Cees','Jij','Karin'], a:'Cees' } ]
+  }),
+  2: (f, n) => ({
+    html: `<p>Maandag kreeg je van Karin je eigen bankpas. Je zakgeld staat vanaf nu op je bankrekening. Dat geld kun je niet vasthouden, maar je kunt er wel mee betalen: ${B('Giraal geld', 'giraal geld')}. Munten en bankbiljetten in je portemonnee zijn ${B('Chartaal geld', 'chartaal geld')}.</p>
+      <p>${f.ruil ? `In de pauze ruilde je je blikje cola tegen de frikandel van Nadja. Product tegen product, zonder geld: dat is ${B('Directe ruil', 'directe ruil')}.` : `In de pauze wilde Nadja haar frikandel ruilen tegen jouw cola, maar jij hield je cola. Had je wel geruild, dan was dat ${B('Directe ruil', 'directe ruil')} geweest: product tegen product, zonder geld.`} Vroeger ruilden mensen alles zo. Lastig, want een half schaap ruilen kan niet. Daarom kwam er een ${B('Ruilmiddel', 'ruilmiddel')}: eerst goud, later geld. Betaal je met geld, dan is dat ${B('Indirecte ruil', 'indirecte ruil')}.</p>
+      <p>${f.contant ? 'Woensdag betaalde je contant bij Cees. De patat kostte € 2,87, maar Cees rondde af op € 2,85.' : f.pin ? 'Woensdag pinde je bij Cees. Je betaalde precies € 2,87, want bij pinnen wordt niet afgerond.' : 'Woensdag kocht je niets bij Cees. Wie contant betaalde, betaalde € 2,85 in plaats van € 2,87: contant wordt afgerond op 5 cent.'} Daarna hielp je Cees achter de kassa met het wisselgeld.</p>
+      <p>${f.online ? `Vrijdag kocht je online een game-uitbreiding met iDEAL. Dat is ${B('Elektronisch betalen', 'elektronisch betalen')}.` : f.opnemen ? 'Vrijdag haalde je € 5,00 uit de geldautomaat. Zo maakte je van giraal geld chartaal geld, voor de markt van zaterdag.' : `Vrijdag kocht je niets online en haalde je ook geen geld uit de automaat. Online betalen is ${B('Elektronisch betalen', 'elektronisch betalen')}.`} ${f.veilig ? 'Zaterdag kreeg je een appje van iemand die zei dat hij van de bank was. Hij vroeg om je pincode. Jij trapte er niet in en blokkeerde het nummer.' : 'Zaterdag kreeg je een appje van iemand die zei dat hij van de bank was. Je stuurde je pincode, en er verdween € 3,00 van je rekening. Een bank vraagt nooit om je pincode!'}</p>
+      <p>Zondag keek je in je bankapp. Het bedrag op je rekening heet je ${B('Saldo', 'saldo')}.${n ? ` Jouw saldo was ${eur(n.bank)}.` : ''}</p>`,
+    qs: [
+      { q:'Wat kreeg je maandag van Karin?', o:['Een eigen bankpas','Een frikandel','Een nieuwe game'], a:'Een eigen bankpas' },
+      { q:'Wat deed je met het appje van "de bank"?', o:['Niet antwoorden en het nummer blokkeren','Mijn pincode sturen','Het doorsturen naar Nadja'], a: f.veilig ? 'Niet antwoorden en het nummer blokkeren' : 'Mijn pincode sturen' } ]
+  }),
+  3: (f, n) => ({
+    html: `<p>Maandag zag Karin dat de zool van je schoen loslag. ${f.schoenen ? 'Je legde € 5,00 bij voor nieuwe schoenen. Slim, want kleding is een ' + B('Basisbehoeften', 'basisbehoefte') + ': iets wat je echt nodig hebt om te kunnen leven.' : 'Toch kocht je de game-uitbreiding van € 4,99. Een game is een overige behoefte: leuk, maar niet nodig. Schoenen zijn wel een ' + B('Basisbehoeften', 'basisbehoefte') + '. Woensdag had je dan ook de hele dag natte sokken.'}</p>
+      <p>Woensdag was je fietsband lek. ${f.fietsenmaker ? `Je ging naar de fietsenmaker. Hij plakte je band voor € 8,00. Hij deed iets voor jou: dat is een ${B('Diensten', 'dienst')}.` : f.samen ? `Karin hielp je om hem samen te plakken, met haar oude plaksetje. Zelf iets maken voor je eigen behoefte heet ${B('Zelfvoorziening', 'zelfvoorziening')}.` : `Je plakte hem zelf, met een plaksetje van € 2,50. Zelf iets maken voor je eigen behoefte heet ${B('Zelfvoorziening', 'zelfvoorziening')}.`} Het plaksetje is een van de ${B('Goederen', 'goederen')}: je kunt het aanraken. Het is ook snel op: een verbruiksgoed. Je fiets gebruik je jarenlang: een gebruiksgoed.</p>
+      <p>Vrijdag gaf Cees 25% korting op zijn patat van € 2,60. Met een verhoudingstabel rekende je uit dat je € 0,65 korting kreeg. ${f.patat ? 'Je kocht een patatje voor € 1,95.' : 'Toch kocht je niets.'}</p>
+      <p>${f.bakken ? 'Zaterdag bakte je zelf patat in de nieuwe airfryer van Karin.' : 'Zaterdag ging je naar het strand. Zondag bakte Karin samen met jou patat in haar nieuwe airfryer.'} De airfryer is een gebruiksgoed, de aardappelen zijn een verbruiksgoed. Maandag nam je een bakje mee naar school. Nadja proefde en riep: "Lekkerder dan bij Cees!" Cees hoorde het en was beledigd. Nadja vertelde ook dat zij haar geld heel anders uitgeeft. Behoeften verschillen per persoon.</p>`,
+    qs: [
+      { q:'Wat koos je maandag?', o:['€ 5,00 bijleggen voor nieuwe schoenen','De game-uitbreiding kopen','Niets'], a: f.schoenen ? '€ 5,00 bijleggen voor nieuwe schoenen' : 'De game-uitbreiding kopen' },
+      { q:'Wat zei Nadja over jouw patat?', o:['Lekkerder dan bij Cees!','Veel te zout!','Net zo lekker als bij Cees.'], a:'Lekkerder dan bij Cees!' } ]
+  }),
+  4: (f, n) => {
+    const k = KOP.find(x => x.id === f.kop) || KOP[3];
+    const prev = [1, 2, 3].map(d => { const st = state.days[d]; return STORY_KORT[d]((st && st.flags) || STORY_DEFAULT[d]); });
+    return {
+      title:'Het verhaal van hoofdstuk 1',
+      html: `<p><i>Hoofdstuk 1 zit erop! Dit is jouw verhaal van de afgelopen vier weken.</i></p>${prev.map(t => `<p>${t}</p>`).join('')}
+      <p>In week 4 was je jarig. Oma gaf € 40,00 en je mocht een koptelefoon kopen. ${f.bond ? 'Je zocht informatie bij de ' + B('Consumentenbond') + ', want die is onafhankelijk.' : 'Eerst zocht je informatie, maar niet bij de betrouwbaarste bron. De ' + B('Consumentenbond') + ' is onafhankelijk en dus het betrouwbaarst.'} In een ${B('Vergelijkend warenonderzoek', 'vergelijkend warenonderzoek')} vergeleek je vier koptelefoons. Bij Leon kocht je de ${k.naam} voor ${eur(k.prijs)}.</p>
+      <p>Na drie weken was hij kapot. Leon zei eerst: "Dat ligt aan jou." Maar jij wist het: dit was geen ${B('Deugdelijk product', 'deugdelijk product')}, en op elektronica heb je minstens twee jaar ${B('Garantie', 'garantie')}. Leon moest je helpen.</p>
+      <p>Daarna kwam de grote patattest. Jerry van de Consumentenbond gaf Cees een 5,5: te duur en te vet. Inspecteur Ben van de NVWA vond een frikandel die niet gaar was. Cees kreeg een waarschuwing, want volgens de Warenwet mag eten niet gevaarlijk zijn voor je gezondheid.</p>
+      <p>En jouw patat? Iedereen in de klas wil ervan proeven. Meneer De Neef keek je aan: "Een eigen kraam? Dan heb je geld nodig. Veel geld."</p>`,
+      qs: [
+        { q:'Welke koptelefoon kocht je?', o: KOP.map(x => x.naam), a: k.naam },
+        { q:'Waarom kreeg Cees een waarschuwing van de NVWA?', o:['Een frikandel was niet gaar','Zijn patat was te duur','Hij had te weinig klanten'], a:'Een frikandel was niet gaar' } ]
+    };
+  }
+};
+function storyCard(st, title, note){
+  const plain = st.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  return `<div class="card story"><div class="moment">📖 ${title}</div>${note ? `<p class="small">${note}</p>` : ''}
+    <div class="story-text">${st.html}</div><div class="row">${readBtn(plain, 'm')}<span class="small">Tip: klik op een vetgedrukt begrip om de uitleg te zien.</span></div></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.bg'); if (!b) return;
+  const w = b.dataset.w; const it = (state && state.learnedAll && state.learnedAll[w]) || (studyItems([1, 2, 3, 4]).find(x => x.word === w));
+  if (it) alertBox(`<b style="font-size:20px">${esc(w)}</b><br>${esc(it.def)}`);
+});
+STEP.story = function(){
+  const d = run.day; const f = { ...run.flags, kop: run.kop && run.kop.id };
+  const st = STORY[d](f, { left: r2(state.cash + state.bank), bank: state.bank });
+  run.storyHtml = st.html; run.storyFlags = f; run.lees = { good:0, max: st.qs.length };
+  const title = st.title || 'Jouw week ' + d;
+  app().innerHTML = `${progressBar()}${storyCard(st, title, `Lees het verhaal van jouw ${st.title ? 'hoofdstuk' : 'week'} goed. Daarna krijg je 2 leesvragen. Die tellen mee voor je sterren!`)}
+    <div class="row"><button class="btn" id="go">Naar de leesvragen</button></div>`;
+  readDelay('go', 'x'.repeat(600));
+  let qi = 0;
+  const ask = () => {
+    if (qi >= st.qs.length) return nextStep();
+    const q = st.qs[qi];
+    app().innerHTML = `${progressBar()}<div class="card"><div class="moment">Leesvraag ${qi + 1} van ${st.qs.length}</div><h2 style="margin-top:8px">${q.q}</h2>
+      <div class="opts">${shuffle(q.o).map(o => `<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="lFb"></div>
+      <details style="margin-top:12px"><summary>Lees het verhaal nog een keer</summary><div class="story-text">${st.html}</div></details></div>`;
+    app().querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      const ok = b.dataset.v === q.a; if (ok) run.lees.good++;
+      app().querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.v === q.a) x.classList.add('goed'); });
+      if (!ok) b.classList.add('fout');
+      $('lFb').innerHTML = `<div class="fb ${ok ? 'goed' : 'fout'}"><div class="head">${ok ? '✓ Goed gelezen!' : '✗ Niet goed.'}</div>${ok ? '' : `Goed is: <b>${esc(q.a)}</b>. Kijk nog eens in het verhaal.`}</div><div class="row"><button class="btn" id="nx">Verder</button></div>`;
+      $('nx').onclick = () => { qi++; ask(); };
+    });
+  };
+  $('go').onclick = ask;
+};
+STEP.prevstory = function(){
+  const d = run.day - 1, prev = state.days[d];
+  let st, note;
+  if (prev && prev.story){ st = { html: prev.story }; note = 'Weet je het nog? Dit gebeurde er vorige week.'; }
+  else { st = STORY[d](STORY_DEFAULT[d], null); note = 'Je hebt vorige week niet gespeeld. Zo had je week eruit kunnen zien:'; }
+  app().innerHTML = `${progressBar()}${storyCard(st, d === 3 ? 'Vorige week' : 'Vorige week', note)}<div class="row"><button class="btn" id="go">Verder</button></div>`;
+  readDelay('go', 'x'.repeat(300));
+  $('go').onclick = nextStep;
+};
+
 // ===================== LEREN VOOR HET CHECKPOINT =====================
 const BLZ = { 1:'10–15', 2:'16–21', 3:'22–27', 4:'28–33' };
 const blzTxt = n => `Op bladzijde ${BLZ[n]} van je boek kun je hier meer over lezen.`;
@@ -1564,7 +1770,7 @@ async function openStudy(tab){
   }
   state.study = state.study || {};
   if (!study.days.length){ app().innerHTML = `<div class="card"><h2>Nog niets te leren</h2><p>Zodra je klas een dag heeft gespeeld, staat de stof hier.</p><button class="btn" onclick="study=null;openMenu()">Terug naar het menu</button></div>`; return; }
-  const tabs = [['lijst','📋 Leerlijst'],['kaart','🃏 Flitskaarten'],['spel','⚡ Begrippenspel'],['reken','🧮 Rekenen'],['proef','📝 Oefencheckpoint']];
+  const tabs = [['lijst','📋 Leerlijst'],['verhaal','📖 Verhalen'],['kaart','🃏 Flitskaarten'],['spel','⚡ Begrippenspel'],['reken','🧮 Rekenen'],['proef','📝 Oefencheckpoint']];
   tab = tab || 'lijst';
   app().innerHTML = `<div class="card noprint"><div class="banner">Leren voor het checkpoint <small>Telt niet mee voor sterren of cijfer</small></div>
     <div class="row" style="margin-top:12px">${tabs.map(([k, l]) => `<button class="btn small ${k === tab ? '' : 'ghost'}" data-tab="${k}" ${k === tab ? 'style="color:var(--donker);opacity:1"' : ''}>${l}</button>`).join('')}</div></div>
@@ -1574,7 +1780,7 @@ async function openStudy(tab){
   document.body.classList.add('study-on'); studyPanel();
   app().querySelectorAll('[data-tab]').forEach(b => b.onclick = () => openStudy(b.dataset.tab));
   $('stBack').onclick = () => { study = null; document.body.classList.remove('study-on'); openMenu(); };
-  ({ lijst:studyList, kaart:studyCards, spel:studyGame, reken:studyCalc, proef:studyTest })[tab]();
+  ({ lijst:studyList, verhaal:studyStories, kaart:studyCards, spel:studyGame, reken:studyCalc, proef:studyTest })[tab]();
 }
 function studyPanel(){
   const st = state.study || {}; const el = $('spanel'); if (!el) return;
@@ -1586,6 +1792,11 @@ function studyPanel(){
     ${row('🧮', 'Rekenen', st.rekenDone ? `${st.rekenGood} van ${st.rekenDone} goed` : 'Nog niet gedaan', st.rekenDone ? `Dat is ${Math.round(100 * st.rekenGood / st.rekenDone)}% goed` : '')}
     ${row('📝', 'Oefencheckpoint', st.proefBest != null ? `Beste: ${st.proefBest} van 10` : 'Nog niet gedaan', st.proefLast != null ? `Laatste keer: ${st.proefLast} van 10` : '')}
     <div class="small" style="margin-top:10px">${st.proefBest >= 7 ? '💪 Je bent klaar voor het checkpoint!' : 'Tip: haal bij het oefencheckpoint minstens 7 van de 10.'}</div>`;
+}
+function studyStories(){
+  const ds = study.days;
+  $('studyBody').innerHTML = ds.map(d => { const st = state.days[d] && state.days[d].story ? { html: state.days[d].story } : STORY[d](STORY_DEFAULT[d], null);
+    return storyCard(st, d === 4 ? 'Het verhaal van hoofdstuk 1' : 'Week ' + d, state.days[d] && state.days[d].story ? '' : 'Je hebt deze dag nog niet gespeeld. Zo had je week eruit kunnen zien:'); }).join('');
 }
 function studyList(){
   const it = study.items;
