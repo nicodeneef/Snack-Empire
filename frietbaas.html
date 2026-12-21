@@ -588,7 +588,7 @@ async function openMenu(){
       return `<button class="${cls}" data-day="${d.n}" ${ok ? '' : 'disabled'}><div class="n">${d.n === 5 ? '✓' : d.n}</div><div class="t">${d.title}</div><div class="small">${d.par}</div>${status}</button>`;
     }).join('')}</div>
   </div>
-  ${opens.slice(0, 4).some(Boolean) ? `<div class="card study-cta"><div style="flex:1;min-width:220px"><b style="font-size:20px">📚 Leren voor het checkpoint</b><div class="small">Leerlijst, flitskaarten, begrippenspel, rekenen en een proeftoets. Ook thuis! Telt niet mee voor je sterren.</div></div><button class="btn" id="studyBtn">Ga leren</button></div>` : ''}
+  ${opens.slice(0, 4).some(Boolean) ? `<div class="card study-cta"><div style="flex:1;min-width:220px"><b style="font-size:20px">📚 Leren voor het checkpoint</b><div class="small">Leerlijst, flitskaarten, begrippenspel, rekenen en een oefencheckpoint. Ook thuis! Telt niet mee voor je sterren.</div></div><button class="btn" id="studyBtn">Ga leren</button></div>` : ''}
   <div class="row"><button class="btn ghost small" onclick="logout()">Uitloggen</button></div>`;
   if ($('studyBtn')) $('studyBtn').onclick = () => { study = null; openStudy(); };
   app().querySelectorAll('.day').forEach(b => b.onclick = () => startDay(+b.dataset.day));
@@ -1564,7 +1564,7 @@ async function openStudy(tab){
   }
   state.study = state.study || {};
   if (!study.days.length){ app().innerHTML = `<div class="card"><h2>Nog niets te leren</h2><p>Zodra je klas een dag heeft gespeeld, staat de stof hier.</p><button class="btn" onclick="study=null;openMenu()">Terug naar het menu</button></div>`; return; }
-  const tabs = [['lijst','📋 Leerlijst'],['kaart','🃏 Flitskaarten'],['spel','⚡ Begrippenspel'],['reken','🧮 Rekenen'],['proef','📝 Proeftoets']];
+  const tabs = [['lijst','📋 Leerlijst'],['kaart','🃏 Flitskaarten'],['spel','⚡ Begrippenspel'],['reken','🧮 Rekenen'],['proef','📝 Oefencheckpoint']];
   tab = tab || 'lijst';
   app().innerHTML = `<div class="card noprint"><div class="banner">Leren voor het checkpoint <small>Telt niet mee voor sterren of cijfer</small></div>
     <div class="row" style="margin-top:12px">${tabs.map(([k, l]) => `<button class="btn small ${k === tab ? '' : 'ghost'}" data-tab="${k}" ${k === tab ? 'style="color:var(--donker);opacity:1"' : ''}>${l}</button>`).join('')}</div></div>
@@ -1584,8 +1584,8 @@ function studyPanel(){
     ${row('🃏', 'Flitskaarten', k ? `${k.first} van ${k.total} meteen gekend` : 'Nog niet gedaan', k ? `Rondes afgemaakt: ${st.kaartRondes || 0}${st.kaartBest != null ? ` · beste: ${st.kaartBest} van ${k.total}` : ''}` : '')}
     ${row('⚡', 'Begrippenspel', st.spelBest != null ? `Record: ${st.spelBest} punten` : 'Nog niet gedaan', st.spelLast != null ? `Laatste keer: ${st.spelLast} punten` : '')}
     ${row('🧮', 'Rekenen', st.rekenDone ? `${st.rekenGood} van ${st.rekenDone} goed` : 'Nog niet gedaan', st.rekenDone ? `Dat is ${Math.round(100 * st.rekenGood / st.rekenDone)}% goed` : '')}
-    ${row('📝', 'Proeftoets', st.proefBest != null ? `Beste: ${st.proefBest} van 10` : 'Nog niet gedaan', st.proefLast != null ? `Laatste keer: ${st.proefLast} van 10` : '')}
-    <div class="small" style="margin-top:10px">${st.proefBest >= 7 ? '💪 Je bent klaar voor het checkpoint!' : 'Tip: haal bij de proeftoets minstens 7 van de 10.'}</div>`;
+    ${row('📝', 'Oefencheckpoint', st.proefBest != null ? `Beste: ${st.proefBest} van 10` : 'Nog niet gedaan', st.proefLast != null ? `Laatste keer: ${st.proefLast} van 10` : '')}
+    <div class="small" style="margin-top:10px">${st.proefBest >= 7 ? '💪 Je bent klaar voor het checkpoint!' : 'Tip: haal bij het oefencheckpoint minstens 7 van de 10.'}</div>`;
 }
 function studyList(){
   const it = study.items;
@@ -1664,49 +1664,58 @@ function studyCalc(){
 }
 function studyTest(){
   const pool = study.items.filter(x => x.type === 'begrip');
-  const qs = [];
+  const kennis = [];
   shuffle(pool).slice(0, 7).forEach((c, i) => {
     const others = shuffle(pool.filter(x => x !== c)).slice(0, 3);
-    if (i % 2) qs.push({ q:`Wat betekent <b>${esc(c.word)}</b>?`, opts: shuffle([c, ...others]).map(o => o.def), a: c.def });
-    else qs.push({ q:`Welk begrip hoort bij: <i>${maskDef(c)}</i>`, opts: shuffle([c, ...others]).map(o => o.word), a: c.word });
+    const t = i % 3;
+    if (t === 0) kennis.push({ q:`Welk begrip hoort bij deze omschrijving?<br><i>${maskDef(c)}</i>`, opts: shuffle([c, ...others]).map(o => o.word), a: c.word });
+    else if (t === 1) kennis.push({ q:`Wat betekent <b>${esc(c.word)}</b>?`, opts: shuffle([c, ...others]).map(o => o.def), a: c.def });
+    else { const ok = Math.random() < .5, d = ok ? c.def : others[0].def; kennis.push({ q:`Juist of onjuist?<br><b>${esc(c.word)}</b>: ${esc(d)}`, opts:['Juist','Onjuist'], a: ok ? 'Juist' : 'Onjuist', why: ok ? '' : `${esc(c.word)}: ${esc(c.def)}` }); }
   });
-  let tries = 0; while (qs.length < 10 && tries < 200){ tries++; const g = studyGen(); if (!g.opts) qs.push(g); }
-  let i = 0, score = 0;
-  $('studyBody').innerHTML = `<div class="card">${sayHtml('neef', `Een proeftoets van ${qs.length} vragen: begrippen en rekenen, net als bij het checkpoint. Na elke vraag zie je of het goed is. Je beste score: ${state.study.proefBest != null ? state.study.proefBest + ' van 10' : 'nog geen'}.`)}<div class="row"><button class="btn" id="go">Start de proeftoets</button></div></div>`;
+  const reken = []; let tries = 0; while (reken.length < 3 && tries < 200){ tries++; const g = studyGen(); if (!g.opts) reken.push(g); }
+  const qs = [...kennis.map(q => ({ ...q, deel:1 })), ...reken.map(q => ({ ...q, deel:2 }))];
+  const DEEL = { 1:'Deel 1 · Kennis', 2:'Deel 2 · Rekenen' };
+  let i = 0; const sc = { 1:0, 2:0 };
+  $('studyBody').innerHTML = `<div class="card">${sayHtml('neef', `Dit oefencheckpoint werkt net als het echte checkpoint. Deel 1 is Kennis (${kennis.length} vragen), deel 2 is Rekenen (${reken.length} sommen) en deel 3 gaat over open vragen. Het verschil: hier zie je na elke vraag meteen of je het goed hebt. Je beste score: ${state.study.proefBest != null ? state.study.proefBest + ' van 10' : 'nog geen'}.`)}<div class="row"><button class="btn" id="go">Start het oefencheckpoint</button></div></div>`;
   const ask = () => {
     if (i >= qs.length) return done();
-    const q = qs[i];
-    $('studyBody').innerHTML = `<div class="card"><div class="moment">Vraag ${i + 1} van ${qs.length}</div><h2 style="margin-top:8px">${q.q}</h2>
+    const q = qs[i], inDeel = qs.filter(x => x.deel === q.deel), nr = inDeel.indexOf(q) + 1;
+    $('studyBody').innerHTML = `<div class="card"><div class="moment">${DEEL[q.deel]} · vraag ${nr} van ${inDeel.length}</div><h2 style="margin-top:8px">${q.q}</h2>
       ${q.opts ? `<div class="opts">${q.opts.map(o => `<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>` : `<input type="text" id="tIn" inputmode="decimal" autocomplete="off" placeholder="bijv. 3,25"><div class="row"><button class="btn" id="tGo">Controleer</button></div>`}
       <div id="tFb"></div></div>`;
     const check = v => {
       let ok; if (q.opts) ok = v === q.a; else { const n = parseMoney(v); if (isNaN(n)){ $('tFb').innerHTML = '<div class="fb fout">Typ een bedrag, bijvoorbeeld 3,25.</div>'; return; } ok = Math.abs(n - q.a) < 0.005; }
-      if (ok) score++;
+      if (ok) sc[q.deel]++;
       app().querySelectorAll('.opt').forEach(b => { b.disabled = true; if (b.dataset.v === q.a) b.classList.add('goed'); });
       if ($('tIn')){ $('tIn').disabled = true; $('tGo').disabled = true; }
-      $('tFb').innerHTML = `<div class="fb ${ok ? 'goed' : 'fout'}"><div class="head">${ok ? '✓ Goed!' : '✗ Niet goed.'}</div>${ok ? '' : `Goed is: <b>${q.opts ? esc(q.a) : eur(q.a)}</b>. `}${q.why || ''}</div><div class="row"><button class="btn" id="nx">${i + 1 < qs.length ? 'Volgende vraag' : 'Uitslag'}</button></div>`;
+      $('tFb').innerHTML = `<div class="fb ${ok ? 'goed' : 'fout'}"><div class="head">${ok ? '✓ Goed!' : '✗ Niet goed.'}</div>${ok ? '' : `Goed is: <b>${q.opts ? esc(q.a) : eur(q.a)}</b>. `}${q.why || ''}</div><div class="row"><button class="btn" id="nx">${i + 1 < qs.length ? (qs[i + 1].deel !== q.deel ? 'Naar ' + DEEL[qs[i + 1].deel] : 'Volgende vraag') : 'Naar deel 3 · Open vragen'}</button></div>`;
       $('nx').onclick = () => { i++; ask(); }; $('nx').focus();
     };
     if (q.opts) app().querySelectorAll('.opt').forEach(b => b.onclick = () => check(b.dataset.v));
     else { $('tIn').focus(); $('tIn').addEventListener('keydown', e => { if (e.key === 'Enter') check($('tIn').value); }); $('tGo').onclick = () => check($('tIn').value); }
   };
   const done = () => {
-    const s10 = Math.round(score / qs.length * 10);
+    const tot = sc[1] + sc[2], s10 = Math.round(tot / qs.length * 10);
     const rec = state.study.proefBest == null || s10 > state.study.proefBest;
     state.study.proefLast = s10; if (rec) state.study.proefBest = s10; saveNow(); studyPanel();
-    $('studyBody').innerHTML = `<div class="card"><h2>Je had er ${score} van de ${qs.length} goed</h2><p>${s10 >= 7 ? '💪 Goed bezig!' : 'Blijf oefenen met de leerlijst en de flitskaarten.'} ${rec ? '🏆 Je beste score tot nu toe!' : `Je beste score: ${state.study.proefBest} van 10.`}</p></div>
-      <div class="card"><div class="moment">Zo gaat een open vraag</div>
-      <p>Bij het checkpoint krijg je ook <b>open vragen</b> over je eigen keuzes in het spel. Gebruik altijd het begrip en leg uit <b>waarom</b>.</p>
+    $('studyBody').innerHTML = `<div class="card"><div class="moment">Deel 3 · Open vragen</div>
+      <p>Bij het checkpoint krijg je ook <b>open vragen</b> over je eigen keuzes in het spel. Die kijkt je begeleider na. Gebruik altijd het begrip en leg uit <b>waarom</b>.</p>
       <p><b>Voorbeeldvraag:</b> Je betaalde bij Cees met je bankpas. Was dat chartaal of giraal geld? Leg uit.</p>
-      <div class="fb goed"><div class="head">✓ Goed antwoord (2 punten)</div>Giraal geld, want met je bankpas betaal je met het geld op je bankrekening.</div>
-      <div class="fb" style="background:#FFF6D6;border-color:var(--geel)"><div class="head">½ Half goed (1 punt)</div>Giraal geld. <span class="small">(Het begrip klopt, maar de uitleg ontbreekt.)</span></div>
+      <div class="fb goed"><div class="head">✓ Goed (2 punten)</div>Giraal geld, want met je bankpas betaal je met het geld op je bankrekening.</div>
+      <div class="fb" style="background:#FFF6D6;border-color:var(--geel)"><div class="head">½ Half (1 punt)</div>Giraal geld. <span class="small">(Het begrip klopt, maar de uitleg ontbreekt.)</span></div>
       <div class="fb fout"><div class="head">✗ Fout (0 punten)</div>Met mijn pas, want dat is makkelijk. <span class="small">(Geen begrip gebruikt.)</span></div>
-      <div class="row"><button class="btn" id="again">Nog een proeftoets</button></div></div>`;
-    $('again').onclick = studyTest;
+      <div class="row"><button class="btn" id="res">Bekijk je uitslag</button></div></div>`;
+    $('res').onclick = () => {
+      $('studyBody').innerHTML = `<div class="card"><div class="moment">Uitslag oefencheckpoint</div>
+        <div class="tiles" style="margin-top:12px"><div class="tile"><div class="l">Deel 1 · Kennis</div><div class="v">${sc[1]} / ${kennis.length}</div></div><div class="tile"><div class="l">Deel 2 · Rekenen</div><div class="v">${sc[2]} / ${reken.length}</div></div><div class="tile"><div class="l">Totaal</div><div class="v">${s10} / 10</div></div></div>
+        <p style="margin-top:14px">${s10 >= 7 ? '💪 Goed bezig! Zo ben je klaar voor het checkpoint.' : 'Blijf oefenen met de leerlijst, de flitskaarten en het rekenen.'} ${rec ? '🏆 Je beste score tot nu toe!' : `Je beste score: ${state.study.proefBest} van 10.`}</p>
+        <p class="small">Bij het echte checkpoint zie je deze uitslag ook per deel, maar pas later welke antwoorden goed waren. De open vragen kijkt je begeleider na.</p>
+        <div class="row"><button class="btn" id="again">Nog een oefencheckpoint</button></div></div>`;
+      $('again').onclick = studyTest;
+    };
   };
   $('go').onclick = ask;
 }
-
 // ===================== BEGELEIDER =====================
 let teacher = null;
 function showTeacherLogin(){
@@ -1745,7 +1754,7 @@ async function teacherPanel(cls){
       <div>${DAYS.map(d => `<label class="toggle"><input type="checkbox" data-g="klas2_dag${d.n}" ${open.has('klas2_dag' + d.n) ? 'checked' : ''}> Dag ${d.n}${d.n === 5 ? ' (checkpoint)' : ''}</label>`).join('')}</div>
       <p class="small">Zet elke week alleen de dag van die les open. Een dag die open staat, blijft open.</p></div>
       <div class="card"><h2>Voortgang (${rows.length} leerlingen)</h2>
-      <table><tr><th>Code</th><th>Naam</th>${DAYS.slice(0, 4).map(d => `<th>Dag ${d.n}</th>`).join('')}<th>Proeftoets</th><th></th></tr>
+      <table><tr><th>Code</th><th>Naam</th>${DAYS.slice(0, 4).map(d => `<th>Dag ${d.n}</th>`).join('')}<th>Oefencheckpoint</th><th></th></tr>
       ${rows.map(s => `<tr><td>${esc(s.code)}</td><td>${esc(s.name)}</td>${[1, 2, 3, 4].map(n => `<td>${dayCell(s.state, n)}</td>`).join('')}<td>${s.state && s.state.study && s.state.study.proefBest != null ? s.state.study.proefBest + ' / 10' : '<span class="small">—</span>'}</td><td><button class="btn ghost small" data-pin="${s.id}" data-n="${esc(s.name)}">Nieuwe pincode</button></td></tr>`).join('')}
       </table></div>
       <div class="row"><button class="btn ghost small" onclick="teacherPanel('${esc(cls)}')">Vernieuwen</button><button class="btn ghost small" onclick="teacher=null;showLogin()">Uitloggen</button></div>`;
