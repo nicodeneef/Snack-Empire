@@ -1917,7 +1917,7 @@ function studyTest(){
   const qs = [...kennis.map(q => ({ ...q, deel:1 })), ...reken.map(q => ({ ...q, deel:2 }))];
   const DEEL = { 1:'Deel 1 · Kennis', 2:'Deel 2 · Rekenen' };
   let i = 0; const sc = { 1:0, 2:0 };
-  $('studyBody').innerHTML = `<div class="card">${sayHtml('neef', `Dit oefencheckpoint werkt net als het echte checkpoint. Deel 1 is Kennis (${kennis.length} vragen), deel 2 is Rekenen (${reken.length} sommen) en deel 3 gaat over open vragen. Het verschil: hier zie je na elke vraag meteen of je het goed hebt. Je beste score: ${state.study.proefBest != null ? state.study.proefBest + ' van 10' : 'nog geen'}.`)}<div class="row"><button class="btn" id="go">Start het oefencheckpoint</button></div></div>`;
+  $('studyBody').innerHTML = `<div class="card">${sayHtml('neef', `Dit oefencheckpoint werkt net als het echte checkpoint. Deel 1 is Kennis (${kennis.length} vragen), deel 2 is Rekenen (${reken.length} sommen, rekenmachine mag) en deel 3 gaat over open vragen. Het verschil: hier zie je na elke vraag meteen of je het goed hebt. Je beste score: ${state.study.proefBest != null ? state.study.proefBest + ' van 10' : 'nog geen'}.`)}<div class="row"><button class="btn" id="go">Start het oefencheckpoint</button></div></div>`;
   const ask = () => {
     if (i >= qs.length) return done();
     const q = qs[i], inDeel = qs.filter(x => x.deel === q.deel), nr = inDeel.indexOf(q) + 1;
@@ -2060,7 +2060,7 @@ async function openCheckpoint(n){
   const cp = state.cp[n];
   if (cp && cp.done) return cpResult(n);
   app().innerHTML = `<div class="card"><div class="banner">Checkpoint ${n} <small>Heb jij level ${n} begrepen?</small></div>
-    ${sayHtml('neef', cp ? 'Welkom terug! Je gaat verder waar je gebleven was.' : 'Welkom bij checkpoint 1! Heb jij level 1 begrepen? Hier laat je zien wat je in level 1 hebt geleerd. Er zijn drie delen: deel 1 Kennis (15 vragen), deel 2 Rekenen met je eigen cijfers (5 sommen) en deel 3 Open vragen (3 vragen). Het spiekbriefje is dicht. Werk rustig, je kunt niet terug naar een vorige vraag. Je ziet straks meteen je score van deel 1 en 2. Welke antwoorden goed waren, zie je pas als je begeleider de uitslag vrijgeeft.')}
+    ${sayHtml('neef', cp ? 'Welkom terug! Je gaat verder waar je gebleven was.' : 'Welkom bij checkpoint 1! Heb jij level 1 begrepen? Hier laat je zien wat je in level 1 hebt geleerd. Er zijn drie delen: deel 1 Kennis (15 vragen), deel 2 Rekenen met je eigen cijfers (5 sommen) en deel 3 Open vragen (3 vragen). Het spiekbriefje is dicht. Een rekenmachine mag je wel gebruiken. Werk rustig, je kunt niet terug naar een vorige vraag. Je ziet straks meteen je score van deel 1 en 2. Welke antwoorden goed waren, zie je pas als je begeleider de uitslag vrijgeeft.')}
     <div class="row"><button class="btn" id="go">${cp ? 'Verder' : 'Start het checkpoint'}</button><button class="btn ghost" id="back">Terug naar het menu</button></div></div>`;
   $('back').onclick = openMenu;
   $('go').onclick = () => { if (!state.cp[n]){ state.cp[n] = cpBuild(); saveNow(); } cpAsk(n); };
@@ -2079,7 +2079,7 @@ function cpAsk(n){
   else if (q.t === 'sort') body = `<h2 style="margin-top:8px">${q.q}</h2><p class="small">Kies bij elk voorbeeld het goede antwoord.</p>${q.items.map((it, j) => `<div class="cps"><span>${esc(it[0])}</span><span><button class="btn small ghost" data-j="${j}" data-s="l">${q.left}</button><button class="btn small ghost" data-j="${j}" data-s="r">${q.right}</button></span></div>`).join('')}`;
   else body = `<h2 style="margin-top:8px">${q.q}</h2><input type="text" id="nIn" inputmode="decimal" autocomplete="off" placeholder="${q.unit === '' ? 'bijv. 81,5' : 'bijv. 3,25'}">`;
   app().innerHTML = `<div class="card"><div class="small">Checkpoint ${n} · vraag ${doneN + 1} van ${total}</div><div class="bar" style="margin:6px 0 12px"><i style="width:${Math.round(100 * doneN / total)}%"></i></div>
-    <div class="moment">${DEEL} · vraag ${cp.i + 1} van ${list.length}</div>${body}<div id="cpMsg"></div>
+    <div class="moment">${DEEL} · vraag ${cp.i + 1} van ${list.length}</div>${cp.part === 1 ? '<div class="small" style="margin-top:8px">🧮 Je mag een rekenmachine gebruiken.</div>' : ''}${body}<div id="cpMsg"></div>
     <div class="row"><button class="btn" id="nx" ${q.t === 'mc' || q.t === 'tf' || q.t === 'sort' ? 'disabled' : ''}>${cp.i + 1 < list.length ? 'Volgende vraag' : cp.part < 2 ? 'Klaar met dit deel' : 'Inleveren'}</button></div></div>`;
   let val = null;
   app().querySelectorAll('.opt').forEach(b => b.onclick = () => { app().querySelectorAll('.opt').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); val = b.dataset.v; $('nx').disabled = false; });
@@ -2095,7 +2095,7 @@ function cpAsk(n){
 function cpPartIntro(n){
   const cp = state.cp[n];
   if (cp.part > 2) return cpAsk(n);
-  const txt2 = cp.part === 1 ? 'Deel 1 is klaar! Nu deel 2: rekenen met je eigen cijfers uit het spel. Iedereen heeft andere sommen. Typ je antwoord als getal, bijvoorbeeld 3,25.' : 'Deel 2 is klaar! Nu deel 3: open vragen over je eigen keuzes in het spel. Gebruik het begrip dat in de vraag staat en leg uit waarom. Je begeleider kijkt dit deel na.';
+  const txt2 = cp.part === 1 ? 'Deel 1 is klaar! Nu deel 2: rekenen met je eigen cijfers uit het spel. Iedereen heeft andere sommen. Je mag een rekenmachine gebruiken. Typ je antwoord als getal, bijvoorbeeld 3,25.' : 'Deel 2 is klaar! Nu deel 3: open vragen over je eigen keuzes in het spel. Gebruik het begrip dat in de vraag staat en leg uit waarom. Je begeleider kijkt dit deel na.';
   app().innerHTML = `<div class="card">${sayHtml('neef', txt2)}<div class="row"><button class="btn" id="go">Start deel ${cp.part + 1}</button></div></div>`;
   $('go').onclick = () => cpAsk(n);
 }
