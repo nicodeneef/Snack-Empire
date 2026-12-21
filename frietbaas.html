@@ -242,6 +242,12 @@ table.cmp{border-collapse:collapse;width:100%;font-size:15px}table.cmp th,table.
 .avmaker{display:flex;gap:20px;flex-wrap:wrap;margin-top:14px}.avprev{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--mint);border:4px solid var(--donker);border-radius:20px;padding:14px;height:fit-content}
 .avopts{flex:1;min-width:260px}.avl{font-weight:900;color:var(--midden);font-size:14px;margin:10px 0 4px}.avrow{display:flex;flex-wrap:wrap;gap:8px}.avrow .btn.small{margin:0}
 .sw{width:38px;height:38px;border-radius:50%;border:3px solid var(--donker);cursor:pointer;box-shadow:0 3px 0 var(--donker)}.sw.sel{outline:4px solid var(--geel);outline-offset:2px}
+
+.spanel2{display:flex;gap:16px;align-items:center;background:var(--wit);border:3px solid var(--donker);border-radius:18px;padding:12px 16px;margin:0 0 14px;box-shadow:0 5px 0 rgba(20,48,31,.15)}
+.spanel2.rev{flex-direction:row-reverse;background:#F6FBF0}.spanel2 .pp{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:110px}
+.spanel2 .pfs{display:flex}.spanel2 .pfs .face{width:84px;height:84px;flex:0 0 84px;margin:0 -6px}.spanel2 .pfs .face svg{width:76px;height:76px}
+.spanel2 .pp{flex:0 0 auto}.spanel2 .ptext{flex:1}.spanel2 .props{font-size:30px;letter-spacing:4px;line-height:1}.spanel2 .ptext p{margin:0}
+@media (max-width:640px){.spanel2,.spanel2.rev{flex-direction:column}}
 </style>
 </head>
 <body>
@@ -1657,31 +1663,40 @@ const STORY_KORT = {
 };
 const STORY = {
   1: (f, n) => ({
-    html: `<p>Maandagochtend kreeg je ${eur(ZAKGELD)} zakgeld van Karin. Je had meteen allerlei wensen: een nieuwe game-skin, naar de film, een patatje… Alles wat je nodig hebt of graag wilt hebben, noem je ${B('Behoeften', 'behoeften')}. Maar je geld was beperkt. Je moest dus kiezen.</p>
-      <p>${f.d1patat ? `In de pauze kocht je een patatje bij Cees. Op dat moment was jij de consument: je kocht iets voor je eigen behoefte. Dat heet ${B('Consumeren', 'consumeren')}. Cees is een ${B('Producenten', 'producent')}: hij maakt de patat en verkoopt die.` : f.d1frik ? `In de pauze kocht je een frikandel bij Cees. Jij was de consument: je kocht iets voor je eigen behoefte. Dat heet ${B('Consumeren', 'consumeren')}. Cees is een ${B('Producenten', 'producent')}: hij maakt en verkoopt eten.` : `In de pauze kocht je niets bij Cees. Je zag wel hoe andere leerlingen in de rij stonden. Zij waren aan het ${B('Consumeren', 'consumeren')}. Cees is een ${B('Producenten', 'producent')}: hij maakt de patat en verkoopt die.`}</p>
-      <p>${f.lucky ? 'Dinsdag vond je een muntje van 50 cent.' : 'Dinsdag verloor je 50 cent door een gat in je jaszak.'} Woensdag wilde Nadja de stad in. ${f.film ? 'Jullie gingen samen naar de film. Dat kostte wel € 9,50!' : f.skin ? 'Jij kocht de nieuwe game-skin van € 4,99.' : 'Jullie keken alleen rond. Kijken kost niks.'} ${f.lent ? 'Donderdag leende je Nadja € 1,00 voor de bus. Vrijdag kreeg je hem netjes terug.' : 'Donderdag vroeg Nadja of ze € 1,00 mocht lenen, maar dat deed je niet.'}</p>
-      <p>${f.schrift ? 'Vrijdag kocht je een nieuw schrift voor school.' : 'Vrijdag kocht je geen schrift. Maandag had meneer De Neef daar wat over te zeggen…'} Zaterdag moest je weer kiezen: ${f.strand ? 'je ging met Nadja naar het strand, in plaats van de buren te helpen in de tuin.' : 'je hielp de buren in de tuin en verdiende € 5,00, in plaats van naar het strand te gaan.'} Je kon niet allebei doen. Niet alleen je geld, ook je tijd is beperkt.</p>
-      <p>Thuis vertelde Karin over de kinderbijslag. Die krijgt zij van de overheid. De overheid maakt wetten, heft belasting en speelt zo ook een rol in de economie.${n ? ` Aan het eind van de week had je nog ${eur(n.left)} over.` : ''}</p>`,
+    html: panels([
+      { who:['karin'], props:'💶💭', html:`<p>Maandagochtend kreeg je ${eur(ZAKGELD)} zakgeld van Karin. Je had meteen allerlei wensen: een nieuwe game-skin, naar de film, een patatje… Alles wat je nodig hebt of graag wilt hebben, noem je ${B('Behoeften', 'behoeften')}. Maar je geld was beperkt. Je moest dus kiezen.</p>` },
+      { who:['cees'], props: f.d1patat ? '🍟🧑' : f.d1frik ? '🌭🧑' : '👀🍟', html:`<p>${f.d1patat ? `In de pauze kocht je een patatje bij Cees. Op dat moment was jij de consument: je kocht iets voor je eigen behoefte. Dat heet ${B('Consumeren', 'consumeren')}. Cees is een ${B('Producenten', 'producent')}: hij maakt de patat en verkoopt die.` : f.d1frik ? `In de pauze kocht je een frikandel bij Cees. Jij was de consument: je kocht iets voor je eigen behoefte. Dat heet ${B('Consumeren', 'consumeren')}. Cees is een ${B('Producenten', 'producent')}: hij maakt en verkoopt eten.` : `In de pauze kocht je niets bij Cees. Je zag wel hoe andere leerlingen in de rij stonden. Zij waren aan het ${B('Consumeren', 'consumeren')}. Cees is een ${B('Producenten', 'producent')}: hij maakt de patat en verkoopt die.`}</p>` },
+      { who:['nadja'], props:(f.lucky ? '🪙' : '🕳️') + (f.film ? '🎬' : f.skin ? '🎮' : '👀'), html:`<p>${f.lucky ? 'Dinsdag vond je een muntje van 50 cent.' : 'Dinsdag verloor je 50 cent door een gat in je jaszak.'} Woensdag wilde Nadja de stad in. ${f.film ? 'Jullie gingen samen naar de film. Dat kostte wel € 9,50!' : f.skin ? 'Jij kocht de nieuwe game-skin van € 4,99.' : 'Jullie keken alleen rond. Kijken kost niks.'} ${f.lent ? 'Donderdag leende je Nadja € 1,00 voor de bus. Vrijdag kreeg je hem netjes terug.' : 'Donderdag vroeg Nadja of ze € 1,00 mocht lenen, maar dat deed je niet.'}</p>` },
+      { who:['me'], props:'📓' + (f.strand ? '🏖️' : '🌳'), html:`<p>${f.schrift ? 'Vrijdag kocht je een nieuw schrift voor school.' : 'Vrijdag kocht je geen schrift. Maandag had meneer De Neef daar wat over te zeggen…'} Zaterdag moest je weer kiezen: ${f.strand ? 'je ging met Nadja naar het strand, in plaats van de buren te helpen in de tuin.' : 'je hielp de buren in de tuin en verdiende € 5,00, in plaats van naar het strand te gaan.'} Je kon niet allebei doen. Niet alleen je geld, ook je tijd is beperkt.</p>` },
+      { who:['karin'], props:'🏛️👶', html:`<p>Thuis vertelde Karin over de kinderbijslag. Die krijgt zij van de overheid. De overheid maakt wetten, heft belasting en speelt zo ook een rol in de economie.${n ? ` Aan het eind van de week had je nog ${eur(n.left)} over.` : ''}</p>` }
+    ]),
     qs: [
       { q:'Waarom moest je deze week steeds kiezen?', o:['Omdat je geld en tijd beperkt zijn','Omdat Karin dat wilde','Omdat Cees geen patat meer had'], a:'Omdat je geld en tijd beperkt zijn' },
       f.strand || f.buren ? { q:'Wat deed je op zaterdag?', o:['De buren helpen in de tuin','Met Nadja naar het strand','Thuis een game spelen'], a: f.strand ? 'Met Nadja naar het strand' : 'De buren helpen in de tuin' }
         : { q:'Wie is in het verhaal de producent?', o:['Cees','Jij','Karin'], a:'Cees' } ]
   }),
   2: (f, n) => ({
-    html: `<p>Maandag kreeg je van Karin je eigen bankpas. Je zakgeld staat vanaf nu op je bankrekening. Dat geld kun je niet vasthouden, maar je kunt er wel mee betalen: ${B('Giraal geld', 'giraal geld')}. Munten en bankbiljetten in je portemonnee zijn ${B('Chartaal geld', 'chartaal geld')}.</p>
-      <p>${f.ruil ? `In de pauze ruilde je je blikje cola tegen de frikandel van Nadja. Product tegen product, zonder geld: dat is ${B('Directe ruil', 'directe ruil')}.` : `In de pauze wilde Nadja haar frikandel ruilen tegen jouw cola, maar jij hield je cola. Had je wel geruild, dan was dat ${B('Directe ruil', 'directe ruil')} geweest: product tegen product, zonder geld.`} Vroeger ruilden mensen alles zo. Lastig, want een half schaap ruilen kan niet. Daarom kwam er een ${B('Ruilmiddel', 'ruilmiddel')}: eerst goud, later geld. Betaal je met geld, dan is dat ${B('Indirecte ruil', 'indirecte ruil')}.</p>
-      <p>${f.contant ? 'Woensdag betaalde je contant bij Cees. De patat kostte € 2,87, maar Cees rondde af op € 2,85.' : f.pin ? 'Woensdag pinde je bij Cees. Je betaalde precies € 2,87, want bij pinnen wordt niet afgerond.' : 'Woensdag kocht je niets bij Cees. Wie contant betaalde, betaalde € 2,85 in plaats van € 2,87: contant wordt afgerond op 5 cent.'} Daarna hielp je Cees achter de kassa met het wisselgeld.</p>
-      <p>${f.online ? `Vrijdag kocht je online een game-uitbreiding met iDEAL. Dat is ${B('Elektronisch betalen', 'elektronisch betalen')}.` : f.opnemen ? 'Vrijdag haalde je € 5,00 uit de geldautomaat. Zo maakte je van giraal geld chartaal geld, voor de markt van zaterdag.' : `Vrijdag kocht je niets online en haalde je ook geen geld uit de automaat. Online betalen is ${B('Elektronisch betalen', 'elektronisch betalen')}.`} ${f.veilig ? 'Zaterdag kreeg je een appje van iemand die zei dat hij van de bank was. Hij vroeg om je pincode. Jij trapte er niet in en blokkeerde het nummer.' : 'Zaterdag kreeg je een appje van iemand die zei dat hij van de bank was. Je stuurde je pincode, en er verdween € 3,00 van je rekening. Een bank vraagt nooit om je pincode!'}</p>
-      <p>Zondag keek je in je bankapp. Het bedrag op je rekening heet je ${B('Saldo', 'saldo')}.${n ? ` Jouw saldo was ${eur(n.bank)}.` : ''}</p>`,
+    html: panels([
+      { who:['karin'], props:'💳🏦', html:`<p>Maandag kreeg je van Karin je eigen bankpas. Je zakgeld staat vanaf nu op je bankrekening. Dat geld kun je niet vasthouden, maar je kunt er wel mee betalen: ${B('Giraal geld', 'giraal geld')}. Munten en bankbiljetten in je portemonnee zijn ${B('Chartaal geld', 'chartaal geld')}.</p>` },
+      { who:['nadja'], props:'🥤🌭', html:`<p>${f.ruil ? `In de pauze ruilde je je blikje cola tegen de frikandel van Nadja. Product tegen product, zonder geld: dat is ${B('Directe ruil', 'directe ruil')}.` : `In de pauze wilde Nadja haar frikandel ruilen tegen jouw cola, maar jij hield je cola. Had je wel geruild, dan was dat ${B('Directe ruil', 'directe ruil')} geweest: product tegen product, zonder geld.`}</p>` },
+      { who:['neef'], props:'🐑🪙', html:`<p>Vroeger ruilden mensen alles zo. Lastig, want een half schaap ruilen kan niet. Daarom kwam er een ${B('Ruilmiddel', 'ruilmiddel')}: eerst goud, later geld. Betaal je met geld, dan is dat ${B('Indirecte ruil', 'indirecte ruil')}.</p>` },
+      { who:['cees'], props:'🍟' + (f.contant ? '🪙' : f.pin ? '💳' : '🧾'), html:`<p>${f.contant ? 'Woensdag betaalde je contant bij Cees. De patat kostte € 2,87, maar Cees rondde af op € 2,85.' : f.pin ? 'Woensdag pinde je bij Cees. Je betaalde precies € 2,87, want bij pinnen wordt niet afgerond.' : 'Woensdag kocht je niets bij Cees. Wie contant betaalde, betaalde € 2,85 in plaats van € 2,87: contant wordt afgerond op 5 cent.'} Daarna hielp je Cees achter de kassa met het wisselgeld.</p>` },
+      { who:['me'], props: f.online ? '🛍️💻' : f.opnemen ? '🏧💶' : '💻🏧', html:`<p>${f.online ? `Vrijdag kocht je online een game-uitbreiding met iDEAL. Dat is ${B('Elektronisch betalen', 'elektronisch betalen')}.` : f.opnemen ? 'Vrijdag haalde je € 5,00 uit de geldautomaat. Zo maakte je van giraal geld chartaal geld, voor de markt van zaterdag.' : `Vrijdag kocht je niets online en haalde je ook geen geld uit de automaat. Online betalen is ${B('Elektronisch betalen', 'elektronisch betalen')}.`}</p>` },
+      { who:['me'], props:'📱⚠️', html:`<p>${f.veilig ? 'Zaterdag kreeg je een appje van iemand die zei dat hij van de bank was. Hij vroeg om je pincode. Jij trapte er niet in en blokkeerde het nummer.' : 'Zaterdag kreeg je een appje van iemand die zei dat hij van de bank was. Je stuurde je pincode, en er verdween € 3,00 van je rekening. Een bank vraagt nooit om je pincode!'}</p>` },
+      { who:['me'], props:'📊🏦', html:`<p>Zondag keek je in je bankapp. Het bedrag op je rekening heet je ${B('Saldo', 'saldo')}.${n ? ` Jouw saldo was ${eur(n.bank)}.` : ''}</p>` }
+    ]),
     qs: [
       { q:'Wat kreeg je maandag van Karin?', o:['Een eigen bankpas','Een frikandel','Een nieuwe game'], a:'Een eigen bankpas' },
       { q:'Wat deed je met het appje van "de bank"?', o:['Niet antwoorden en het nummer blokkeren','Mijn pincode sturen','Het doorsturen naar Nadja'], a: f.veilig ? 'Niet antwoorden en het nummer blokkeren' : 'Mijn pincode sturen' } ]
   }),
   3: (f, n) => ({
-    html: `<p>Maandag zag Karin dat de zool van je schoen loslag. ${f.schoenen ? 'Je legde € 5,00 bij voor nieuwe schoenen. Slim, want kleding is een ' + B('Basisbehoeften', 'basisbehoefte') + ': iets wat je echt nodig hebt om te kunnen leven.' : 'Toch kocht je de game-uitbreiding van € 4,99. Een game is een overige behoefte: leuk, maar niet nodig. Schoenen zijn wel een ' + B('Basisbehoeften', 'basisbehoefte') + '. Woensdag had je dan ook de hele dag natte sokken.'}</p>
-      <p>Woensdag was je fietsband lek. ${f.fietsenmaker ? `Je ging naar de fietsenmaker. Hij plakte je band voor € 8,00. Hij deed iets voor jou: dat is een ${B('Diensten', 'dienst')}.` : f.samen ? `Karin hielp je om hem samen te plakken, met haar oude plaksetje. Zelf iets maken voor je eigen behoefte heet ${B('Zelfvoorziening', 'zelfvoorziening')}.` : `Je plakte hem zelf, met een plaksetje van € 2,50. Zelf iets maken voor je eigen behoefte heet ${B('Zelfvoorziening', 'zelfvoorziening')}.`} Het plaksetje is een van de ${B('Goederen', 'goederen')}: je kunt het aanraken. Het is ook snel op: een verbruiksgoed. Je fiets gebruik je jarenlang: een gebruiksgoed.</p>
-      <p>Vrijdag gaf Cees 25% korting op zijn patat van € 2,60. Met een verhoudingstabel rekende je uit dat je € 0,65 korting kreeg. ${f.patat ? 'Je kocht een patatje voor € 1,95.' : 'Toch kocht je niets.'}</p>
-      <p>${f.bakken ? 'Zaterdag bakte je zelf patat in de nieuwe airfryer van Karin.' : 'Zaterdag ging je naar het strand. Zondag bakte Karin samen met jou patat in haar nieuwe airfryer.'} De airfryer is een gebruiksgoed, de aardappelen zijn een verbruiksgoed. Maandag nam je een bakje mee naar school. Nadja proefde en riep: "Lekkerder dan bij Cees!" Cees hoorde het en was beledigd. Nadja vertelde ook dat zij haar geld heel anders uitgeeft. Behoeften verschillen per persoon.</p>`,
+    html: panels([
+      { who:['karin'], props:'👟' + (f.schoenen ? '💶' : '🎮'), html:`<p>Maandag zag Karin dat de zool van je schoen loslag. ${f.schoenen ? 'Je legde € 5,00 bij voor nieuwe schoenen. Slim, want kleding is een ' + B('Basisbehoeften', 'basisbehoefte') + ': iets wat je echt nodig hebt om te kunnen leven.' : 'Toch kocht je de game-uitbreiding van € 4,99. Een game is een overige behoefte: leuk, maar niet nodig. Schoenen zijn wel een ' + B('Basisbehoeften', 'basisbehoefte') + '. Woensdag had je dan ook de hele dag natte sokken.'}</p>` },
+      { who:['me'], props:'🚲' + (f.fietsenmaker ? '🔧' : '🩹'), html:`<p>Woensdag was je fietsband lek. ${f.fietsenmaker ? `Je ging naar de fietsenmaker. Hij plakte je band voor € 8,00. Hij deed iets voor jou: dat is een ${B('Diensten', 'dienst')}.` : f.samen ? `Karin hielp je om hem samen te plakken, met haar oude plaksetje. Zelf iets maken voor je eigen behoefte heet ${B('Zelfvoorziening', 'zelfvoorziening')}.` : `Je plakte hem zelf, met een plaksetje van € 2,50. Zelf iets maken voor je eigen behoefte heet ${B('Zelfvoorziening', 'zelfvoorziening')}.`} Het plaksetje is een van de ${B('Goederen', 'goederen')}: je kunt het aanraken. Het is ook snel op: een verbruiksgoed. Je fiets gebruik je jarenlang: een gebruiksgoed.</p>` },
+      { who:['cees'], props:'🍟🏷️', html:`<p>Vrijdag gaf Cees 25% korting op zijn patat van € 2,60. Met een verhoudingstabel rekende je uit dat je € 0,65 korting kreeg. ${f.patat ? 'Je kocht een patatje voor € 1,95.' : 'Toch kocht je niets.'}</p>` },
+      { who: f.bakken ? ['me'] : ['karin'], props:'🍳🥔', html:`<p>${f.bakken ? 'Zaterdag bakte je zelf patat in de nieuwe airfryer van Karin.' : 'Zaterdag ging je naar het strand. Zondag bakte Karin samen met jou patat in haar nieuwe airfryer.'} De airfryer is een gebruiksgoed, de aardappelen zijn een verbruiksgoed.</p>` },
+      { who:['nadja', 'cees'], props:'😋🍟', html:`<p>Maandag nam je een bakje mee naar school. Nadja proefde en riep: "Lekkerder dan bij Cees!" Cees hoorde het en was beledigd. Nadja vertelde ook dat zij haar geld heel anders uitgeeft. Behoeften verschillen per persoon.</p>` }
+    ]),
     qs: [
       { q:'Wat koos je maandag?', o:['€ 5,00 bijleggen voor nieuwe schoenen','De game-uitbreiding kopen','Niets'], a: f.schoenen ? '€ 5,00 bijleggen voor nieuwe schoenen' : 'De game-uitbreiding kopen' },
       { q:'Wat zei Nadja over jouw patat?', o:['Lekkerder dan bij Cees!','Veel te zout!','Net zo lekker als bij Cees.'], a:'Lekkerder dan bij Cees!' } ]
@@ -1691,21 +1706,27 @@ const STORY = {
     const prev = [1, 2, 3].map(d => { const st = state.days[d]; return STORY_KORT[d]((st && st.flags) || STORY_DEFAULT[d]); });
     return {
       title:'Het verhaal van hoofdstuk 1',
-      html: `<p><i>Hoofdstuk 1 zit erop! Dit is jouw verhaal van de afgelopen vier weken.</i></p>${prev.map(t => `<p>${t}</p>`).join('')}
-      <p>In week 4 was je jarig. Oma gaf € 40,00 en je mocht een koptelefoon kopen. ${f.bond ? 'Je zocht informatie bij de ' + B('Consumentenbond') + ', want die is onafhankelijk.' : 'Eerst zocht je informatie, maar niet bij de betrouwbaarste bron. De ' + B('Consumentenbond') + ' is onafhankelijk en dus het betrouwbaarst.'} In een ${B('Vergelijkend warenonderzoek', 'vergelijkend warenonderzoek')} vergeleek je vier koptelefoons. Bij Leon kocht je de ${k.naam} voor ${eur(k.prijs)}.</p>
-      <p>Na drie weken was hij kapot. Leon zei eerst: "Dat ligt aan jou." Maar jij wist het: dit was geen ${B('Deugdelijk product', 'deugdelijk product')}, en op elektronica heb je minstens twee jaar ${B('Garantie', 'garantie')}. Leon moest je helpen.</p>
-      <p>Daarna kwam de grote patattest. Jerry van de Consumentenbond gaf Cees een 5,5: te duur en te vet. Inspecteur Ben van de NVWA vond een frikandel die niet gaar was. Cees kreeg een waarschuwing, want volgens de Warenwet mag eten niet gevaarlijk zijn voor je gezondheid.</p>
-      <p>En jouw patat? Iedereen in de klas wil ervan proeven. Meneer De Neef keek je aan: "Een eigen kraam? Dan heb je geld nodig. Veel geld."</p>`,
+      html: `<p><i>Hoofdstuk 1 zit erop! Dit is jouw verhaal van de afgelopen vier weken.</i></p>` + panels([
+        { who:['cees'], props:'💶🍟', html:`<p>${prev[0]}</p>` },
+        { who:['nadja'], props:'💳🥤', html:`<p>${prev[1]}</p>` },
+        { who:['karin'], props:'👟🍳', html:`<p>${prev[2]}</p>` },
+        { who:['me'], props:'🎂🎧', html:`<p>In week 4 was je jarig. Oma gaf € 40,00 en je mocht een koptelefoon kopen. ${f.bond ? 'Je zocht informatie bij de ' + B('Consumentenbond') + ', want die is onafhankelijk.' : 'Eerst zocht je informatie, maar niet bij de betrouwbaarste bron. De ' + B('Consumentenbond') + ' is onafhankelijk en dus het betrouwbaarst.'} In een ${B('Vergelijkend warenonderzoek', 'vergelijkend warenonderzoek')} vergeleek je vier koptelefoons. Bij Leon kocht je de ${k.naam} voor ${eur(k.prijs)}.</p>` },
+        { who:['leon'], props:'🎧🔧', html:`<p>Na drie weken was hij kapot. Leon zei eerst: "Dat ligt aan jou." Maar jij wist het: dit was geen ${B('Deugdelijk product', 'deugdelijk product')}, en op elektronica heb je minstens twee jaar ${B('Garantie', 'garantie')}. Leon moest je helpen.</p>` },
+        { who:['jerry', 'ben'], props:'📋🌭', html:`<p>Daarna kwam de grote patattest. Jerry van de Consumentenbond gaf Cees een 5,5: te duur en te vet. Inspecteur Ben van de NVWA vond een frikandel die niet gaar was. Cees kreeg een waarschuwing, want volgens de Warenwet mag eten niet gevaarlijk zijn voor je gezondheid.</p>` },
+        { who:['neef'], props:'🍟💡', html:`<p>En jouw patat? Iedereen in de klas wil ervan proeven. Meneer De Neef keek je aan: "Een eigen kraam? Dan heb je geld nodig. Veel geld."</p>` }
+      ]),
       qs: [
         { q:'Welke koptelefoon kocht je?', o: KOP.map(x => x.naam), a: k.naam },
         { q:'Waarom kreeg Cees een waarschuwing van de NVWA?', o:['Een frikandel was niet gaar','Zijn patat was te duur','Hij had te weinig klanten'], a:'Een frikandel was niet gaar' } ]
     };
   }
 };
+const panels = list => list.map((pn, i) => `<div class="spanel2 ${i % 2 ? 'rev' : ''}"><div class="pp"><div class="pfs">${pn.who.map(w => `<i class="pf" data-who="${w}"></i>`).join('')}</div><div class="props">${pn.props || ''}</div></div><div class="ptext">${pn.html}</div></div>`).join('');
+const hydrate = html => html.replace(/<i class="pf" data-who="(\w+)"><\/i>/g, (m, w) => (w === 'me' || PEOPLE[w]) ? faceHtml(w) : '');
 function storyCard(st, title, note){
   const plain = st.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   return `<div class="card story"><div class="moment">📖 ${title}</div>${note ? `<p class="small">${note}</p>` : ''}
-    <div class="story-text">${st.html}</div><div class="row">${readBtn(plain, 'm')}<span class="small">Tip: klik op een vetgedrukt begrip om de uitleg te zien.</span></div></div>`;
+    <div class="story-text">${hydrate(st.html)}</div><div class="row">${readBtn(plain, 'm')}<span class="small">Tip: klik op een vetgedrukt begrip om de uitleg te zien.</span></div></div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('.bg'); if (!b) return;
@@ -1726,7 +1747,7 @@ STEP.story = function(){
     const q = st.qs[qi];
     app().innerHTML = `${progressBar()}<div class="card"><div class="moment">Leesvraag ${qi + 1} van ${st.qs.length}</div><h2 style="margin-top:8px">${q.q}</h2>
       <div class="opts">${shuffle(q.o).map(o => `<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="lFb"></div>
-      <details style="margin-top:12px"><summary>Lees het verhaal nog een keer</summary><div class="story-text">${st.html}</div></details></div>`;
+      <details style="margin-top:12px"><summary>Lees het verhaal nog een keer</summary><div class="story-text">${hydrate(st.html)}</div></details></div>`;
     app().querySelectorAll('.opt').forEach(b => b.onclick = () => {
       const ok = b.dataset.v === q.a; if (ok) run.lees.good++;
       app().querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.v === q.a) x.classList.add('goed'); });
