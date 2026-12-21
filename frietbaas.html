@@ -729,12 +729,10 @@ const STEP = {
 
 // ===================== VERHOUDINGSTABEL (procenten) =====================
 function vRoute(p){
-  if (100 % p === 0) return [{ pct:100 }, { pct:p, op:'÷ ' + (100 / p) }];
-  if (p === 75) return [{ pct:100 }, { pct:25, op:'÷ 4' }, { pct:75, op:'× 3' }];
-  if (p % 10 === 0) return [{ pct:100 }, { pct:10, op:'÷ 10' }, { pct:p, op:'× ' + (p / 10) }];
+  if (p === 1 || p === 100) return [{ pct:100 }, { pct:p, op:'÷ ' + (100 / p) }];
   return [{ pct:100 }, { pct:1, op:'÷ 100' }, { pct:p, op:'× ' + p }];
 }
-function vE(v){ const k = Math.round(v * 1000) / 1000; return '€ ' + (Math.abs(Math.round(k * 100) - k * 100) < 1e-6 ? k.toFixed(2) : k.toFixed(3)).replace('.', ','); }
+function vE(v){ let t = (Math.round(v * 10000) / 10000).toFixed(4); while (t.endsWith('0') && t.split('.')[1].length > 2) t = t.slice(0, -1); return '€ ' + t.replace('.', ','); }
 function vtab(p, tot, hide, route){
   const cols = (route ? route.map((pct, i) => ({ pct, op: i ? (pct > route[i - 1] ? '× ' + (pct / route[i - 1]) : '÷ ' + (route[i - 1] / pct)) : '' })) : vRoute(p)).map(c => ({ ...c, v: tot * c.pct / 100 }));
   const W = 120, L = 46, n = cols.length, w = L + n * W + 10, H = 230, yM = 115;
@@ -1350,9 +1348,9 @@ DAY_DEFS[3] = {
               {t:'Knippen bij de kapper',side:'r',e:'💇'},{t:'Band plakken bij de fietsenmaker',side:'r',e:'🔧'},{t:'Controle bij de tandarts',side:'r',e:'🦷'},{t:'Rijles',side:'r',e:'🚗'},{t:'Een busrit',side:'r',e:'🚌'},{t:'Bijles wiskunde',side:'r',e:'📚'},{t:'Oppassen op je zusje',side:'r',e:'👶'} ] },
     { t:'clock', from:{d:2,h:13,m:30}, to:{d:4,h:12,m:15}, msgs:['Donderdag: Cees hangt een nieuw bord op. "PATAT NU € 2,60".','Vrijdag: er hangt een tweede bord naast…','"VANDAAG 25% KORTING!"'] },
     { t:'say', who:'cees', moment:'Vrijdagpauze', text:'Vandaag 25% korting op patat! Normaal € 2,60. Hoeveel je betaalt? Reken maar uit!' },
-    { t:'say', who:'neef', text:'Procenten reken je uit met een verhoudingstabel. Voorbeeld: 20% van € 15,00. Bovenaan zet je de procenten, onderaan de euro\'s. Begin met 100% = € 15,00. Stap 1: ÷ 100, dan heb je 1% = € 0,15. Stap 2: × 10, dan heb je 10% = € 1,50. Stap 3: × 2, dan heb je 20% = € 3,00. Wat je boven doet, doe je ook onder!', html: () => vtab(20, 15, false, [100, 1, 10, 20]), note:{ word:'Rekenen met procenten', def:'Gebruik een verhoudingstabel: bovenaan de procenten, onderaan de euro\'s. Begin met 100% = het hele bedrag. Wat je boven doet, doe je ook onder. Voorbeeld 20% van € 15,00: 100% = € 15,00 → ÷ 100 → 1% = € 0,15 → × 10 → 10% = € 1,50 → × 2 → 20% = € 3,00. Sneller mag ook: 100% → ÷ 5 → 20%.' } },
+    { t:'say', who:'neef', text:'Procenten reken je uit met een verhoudingstabel. Voorbeeld: 20% van € 15,00. Bovenaan zet je de procenten, onderaan de euro\'s. Begin met 100% = € 15,00. Eerst ga je naar 1%: ÷ 100, dat is € 0,15. Dan ga je van 1% naar 20%: × 20, dat is € 3,00. Wat je boven doet, doe je ook onder!', html: () => vtab(20, 15), note:{ word:'Rekenen met procenten', def:'Gebruik een verhoudingstabel: bovenaan de procenten, onderaan de euro\'s. Begin met 100% = het hele bedrag. Wat je boven doet, doe je ook onder. Altijd via 1%: eerst ÷ 100, dan × het percentage. Voorbeeld 20% van € 15,00: 100% = € 15,00 → ÷ 100 → 1% = € 0,15 → × 20 → 20% = € 3,00.' } },
     { t:'q', practice:true, moment:'Reken mee', who:'cees', kind:'num', id:'d3_korting', text:'Hoeveel korting krijg je? 25% van € 2,60 = …', answer:0.65,
-      tip: () => 'Maak een verhoudingstabel. 25% is 100% gedeeld door 4.' + vtab(25, 2.60, true), hint:'Verhoudingstabel: 100% = € 2,60. 25% is 100% ÷ 4. Dus € 2,60 ÷ 4 = …', explain: () => 'Je krijgt € 0,65 korting.' + vtab(25, 2.60) },
+      tip: () => 'Maak een verhoudingstabel. Ga eerst van 100% naar 1% (÷ 100), dan van 1% naar 25% (× 25).' + vtab(25, 2.60, true), hint:'Verhoudingstabel: 100% = € 2,60. ÷ 100 → 1% = € 0,026. × 25 → 25% = …', explain: () => 'Je krijgt € 0,65 korting.' + vtab(25, 2.60) },
     { t:'q', practice:true, moment:'Reken mee', who:'cees', kind:'num', id:'d3_nieuweprijs', text:'De patat kost € 2,60 en je krijgt € 0,65 korting. Wat betaal je nu?', answer:1.95,
       tip:'Prijs − korting = wat je betaalt.', hint:'€ 2,60 − € 0,65 = …', explain:'€ 2,60 − € 0,65 = € 1,95.' },
     { t:'choice', who:'cees', moment:'Vrijdagpauze', text:'Nou? Een patatje voor € 1,95?', options:[
@@ -1390,7 +1388,7 @@ DAY_DEFS[3] = {
     { t:'q', nr:5, id:'d3_procent', kind:'num',
       text: r => { if (!r.pct){ const b = state.bank >= 1 ? state.bank : ZAKGELD; r.pct = { p:[10, 20, 50][rnd(0, 2)], b, own: state.bank >= 1 }; } return `Rekenen! ${r.pct.own ? `Op je bankrekening staat nu ${eur(r.pct.b)}.` : `Je zakgeld is ${eur(r.pct.b)}.`} Je wilt ${r.pct.p}% daarvan sparen voor later. Hoeveel euro is dat? (Rond af op hele centen.)`; },
       answer: r => r2(r.pct.p / 100 * r.pct.b),
-      tip: r => 'Maak een verhoudingstabel: begin met 100% = het hele bedrag.' + vtab(r.pct.p, r.pct.b, true),
+      tip: r => 'Maak een verhoudingstabel: begin met 100% = het hele bedrag, ga dan naar 1% (÷ 100) en dan naar het percentage.' + vtab(r.pct.p, r.pct.b, true),
       hint:'Verhoudingstabel: 100% = het hele bedrag. Wat je boven doet, doe je ook onder.',
       explain: r => vtab(r.pct.p, r.pct.b) + (Math.round(r.pct.p * r.pct.b * 10) % 10 ? `Afgerond op centen: ${eur(r2(r.pct.p / 100 * r.pct.b))}.` : '') },
     { t:'trainer', kind:'dag3', intro:'Goed gedaan! Nog tijd over? In de rekentrainer oefen je procenten, korting, basis- of overige behoeften, goederen en diensten. Elke 5 goede sommen is 1 extra ster.' }
@@ -1459,7 +1457,7 @@ DAY_DEFS[4] = {
   steps: () => [
     { t:'recap', items:[
       { q:'De kapper knipt je haar. Wat is dat?', o:['Een dienst','Een goed','Zelfvoorziening'], a:'Een dienst', why:'De kapper doet iets voor jou. Dat is niet tastbaar: een dienst.' },
-      { q:'Hoeveel is 10% van € 30,00?', o:['€ 3,00','€ 10,00','€ 0,30'], a:'€ 3,00', why:'Verhoudingstabel: 100% = € 30,00 → ÷ 10 → 10% = € 3,00.' } ] },
+      { q:'Hoeveel is 10% van € 30,00?', o:['€ 3,00','€ 10,00','€ 0,30'], a:'€ 3,00', why:'Verhoudingstabel: 100% = € 30,00 → ÷ 100 → 1% = € 0,30 → × 10 → 10% = € 3,00.' } ] },
     { t:'say', who:'neef', text:'Welkom bij dag 4, de laatste dag van hoofdstuk 1! Vandaag doe je een grote aankoop. Hoe weet je wat je koopt? En wat doe je als het kapotgaat?' },
     { t:'say', who:'karin', moment:'Maandag 07:30', text:'Gefeliciteerd met je verjaardag! Oma heeft € 40,00 op je rekening gezet, en je zakgeld staat er ook weer op. Je wilde toch een koptelefoon? Je mag er een kopen van maximaal € 50,00.', btn:'Joepie!',
       effect: () => { addMoney('bank', 40); addMoney('bank', ZAKGELD); } },
