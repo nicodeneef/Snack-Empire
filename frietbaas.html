@@ -248,6 +248,11 @@ table.cmp{border-collapse:collapse;width:100%;font-size:15px}table.cmp th,table.
 .spanel2 .pfs{display:flex}.spanel2 .pfs .face{width:84px;height:84px;flex:0 0 84px;margin:0 -6px}.spanel2 .pfs .face svg{width:76px;height:76px}
 .spanel2 .pp{flex:0 0 auto}.spanel2 .ptext{flex:1}.spanel2 .props{font-size:30px;letter-spacing:4px;line-height:1}.spanel2 .ptext p{margin:0}
 @media (max-width:640px){.spanel2,.spanel2.rev{flex-direction:column}}
+
+.cps{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px dashed var(--mint);font-weight:800}.cps .btn{margin:0 0 0 6px}
+.opt.sel{border-color:var(--donker);background:var(--mint);box-shadow:0 0 0 3px var(--knop) inset}
+.cprev{border:2px solid var(--mint);border-radius:14px;padding:10px 14px;margin:8px 0}.cprev.ok{border-color:var(--knop)}.cprev.nok{border-color:var(--rood)}
+.bar{height:10px;background:var(--mint);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--knop)}
 </style>
 </head>
 <body>
@@ -665,7 +670,7 @@ async function openMenu(){
   updateMeters();
   if ((state.avatar === null || state.avatar === undefined) && await isOpen(1)){ return startDay(1); }
   const opens = await Promise.all(DAYS.map(d => isOpen(d.n)));
-  const built = { 1:true, 2:true, 3:true, 4:true };
+  const built = { 1:true, 2:true, 3:true, 4:true, 5:true };
   run = null; updateMeters(); scene.show(true); notes.show(true); notes.render();
   const ch1 = DAYS.reduce((t, d) => t + ((state.days[d.n] || {}).bestStars || 0), 0);
   const recs = state.records || {};
@@ -705,6 +710,7 @@ function logout(){ stopSpeak(); session = { student:null, pin:null, trial:false 
 let run = null; // { day, steps, i, quiz:{points,max}, log:[] }
 function startDay(n){
   stopSpeak();
+  if (n === 5) return openCheckpoint(1);
   const def = DAY_DEFS[n]; if (!def) return openMenu();
   // startstand vastleggen of terugzetten (opnieuw spelen)
   if (!state.dayStart[n]) state.dayStart[n] = { cash: state.cash, bank: state.bank, happy: 50, hasBank: state.hasBank };
@@ -1948,6 +1954,216 @@ function studyTest(){
   };
   $('go').onclick = ask;
 }
+// ===================== CHECKPOINT 1 =====================
+const CP_GAME = { 1:'klas2_cp1' };
+const CP1_KENNIS = [
+  [ { t:'mc', q:'Wat zijn behoeften?', o:['Alles wat je nodig hebt of graag wilt hebben','Alleen eten en drinken','Het geld dat je elke week krijgt','Dingen die je in een winkel koopt'], a:'Alles wat je nodig hebt of graag wilt hebben' },
+    { t:'tf', q:'Een nieuwe telefoon willen hebben is ook een behoefte.', a:'Juist' } ],
+  [ { t:'mc', q:'Welke omschrijving past bij economie?', o:['Economie gaat over de behoeften die mensen hebben en hoe zij die kunnen vervullen','Economie gaat alleen over banken en geld','Economie gaat over de natuur en het milieu','Economie gaat over hoe winkels eruitzien'], a:'Economie gaat over de behoeften die mensen hebben en hoe zij die kunnen vervullen' },
+    { t:'tf', q:'Omdat je niet genoeg geld en tijd hebt voor al je behoeften, moet je keuzes maken.', a:'Juist' } ],
+  [ { t:'mc', q:'Nadja koopt een frikandel bij Cees. Wie is de producent?', o:['Cees','Nadja','Allebei','Niemand'], a:'Cees' },
+    { t:'mc', q:'Wat doe je als je consumeert?', o:['Je gebruikt producten om in je behoeften te voorzien','Je maakt producten voor anderen','Je verkoopt spullen op de markt','Je zet geld op de bank'], a:'Je gebruikt producten om in je behoeften te voorzien' } ],
+  [ { t:'sort', q:'Chartaal of giraal geld?', left:'Chartaal', right:'Giraal', items:[['Een briefje van € 10','l'],['Geld op je bankrekening','r'],['Muntjes in je portemonnee','l'],['Betalen met je telefoon','r']] },
+    { t:'mc', q:'Wat is giraal geld?', o:['Geld op je bankrekening waarmee je kunt betalen','Munten en bankbiljetten','Geld dat je van de overheid krijgt','Goud en zilver'], a:'Geld op je bankrekening waarmee je kunt betalen' } ],
+  [ { t:'sort', q:'Directe of indirecte ruil?', left:'Directe ruil', right:'Indirecte ruil', items:[['Een frikandel ruilen voor cola','l'],['Patat kopen bij Cees','r'],['Een sticker ruilen voor een kaartje','l'],['Een game kopen in de winkel','r']] },
+    { t:'mc', q:'Wat is directe ruil?', o:['Een product ruilen voor een ander product, zonder geld','Iets kopen met je bankpas','Iets kopen met munten','Geld lenen van de bank'], a:'Een product ruilen voor een ander product, zonder geld' } ],
+  [ { t:'mc', q:'Welk kenmerk hoort bij een goed ruilmiddel?', o:['Je kunt het in stukjes verdelen','Het is zwaar','Het bederft snel','Bijna niemand wil het hebben'], a:'Je kunt het in stukjes verdelen' },
+    { t:'tf', q:'Verse vis was vroeger een goed ruilmiddel, want je kunt het lang bewaren.', a:'Onjuist' } ],
+  [ { t:'mc', q:'Welke manier van betalen is elektronisch betalen?', o:['Betalen met iDEAL','Betalen met een briefje van € 5','Een frikandel ruilen voor cola','Betalen met muntjes'], a:'Betalen met iDEAL' },
+    { t:'mc', q:'Wat doe je bij een geldautomaat?', o:['Contant geld opnemen van je rekening','In de winkel betalen met je pas','Geld ruilen voor goud','Je saldo verhogen'], a:'Contant geld opnemen van je rekening' } ],
+  [ { t:'mc', q:'Wat is je saldo?', o:['Het bedrag dat op je bankrekening staat','Het bedrag dat je elke week krijgt','Je pincode','Wat je bij Cees betaalt'], a:'Het bedrag dat op je bankrekening staat' },
+    { t:'tf', q:'Een bank kan je in een appje om je pincode vragen.', a:'Onjuist' } ],
+  [ { t:'sort', q:'Basisbehoefte of overige behoefte?', left:'Basisbehoefte', right:'Overige behoefte', items:[['Brood','l'],['Een spelcomputer','r'],['Een winterjas','l'],['Een bioscoopkaartje','r']] },
+    { t:'mc', q:'Welke van deze is een basisbehoefte?', o:['Drinkwater','Een game','Snoep','Een concertkaartje'], a:'Drinkwater' } ],
+  [ { t:'sort', q:'Goed of dienst?', left:'Goed', right:'Dienst', items:[['Een schrift','l'],['Knippen bij de kapper','r'],['Een fiets','l'],['Les van een rij-instructeur','r']] },
+    { t:'sort', q:'Gebruiksgoed of verbruiksgoed?', left:'Gebruiksgoed', right:'Verbruiksgoed', items:[['Een airfryer','l'],['Aardappelen','r'],['Een laptop','l'],['Tandpasta','r']] } ],
+  [ { t:'mc', q:'Je plakt zelf je fietsband. Hoe heet dat?', o:['Zelfvoorziening','Consumeren','Een dienst','Indirecte ruil'], a:'Zelfvoorziening' },
+    { t:'tf', q:'Zelf patat bakken om in je eigen behoefte te voorzien is zelfvoorziening.', a:'Juist' } ],
+  [ { t:'mc', q:'Waarom is de Consumentenbond onafhankelijk?', o:['Hij krijgt geld van zijn leden en niet van bedrijven','Hij is van de overheid','Hij krijgt geld van winkels','Hij maakt zelf producten'], a:'Hij krijgt geld van zijn leden en niet van bedrijven' },
+    { t:'mc', q:'Welke informatie is het betrouwbaarst?', o:['Een test van de Consumentenbond','Reclame op tv','Eén review met een 10','De tekst op de doos'], a:'Een test van de Consumentenbond' } ],
+  [ { t:'mc', q:'Wat is een vergelijkend warenonderzoek?', o:['Een test waarin producten van verschillende merken met elkaar worden vergeleken','Een reclame voor één product','Een controle van de NVWA','Een review van een klant'], a:'Een test waarin producten van verschillende merken met elkaar worden vergeleken' },
+    { t:'tf', q:'Bij een vergelijkend warenonderzoek wordt maar één merk getest.', a:'Onjuist' } ],
+  [ { t:'mc', q:'Je nieuwe koptelefoon gaat na een maand kapot bij normaal gebruik. Wat geldt?', o:['Het is geen deugdelijk product, dus de winkel moet helpen','Pech gehad, dat is je eigen schuld','De Consumentenbond moet hem repareren','De NVWA geeft je een nieuwe'], a:'Het is geen deugdelijk product, dus de winkel moet helpen' },
+    { t:'mc', q:'Hoe lang heb je in de Europese Unie minstens garantie op elektronica?', o:['Twee jaar','Twee maanden','Twee weken','Tien jaar'], a:'Twee jaar' } ],
+  [ { t:'mc', q:'Wie controleert of eten veilig is?', o:['De NVWA','De Consumentenbond','De bank','De winkelier'], a:'De NVWA' },
+    { t:'mc', q:'Wat doet de overheid in de economie?', o:['Ze maakt wetten en heft belasting','Ze bakt patat','Ze test koptelefoons','Ze bepaalt je zakgeld'], a:'Ze maakt wetten en heft belasting' } ]
+];
+const CP1_OPEN = [
+  { id:'o1', q: f => `Op dag 1 ${f.film ? 'ging jij met Nadja naar de film' : f.skin ? 'kocht jij de game-skin' : 'keek jij met Nadja alleen rond in de stad'}. Leg uit waarom je bij economie keuzes moet maken. Gebruik het woord <b>behoeften</b>.`,
+    goed:'Je behoeften zijn groter dan het geld (of de tijd) dat je hebt, dus je moet kiezen. Het woord behoeften is goed gebruikt.',
+    half:'Alleen "niet genoeg geld" zonder verband met behoeften, of het woord behoeften verkeerd gebruikt.' },
+  { id:'o2', q: f => f.contant ? 'Op dag 2 betaalde jij bij Cees <b>contant</b>. Was dat chartaal of giraal geld? Leg uit.' : f.pin ? 'Op dag 2 betaalde jij bij Cees <b>met je bankpas</b>. Was dat chartaal of giraal geld? Leg uit.' : 'Stel: je betaalt bij Cees <b>met je bankpas</b>. Is dat chartaal of giraal geld? Leg uit.',
+    goed:'De juiste soort geld met uitleg: contant = munten en bankbiljetten = chartaal geld; met je pas = geld op je bankrekening = giraal geld.',
+    half:'De juiste soort geld, maar zonder (juiste) uitleg.' },
+  { id:'o3', q: f => `Op dag 4 ging jouw koptelefoon${f.kopNaam ? ' (' + esc(f.kopNaam) + ')' : ''} na drie weken kapot. Leg uit waarom Leon iets moest doen. Gebruik <b>deugdelijk product</b> of <b>garantie</b>.`,
+    goed:'Een product moet bij normaal gebruik een redelijke tijd meegaan / er is minstens twee jaar garantie, en je hebt hem niet zelf kapotgemaakt. Dus moet Leon repareren of omruilen, anders geld terug.',
+    half:'Noemt garantie of deugdelijk product, maar legt niet uit waarom de winkelier iets moet doen.' }
+];
+function numWords(n){
+  const u = ['nul','een','twee','drie','vier','vijf','zes','zeven','acht','negen','tien','elf','twaalf','dertien','veertien','vijftien','zestien','zeventien','achttien','negentien'];
+  const t = ['','','twintig','dertig','veertig','vijftig','zestig','zeventig','tachtig','negentig'];
+  if (n < 20) return u[n];
+  const e = n % 10, tt = t[Math.floor(n / 10)];
+  if (!e) return tt;
+  return u[e] + (u[e].endsWith('e') ? 'ën' : 'en') + tt;
+}
+function cpBuild(){
+  const f = { ...((state.days[1] || {}).flags || {}), ...((state.days[2] || {}).flags || {}) };
+  const k4 = (state.days[4] || {}).flags || {}; const kop = KOP.find(x => x.id === k4.kop);
+  f.kopNaam = kop ? kop.naam : '';
+  const kennis = shuffle(CP1_KENNIS.map(v => v[rnd(0, v.length - 1)])).map((q, i) => ({ ...q, id:'k' + (i + 1), o: q.t === 'mc' ? shuffle(q.o) : q.o, items: q.items ? shuffle(q.items) : undefined }));
+  // rekenen met eigen cijfers
+  const tot = r2(state.cash + state.bank);
+  let amt = tot >= 1 && tot < 100 ? tot : r2(rnd(150, 4999) / 100);
+  if (Math.round(amt * 100) % 100 === 0) amt = r2(amt + .35);
+  const e = Math.floor(amt), c = Math.round((amt - e) * 100);
+  const words = `${numWords(e)} euro ${numWords(c)}`;
+  const cs = String(c).padStart(2, '0');
+  const r = [];
+  r.push({ id:'r1', t:'mc', q:`${tot >= 1 && tot < 100 ? 'Jij hebt in het spel nu' : 'Je hebt'} <b>${words}</b>. Hoe schrijf je dat bedrag goed op?`, o: shuffle([`€ ${e},${cs}`, `${e},${cs} euro`, `€ ${e}.${cs}`, `€ ${e},${String(c / 10).replace('.', '')}`.replace(/,(\d)$/, ',$1')]).filter((x, i, a) => a.indexOf(x) === i), a:`€ ${e},${cs}` });
+  if (r[0].o.length < 4) r[0].o.push(`${e}${cs} €`);
+  const base = rnd(100, 900) / 100, last = [1, 2, 3, 4, 6, 7, 8, 9][rnd(0, 7)]; const pr = r2(Math.floor(base * 10) / 10 + last / 100);
+  const rounded = r2(Math.round(pr * 20) / 20);
+  r.push({ id:'r2', t:'num', q:`Je koopt iets bij Cees voor <b>${eur(pr)}</b>. Je betaalt <b>contant</b>. Hoeveel betaal je?`, a: rounded });
+  const sOld = state.bank >= 1 ? r2(state.bank) : 12.40, uit = r2(rnd(150, 600) / 100);
+  r.push({ id:'r3', t:'num', q:`Op je bankrekening staat ${state.bank >= 1 ? 'nu' : ''} <b>${eur(sOld)}</b>. Je krijgt <b>${eur(ZAKGELD)}</b> zakgeld en je betaalt <b>${eur(uit)}</b> met je pas. Wat is je nieuwe saldo?`, a: r2(sOld + ZAKGELD - uit) });
+  const p = [10, 20, 25, 50][rnd(0, 3)], pb = kop ? kop.prijs : 27.99;
+  r.push({ id:'r4', t:'num', q:`${kop ? `Jouw koptelefoon, de ${esc(kop.naam)}, kostte` : 'Een koptelefoon kost'} <b>${eur(pb)}</b>. Hoeveel is <b>${p}%</b> daarvan? Rond af op hele centen.`, a: r2(p / 100 * pb) });
+  const sc = [1, 2, 3, 4].map(n => (state.days[n] || {}).bestScore).filter(x => x != null);
+  const scores = sc.length >= 3 ? sc : [76, 84, 81, 87];
+  const avg = Math.round(scores.reduce((a2, b2) => a2 + b2, 0) / scores.length * 10) / 10;
+  r.push({ id:'r5', t:'num', q:`${sc.length >= 3 ? 'Jouw scores in het spel waren' : 'Iemand haalde deze scores'}: <b>${scores.join(', ')}</b>. Wat is de gemiddelde score? Rond af op één cijfer achter de komma.`, a: avg, tol: .051, unit:'' });
+  const open = CP1_OPEN.map(o => ({ id:o.id, q:o.q(f) }));
+  return { qs:{ kennis, reken:r }, open, ans:{}, part:0, i:0 };
+}
+function cpIsCorrect(q, v){
+  if (v == null) return false;
+  if (q.t === 'mc' || q.t === 'tf') return v === q.a;
+  if (q.t === 'sort') return q.items.every((it, j) => v[j] === it[1]);
+  if (q.t === 'num'){ const n = parseMoney(String(v)); return !isNaN(n) && Math.abs(n - q.a) < (q.tol || .005); }
+  return false;
+}
+function cpShow(v, q){ if (v == null || v === '') return '<i>geen antwoord</i>'; if (q.t === 'sort') return q.items.map((it, j) => `${esc(it[0])}: ${v[j] === 'l' ? q.left : v[j] === 'r' ? q.right : '–'}`).join('<br>'); if (q.t === 'num') return esc(String(v)); return esc(v); }
+function cpCorrect(q){ if (q.t === 'sort') return q.items.map(it => `${esc(it[0])}: ${it[1] === 'l' ? q.left : q.right}`).join('<br>'); if (q.t === 'num') return q.unit === '' ? String(q.a).replace('.', ',') : eur(q.a); return esc(q.a); }
+function cpGrade(cp, openScores){
+  const k = cp.qs.kennis.filter(q => cpIsCorrect(q, cp.ans[q.id])).length, r = cp.qs.reken.filter(q => cpIsCorrect(q, cp.ans[q.id])).length;
+  const o = openScores ? cp.open.reduce((a, q) => a + (openScores[q.id] || 0), 0) : null;
+  const cijfer = o == null ? null : Math.round((1 + 9 * (.4 * k / cp.qs.kennis.length + .3 * r / cp.qs.reken.length + .3 * o / (2 * cp.open.length))) * 10) / 10;
+  return { k, r, o, cijfer };
+}
+async function openCheckpoint(n){
+  stopSpeak(); run = null; scene.show(false); notes.show(false);
+  state.cp = state.cp || {};
+  const cp = state.cp[n];
+  if (cp && cp.done) return cpResult(n);
+  app().innerHTML = `<div class="card"><div class="banner">Checkpoint ${n} <small>De grote zakgeldtest</small></div>
+    ${sayHtml('neef', cp ? 'Welkom terug! Je gaat verder waar je gebleven was.' : 'Welkom bij de grote zakgeldtest! Je laat zien wat je in hoofdstuk 1 hebt geleerd. Er zijn drie delen: deel 1 Kennis (15 vragen), deel 2 Rekenen met je eigen cijfers (5 sommen) en deel 3 Open vragen (3 vragen). Het spiekbriefje is dicht. Werk rustig, je kunt niet terug naar een vorige vraag. Je ziet straks meteen je score van deel 1 en 2. Welke antwoorden goed waren, zie je pas als je begeleider de uitslag vrijgeeft.')}
+    <div class="row"><button class="btn" id="go">${cp ? 'Verder' : 'Start het checkpoint'}</button><button class="btn ghost" id="back">Terug naar het menu</button></div></div>`;
+  $('back').onclick = openMenu;
+  $('go').onclick = () => { if (!state.cp[n]){ state.cp[n] = cpBuild(); saveNow(); } cpAsk(n); };
+}
+function cpAsk(n){
+  const cp = state.cp[n];
+  const parts = [cp.qs.kennis, cp.qs.reken, cp.open];
+  if (cp.part > 2){ cp.done = true; cp.doneAt = Date.now(); state.days[5] = { ...(state.days[5] || {}), done:true, cp:true }; saveNow(); return cpResult(n); }
+  const list = parts[cp.part];
+  if (cp.i >= list.length){ cp.part++; cp.i = 0; saveNow(); return cpPartIntro(n); }
+  const q = list[cp.i]; const DEEL = ['Deel 1 · Kennis', 'Deel 2 · Rekenen', 'Deel 3 · Open vragen'][cp.part];
+  const total = parts.reduce((a, l) => a + l.length, 0), doneN = parts.slice(0, cp.part).reduce((a, l) => a + l.length, 0) + cp.i;
+  let body = '';
+  if (cp.part === 2) body = `<h2 style="margin-top:8px">${q.q}</h2><textarea id="oIn" rows="5" style="width:100%;font:inherit;font-size:18px;padding:12px;border:3px solid var(--donker);border-radius:14px" placeholder="Schrijf hier je antwoord. Gebruik het begrip en leg uit waarom."></textarea>`;
+  else if (q.t === 'mc' || q.t === 'tf') body = `<h2 style="margin-top:8px">${q.t === 'tf' ? 'Juist of onjuist?<br>' : ''}${q.q}</h2><div class="opts">${(q.t === 'tf' ? ['Juist','Onjuist'] : q.o).map(o => `<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+  else if (q.t === 'sort') body = `<h2 style="margin-top:8px">${q.q}</h2><p class="small">Kies bij elk voorbeeld het goede antwoord.</p>${q.items.map((it, j) => `<div class="cps"><span>${esc(it[0])}</span><span><button class="btn small ghost" data-j="${j}" data-s="l">${q.left}</button><button class="btn small ghost" data-j="${j}" data-s="r">${q.right}</button></span></div>`).join('')}`;
+  else body = `<h2 style="margin-top:8px">${q.q}</h2><input type="text" id="nIn" inputmode="decimal" autocomplete="off" placeholder="${q.unit === '' ? 'bijv. 81,5' : 'bijv. 3,25'}">`;
+  app().innerHTML = `<div class="card"><div class="small">Checkpoint ${n} · vraag ${doneN + 1} van ${total}</div><div class="bar" style="margin:6px 0 12px"><i style="width:${Math.round(100 * doneN / total)}%"></i></div>
+    <div class="moment">${DEEL} · vraag ${cp.i + 1} van ${list.length}</div>${body}<div id="cpMsg"></div>
+    <div class="row"><button class="btn" id="nx" ${q.t === 'mc' || q.t === 'tf' || q.t === 'sort' ? 'disabled' : ''}>${cp.i + 1 < list.length ? 'Volgende vraag' : cp.part < 2 ? 'Klaar met dit deel' : 'Inleveren'}</button></div></div>`;
+  let val = null;
+  app().querySelectorAll('.opt').forEach(b => b.onclick = () => { app().querySelectorAll('.opt').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); val = b.dataset.v; $('nx').disabled = false; });
+  if (q.t === 'sort' && cp.part < 2){ val = q.items.map(() => null); app().querySelectorAll('[data-j]').forEach(b => b.onclick = () => { const j = +b.dataset.j; val[j] = b.dataset.s; app().querySelectorAll(`[data-j="${j}"]`).forEach(x => x.classList.toggle('ghost', x !== b)); $('nx').disabled = val.some(x => !x); }); }
+  if ($('nIn')){ $('nIn').focus(); $('nIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('nx').click(); }); }
+  $('nx').onclick = () => {
+    if (cp.part === 2){ val = $('oIn').value.trim(); if (val.length < 3 && !window.confirm('Je hebt (bijna) niets ingevuld. Toch verder?')) return; }
+    else if (q.t === 'num'){ val = $('nIn').value.trim(); if (isNaN(parseMoney(val))){ $('cpMsg').innerHTML = '<div class="fb fout">Typ een getal, bijvoorbeeld 3,25.</div>'; return; } }
+    if (cp.part === 2 && cp.i + 1 >= list.length && !window.confirm('Weet je zeker dat je wilt inleveren? Daarna kun je niets meer veranderen.')) return;
+    cp.ans[q.id] = val; cp.i++; saveNow(); cpAsk(n);
+  };
+}
+function cpPartIntro(n){
+  const cp = state.cp[n];
+  if (cp.part > 2) return cpAsk(n);
+  const txt2 = cp.part === 1 ? 'Deel 1 is klaar! Nu deel 2: rekenen met je eigen cijfers uit het spel. Iedereen heeft andere sommen. Typ je antwoord als getal, bijvoorbeeld 3,25.' : 'Deel 2 is klaar! Nu deel 3: open vragen over je eigen keuzes in het spel. Gebruik het begrip dat in de vraag staat en leg uit waarom. Je begeleider kijkt dit deel na.';
+  app().innerHTML = `<div class="card">${sayHtml('neef', txt2)}<div class="row"><button class="btn" id="go">Start deel ${cp.part + 1}</button></div></div>`;
+  $('go').onclick = () => cpAsk(n);
+}
+async function cpResult(n){
+  const cp = state.cp[n];
+  let grades = null, released = false;
+  if (session.trial){ released = true; }
+  else if (sb && session.student){
+    try {
+      const { data } = await sb.rpc('klas2_my_grades', { p_student_id: session.student.id, p_pin: session.pin, p_game: CP_GAME[n] });
+      if (data && data.length){ released = true; grades = {}; data.forEach(g => grades[g.question] = g.score); }
+      else { const o = await sb.rpc('game_is_unlocked', { p_class: session.student.class, p_game: CP_GAME[n] + '_vrij' }); released = !!o.data; }
+    } catch(e){ console.error(e); }
+  }
+  const g = cpGrade(cp, released && !session.trial ? (grades || {}) : null);
+  const tiles = `<div class="tiles" style="margin-top:12px"><div class="tile"><div class="l">Deel 1 · Kennis</div><div class="v">${g.k} / ${cp.qs.kennis.length}</div></div><div class="tile"><div class="l">Deel 2 · Rekenen</div><div class="v">${g.r} / ${cp.qs.reken.length}</div></div>
+    <div class="tile"><div class="l">Deel 3 · Open vragen</div><div class="v">${released && !session.trial ? `${g.o} / ${2 * cp.open.length}` : '…'}</div></div>${released && !session.trial ? `<div class="tile"><div class="l">Cijfer</div><div class="v">${String(g.cijfer).replace('.', ',')}</div></div>` : ''}</div>`;
+  let review = '';
+  if (released){
+    const rowsK = [...cp.qs.kennis, ...cp.qs.reken].map(q => { const ok = cpIsCorrect(q, cp.ans[q.id]); return `<div class="cprev ${ok ? 'ok' : 'nok'}"><div class="small">${ok ? '✓ Goed' : '✗ Niet goed'}</div><div><b>${q.t === 'tf' ? 'Juist of onjuist? ' : ''}${q.q}</b></div><div class="small">Jouw antwoord: ${cpShow(cp.ans[q.id], q)}</div>${ok ? '' : `<div class="small">Goed is: <b>${cpCorrect(q)}</b></div>`}</div>`; }).join('');
+    const rowsO = cp.open.map((q, i) => { const m = CP1_OPEN[i]; const sc = grades && grades[q.id]; return `<div class="cprev"><div class="small">${session.trial ? 'Proefmodus: niet nagekeken' : sc == null ? 'Nog niet nagekeken' : `${sc} van 2 punten`}</div><div><b>${q.q}</b></div><div class="small">Jouw antwoord: ${esc(cp.ans[q.id] || '') || '<i>geen antwoord</i>'}</div><div class="small">Een goed antwoord: ${esc(m.goed)}</div></div>`; }).join('');
+    review = `<div class="card"><h2>Jouw antwoorden</h2>${rowsK}${rowsO}</div>`;
+  }
+  app().innerHTML = `<div class="card"><div class="banner">Checkpoint ${n} ingeleverd! <small>De grote zakgeldtest</small></div>${tiles}
+    <p style="margin-top:14px">${released ? (session.trial ? 'Proefmodus: hieronder zie je meteen alle antwoorden. Deel 3 wordt in het echt door de begeleider nagekeken.' : 'Je begeleider heeft de uitslag vrijgegeven. Hieronder zie je wat goed en fout was.') : 'Goed gedaan! Je begeleider kijkt deel 3 nog na. Daarna zie je hier je cijfer en welke antwoorden goed waren.'}</p>
+    <p class="small">Cijfer = kennis 40% + rekenen 30% + open vragen 30%.</p>
+    <div class="row"><button class="btn" onclick="openMenu()">Naar het menu</button></div></div>${review}`;
+}
+// ---------- begeleider: nakijken ----------
+async function teacherGrade(cls, n, qi){
+  n = n || 1; qi = qi || 0;
+  app().innerHTML = `<div class="card"><h2>Laden…</h2></div>`;
+  const [ov, gr, un] = await Promise.all([
+    sb.rpc('klas2_overview', { p_key: teacher.key, p_class: cls }),
+    sb.rpc('klas2_grades_for', { p_key: teacher.key, p_class: cls, p_game: CP_GAME[n] }),
+    sb.rpc('klas2_list_unlocks', { p_key: teacher.key, p_class: cls }) ]);
+  if (ov.error || gr.error){ app().innerHTML = `<div class="card"><h2>Er ging iets mis</h2><p>${esc((ov.error || gr.error).message)}</p></div>`; return; }
+  const released = new Set((un.data || []).map(x => x.klas2_list_unlocks || x)).has(CP_GAME[n] + '_vrij');
+  const G = {}; (gr.data || []).forEach(g => { G[g.student_id] = G[g.student_id] || {}; G[g.student_id][g.question] = g.score; });
+  const st = (ov.data || []).filter(r => r.game === SAVE_KEY && r.state && r.state.cp && r.state.cp[n] && r.state.cp[n].done).sort((a, b) => a.login_code.localeCompare(b.login_code));
+  const m = CP1_OPEN[qi];
+  const graded = st.filter(r => G[r.student_id] && G[r.student_id][m.id] != null).length;
+  app().innerHTML = `<div class="card"><h2>Checkpoint ${n} nakijken · klas ${esc(cls)}</h2>
+    <p class="small">${st.length} leerlingen hebben ingeleverd. Kies per antwoord goed (2), half (1) of fout (0). Het wordt meteen opgeslagen.</p>
+    <div class="row">${CP1_OPEN.map((o, i) => `<button class="btn small ${i === qi ? '' : 'ghost'}" data-q="${i}">Open vraag ${i + 1}</button>`).join('')}</div>
+    <div class="fb goed" style="margin-top:12px"><div class="head">Antwoordmodel open vraag ${qi + 1}</div><b>Goed (2):</b> ${esc(m.goed)}<br><b>Half (1):</b> ${esc(m.half)}<br><b>Fout (0):</b> geen antwoord, een onjuist antwoord of een antwoord zonder het gevraagde begrip.</div>
+    <p class="small">Nagekeken: ${graded} van ${st.length}</p>
+    ${st.map(r => { const cp = r.state.cp[n]; const q = cp.open.find(o => o.id === m.id); const cur = G[r.student_id] && G[r.student_id][m.id];
+      return `<div class="cprev"><div class="small"><b>${esc(r.login_code)} ${esc(r.name)}</b></div><div class="small">${q ? q.q : ''}</div><div style="font-size:18px;margin:6px 0">${esc(cp.ans[m.id] || '') || '<i>geen antwoord</i>'}</div>
+      <div class="row" style="margin:0">${[2, 1, 0].map(v => `<button class="btn small ${cur === v ? '' : 'ghost'}" data-sid="${r.student_id}" data-v="${v}">${v === 2 ? 'Goed (2)' : v === 1 ? 'Half (1)' : 'Fout (0)'}</button>`).join('')}</div></div>`; }).join('') || '<p>Nog niemand heeft ingeleverd.</p>'}
+    </div>
+    <div class="card"><h2>Uitslag</h2><label class="toggle"><input type="checkbox" id="rel" ${released ? 'checked' : ''}> Uitslag checkpoint ${n} vrijgeven voor klas ${esc(cls)}</label>
+    <p class="small">Zet dit pas aan als alles is nagekeken. Dan zien de leerlingen hun cijfer en welke antwoorden goed waren.</p>
+    <div class="row"><button class="btn ghost small" id="copy">📋 Cijfers kopiëren (voor Magister)</button></div></div>
+    <div class="row"><button class="btn ghost small" id="back">← Terug naar het overzicht</button></div>`;
+  app().querySelectorAll('[data-q]').forEach(b => b.onclick = () => teacherGrade(cls, n, +b.dataset.q));
+  app().querySelectorAll('[data-sid]').forEach(b => b.onclick = async () => {
+    const { error } = await sb.rpc('klas2_set_grade', { p_key: teacher.key, p_student_id: b.dataset.sid, p_game: CP_GAME[n], p_question: m.id, p_score: +b.dataset.v });
+    if (error) return alertBox('Dat lukte niet: ' + error.message);
+    G[b.dataset.sid] = G[b.dataset.sid] || {}; G[b.dataset.sid][m.id] = +b.dataset.v;
+    app().querySelectorAll(`[data-sid="${b.dataset.sid}"]`).forEach(x => x.classList.toggle('ghost', x !== b));
+  });
+  $('rel').onchange = async () => { const { error } = await sb.rpc('klas2_set_unlock', { p_key: teacher.key, p_class: cls, p_game: CP_GAME[n] + '_vrij', p_on: $('rel').checked }); if (error){ alertBox('Dat lukte niet: ' + error.message); $('rel').checked = !$('rel').checked; } };
+  $('copy').onclick = async () => {
+    const lines = ['Code\tNaam\tKennis\tRekenen\tOpen\tCijfer'];
+    st.forEach(r => { const cp = r.state.cp[n]; const all = CP1_OPEN.every(o => G[r.student_id] && G[r.student_id][o.id] != null); const g = cpGrade(cp, all ? G[r.student_id] : null); lines.push([r.login_code, r.name, g.k, g.r, all ? g.o : '', all ? String(g.cijfer).replace('.', ',') : 'nog nakijken'].join('\t')); });
+    try { await navigator.clipboard.writeText(lines.join('\n')); alertBox('De cijfers staan op het klembord. Plak ze in Excel of Magister.'); } catch(e){ alertBox('<pre style="white-space:pre-wrap">' + esc(lines.join('\n')) + '</pre>'); }
+  };
+  $('back').onclick = () => teacherPanel(cls);
+}
+
 // ===================== BEGELEIDER =====================
 let teacher = null;
 function showTeacherLogin(){
@@ -1984,13 +2200,15 @@ async function teacherPanel(cls){
       ${teacher.classes.length > 1 ? `<div class="row">${teacher.classes.map(c => `<button class="btn ${c === cls ? '' : 'ghost'} small" data-c="${c}">${c}</button>`).join('')}</div>` : ''}
       <h3>Dagen openzetten</h3>
       <div>${DAYS.map(d => `<label class="toggle"><input type="checkbox" data-g="klas2_dag${d.n}" ${open.has('klas2_dag' + d.n) ? 'checked' : ''}> Dag ${d.n}${d.n === 5 ? ' (checkpoint)' : ''}</label>`).join('')}</div>
-      <p class="small">Zet elke week alleen de dag van die les open. Een dag die open staat, blijft open.</p></div>
+      <p class="small">Zet elke week alleen de dag van die les open. Een dag die open staat, blijft open.</p>
+      <div class="row"><button class="btn small" id="cpGrade">✏️ Checkpoint 1 nakijken en vrijgeven</button></div></div>
       <div class="card"><h2>Voortgang (${rows.length} leerlingen)</h2>
-      <table><tr><th>Code</th><th>Naam</th>${DAYS.slice(0, 4).map(d => `<th>Dag ${d.n}</th>`).join('')}<th>Oefencheckpoint</th><th></th></tr>
-      ${rows.map(s => `<tr><td>${esc(s.code)}</td><td>${esc(s.name)}</td>${[1, 2, 3, 4].map(n => `<td>${dayCell(s.state, n)}</td>`).join('')}<td>${s.state && s.state.study && s.state.study.proefBest != null ? s.state.study.proefBest + ' / 10' : '<span class="small">—</span>'}</td><td><button class="btn ghost small" data-pin="${s.id}" data-n="${esc(s.name)}">Nieuwe pincode</button></td></tr>`).join('')}
+      <table><tr><th>Code</th><th>Naam</th>${DAYS.slice(0, 4).map(d => `<th>Dag ${d.n}</th>`).join('')}<th>Oefencheckpoint</th><th>Checkpoint 1</th><th></th></tr>
+      ${rows.map(s => `<tr><td>${esc(s.code)}</td><td>${esc(s.name)}</td>${[1, 2, 3, 4].map(n => `<td>${dayCell(s.state, n)}</td>`).join('')}<td>${s.state && s.state.study && s.state.study.proefBest != null ? s.state.study.proefBest + ' / 10' : '<span class="small">—</span>'}</td><td>${s.state && s.state.cp && s.state.cp[1] ? (s.state.cp[1].done ? (() => { const g = cpGrade(s.state.cp[1], null); return `${g.k}/15 · ${g.r}/5`; })() : '<span class="small">bezig</span>') : '<span class="small">—</span>'}</td><td><button class="btn ghost small" data-pin="${s.id}" data-n="${esc(s.name)}">Nieuwe pincode</button></td></tr>`).join('')}
       </table></div>
       <div class="row"><button class="btn ghost small" onclick="teacherPanel('${esc(cls)}')">Vernieuwen</button><button class="btn ghost small" onclick="teacher=null;showLogin()">Uitloggen</button></div>`;
     app().querySelectorAll('[data-c]').forEach(b => b.onclick = () => teacherPanel(b.dataset.c));
+    $('cpGrade').onclick = () => teacherGrade(cls, 1, 0);
     app().querySelectorAll('input[data-g]').forEach(i => i.onchange = async () => {
       const { error } = await sb.rpc('klas2_set_unlock', { p_key: teacher.key, p_class: cls, p_game: i.dataset.g, p_on: i.checked });
       if (error){ alertBox('Dat lukte niet: ' + error.message); i.checked = !i.checked; }
