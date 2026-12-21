@@ -263,7 +263,7 @@ table.cmp{border-collapse:collapse;width:100%;font-size:15px}table.cmp th,table.
     <div class="hud" id="hCash"><div class="ic"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="#F2C230" stroke="#14301F" stroke-width="3"/><text x="15" y="20" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="14" fill="#14301F">€</text></svg></div><div><div class="hud-lab">Contant</div><div class="hud-val" id="mCash">€ 0,00</div></div></div>
     <div class="hud" id="mBankWrap"><div class="ic"><svg width="32" height="24" viewBox="0 0 32 24" aria-hidden="true"><rect x="2" y="2" width="28" height="20" rx="4" fill="#4CC274" stroke="#14301F" stroke-width="3"/><rect x="2" y="7" width="28" height="4" fill="#14301F"/><rect x="6" y="15" width="8" height="3" fill="#fff"/></svg></div><div><div class="hud-lab">Bank</div><div class="hud-val" id="mBank">€ 0,00</div></div></div>
     <div class="hud" id="hHappy"><div class="ic" id="mFace"></div><div><div class="hud-lab">Blijheid <span id="mHappy">50</span></div><div class="hmeter"><i id="mHappyBar"></i></div></div></div>
-    <div class="hud" id="hStars"><div class="ic" style="font-size:26px;color:#F2C230">★</div><div><div class="hud-lab" id="mDay">Hoofdstuk 1</div><div class="hud-val" id="mStars">0</div></div></div>
+    <div class="hud" id="hStars"><div class="ic" style="font-size:26px;color:#F2C230">★</div><div><div class="hud-lab" id="mDay">Level 1</div><div class="hud-val" id="mStars">0</div></div></div>
   </div>
 </div>
 <main><canvas id="scene" width="420" height="80" class="hidden"></canvas><div id="app"></div></main>
@@ -659,7 +659,7 @@ const DAYS = [
   { n:2, title:'Contant, pinnen of ruilen?', par:'1.2 Economie en geld' },
   { n:3, title:'Heb je dit echt nodig?', par:'1.3 Weet wat je nodig hebt!' },
   { n:4, title:'Weet wat je koopt!', par:'1.4 Weet wat je koopt!' },
-  { n:5, title:'Checkpoint 1', par:'De grote zakgeldtest' }
+  { n:5, title:'Checkpoint 1', par:'Heb jij level 1 begrepen?' }
 ];
 async function openMenu(){
   stopSpeak(); document.body.classList.remove('study-on');
@@ -691,7 +691,7 @@ async function openMenu(){
     </div>
   </div>
   <div class="card">
-    <div class="banner">Hoofdstuk 1 · Klant met zakgeld <small>★ ${ch1} / 15</small></div>
+    <div class="banner">Level 1 · Klant met zakgeld <small>★ ${ch1} / 15</small></div>
     <div class="days">${DAYS.map((d, i) => {
       const st = state.days[d.n]; const ok = opens[i] && built[d.n];
       const cls = ['day', d.n === 5 ? 'cp' : '', st && st.done ? 'done' : '', nextDay && nextDay.n === d.n ? 'next' : ''].join(' ');
@@ -1572,12 +1572,12 @@ TRAINERS.dag4 = () => {
 
 DAY_DEFS[4] = {
   title:'Weet wat je koopt!',
-  after:'Volgende les: checkpoint 1, de grote zakgeldtest! Oefen thuis met "Leren voor het checkpoint" in het menu.',
+  after:'Volgende les: checkpoint 1. Heb jij level 1 begrepen? Oefen thuis met "Leren voor het checkpoint" in het menu.',
   steps: () => [
     { t:'recap', items:[
       { q:'De kapper knipt je haar. Wat is dat?', o:['Een dienst','Een goed','Zelfvoorziening'], a:'Een dienst', why:'De kapper doet iets voor jou. Dat is niet tastbaar: een dienst.' },
       { q:'Hoeveel is 10% van € 30,00?', o:['€ 3,00','€ 10,00','€ 0,30'], a:'€ 3,00', why:'Verhoudingstabel: 100% = € 30,00 → ÷ 100 → 1% = € 0,30 → × 10 → 10% = € 3,00.' } ] },
-    { t:'say', who:'neef', text:'Welkom bij dag 4, de laatste dag van hoofdstuk 1! Vandaag doe je een grote aankoop. Hoe weet je wat je koopt? En wat doe je als het kapotgaat?' },
+    { t:'say', who:'neef', text:'Welkom bij dag 4, de laatste dag van level 1! Vandaag doe je een grote aankoop. Hoe weet je wat je koopt? En wat doe je als het kapotgaat?' },
     { t:'say', who:'karin', moment:'Maandag 07:30', text:'Gefeliciteerd met je verjaardag! Oma heeft € 40,00 op je rekening gezet, en je zakgeld staat er ook weer op. Je wilde toch een koptelefoon? Je mag er een kopen van maximaal € 50,00.', btn:'Joepie!',
       effect: () => { addMoney('bank', 40); addMoney('bank', ZAKGELD); } },
     { t:'choice', who:'me', moment:'Maandagpauze', text:'Welke koptelefoon is goed? Waar zoek ik informatie? Welke bron vertrouw ik het meest?', options:[
@@ -1633,7 +1633,7 @@ DAY_DEFS[4] = {
       items:[ {t:'Test producten van verschillende merken',side:'l',e:'🔬'},{t:'Krijgt geld van leden',side:'l',e:'👥'},{t:'Kiest de "Beste koop"',side:'l',e:'🏷️'},{t:'Geeft voorlichting over je rechten',side:'l',e:'📘'},{t:'Neemt geen geld aan van bedrijven',side:'l',e:'🚫'},{t:'Steunt de consument',side:'l',e:'🤝'},
               {t:'Is van de overheid',side:'r',e:'🏛️'},{t:'Controleert of eten veilig is',side:'r',e:'🍽️'},{t:'Kan een boete geven',side:'r',e:'💸'},{t:'Controleert de Warenwet',side:'r',e:'📜'},{t:'Inspecteert keukens',side:'r',e:'🔎'},{t:'Kan een zaak sluiten',side:'r',e:'🔒'} ] },
     { t:'say', who:'nadja', moment:'Einde van de dag', text:'Zeg… die patat van jou was echt lekkerder dan die van Cees. Neem je weer wat mee? Iedereen in de klas wil proeven!' },
-    { t:'say', who:'neef', text:'Hoor ik daar iets over patat? Wie weet begin je ooit je eigen kraam… Maar een eigen kraam? Dan heb je geld nodig. Veel geld. Daarover gaat hoofdstuk 2.' },
+    { t:'say', who:'neef', text:'Hoor ik daar iets over patat? Wie weet begin je ooit je eigen kraam… Maar een eigen kraam? Dan heb je geld nodig. Veel geld. Daarover gaat level 2.' },
     { t:'say', who:'neef', text:'Eerst nog even rekenen. Op elk scherm met prijzen zie je gemiddelden. Een gemiddelde bereken je zo: gemiddelde = totaal ÷ aantal. Voorbeeld: vier paar sokken kosten samen € 9,76. Gemiddeld is dat € 9,76 ÷ 4 = € 2,44 per paar.', note:{ word:'Gemiddelde berekenen', def:'Gemiddelde = totaal ÷ aantal. Voorbeeld: 4 paar sokken kosten samen € 9,76. € 9,76 ÷ 4 = € 2,44 per paar.' } },
     { t:'say', who:'neef', text:'Tijd voor de vragen! Vijf stuks, en fout betekent nog één kans.', btn:'Start de vragen' },
     { t:'q', nr:1, id:'d4_info', text:'Welke informatie over een koptelefoon is het betrouwbaarst?', answer:'a', options:[
@@ -1651,7 +1651,7 @@ DAY_DEFS[4] = {
     { t:'q', nr:5, id:'d4_gem', kind:'num', text:'Rekenen! Je vergeleek vier koptelefoons: € 19,99, € 44,99, € 34,99 en € 27,99. Wat is de gemiddelde prijs?', answer:31.99,
       tip:'Tel eerst alle prijzen op (totaal). Deel dan door het aantal (4).', hint:'Gemiddelde = totaal ÷ aantal.',
       explain:'Totaal: € 19,99 + € 44,99 + € 34,99 + € 27,99 = € 127,96. € 127,96 ÷ 4 = € 31,99.' },
-    { t:'trainer', kind:'dag4', intro:'Goed gedaan, hoofdstuk 1 is af! In de rekentrainer oefen je gemiddelden, procenten, garantie en de Consumentenbond of NVWA. Elke 5 goede sommen is 1 extra ster. Tip: in het menu vind je nu ook "Leren voor het checkpoint".' }
+    { t:'trainer', kind:'dag4', intro:'Goed gedaan, level 1 is af! In de rekentrainer oefen je gemiddelden, procenten, garantie en de Consumentenbond of NVWA. Elke 5 goede sommen is 1 extra ster. Tip: in het menu vind je nu ook "Leren voor het checkpoint".' }
   ]
 };
 
@@ -1712,8 +1712,8 @@ const STORY = {
     const k = KOP.find(x => x.id === f.kop) || KOP[3];
     const prev = [1, 2, 3].map(d => { const st = state.days[d]; return STORY_KORT[d]((st && st.flags) || STORY_DEFAULT[d]); });
     return {
-      title:'Het verhaal van hoofdstuk 1',
-      html: `<p><i>Hoofdstuk 1 zit erop! Dit is jouw verhaal van de afgelopen vier weken.</i></p>` + panels([
+      title:'Het verhaal van level 1',
+      html: `<p><i>Level 1 zit erop! Dit is jouw verhaal van de afgelopen vier weken.</i></p>` + panels([
         { who:['cees'], props:'💶🍟', html:`<p>${prev[0]}</p>` },
         { who:['nadja'], props:'💳🥤', html:`<p>${prev[1]}</p>` },
         { who:['karin'], props:'👟🍳', html:`<p>${prev[2]}</p>` },
@@ -1746,7 +1746,7 @@ STEP.story = function(){
   const st = STORY[d](f, nums);
   run.storyHtml = st.html; run.storyFlags = { ...f, _n: nums }; run.lees = { good:0, max: st.qs.length };
   const title = st.title || 'Jouw week ' + d;
-  app().innerHTML = `${progressBar()}${storyCard(st, title, `Lees het verhaal van jouw ${st.title ? 'hoofdstuk' : 'week'} goed. Daarna krijg je 2 leesvragen. Die tellen mee voor je sterren!`)}
+  app().innerHTML = `${progressBar()}${storyCard(st, title, `Lees het verhaal van jouw ${st.title ? 'level' : 'week'} goed. Daarna krijg je 2 leesvragen. Die tellen mee voor je sterren!`)}
     <div class="row"><button class="btn" id="go">Naar de leesvragen</button></div>`;
   readDelay('go', 'x'.repeat(600));
   let qi = 0;
@@ -1826,11 +1826,11 @@ function studyPanel(){
 function studyStories(){
   const ds = study.days;
   $('studyBody').innerHTML = ds.map(d => { const sd = state.days[d]; const st = sd && sd.flags ? STORY[d](sd.flags, sd.flags._n || null) : sd && sd.story ? { html: sd.story } : STORY[d](STORY_DEFAULT[d], null);
-    return storyCard(st, d === 4 ? 'Het verhaal van hoofdstuk 1' : 'Week ' + d, sd && (sd.flags || sd.story) ? '' : 'Je hebt deze dag nog niet gespeeld. Zo had je week eruit kunnen zien:'); }).join('');
+    return storyCard(st, d === 4 ? 'Het verhaal van level 1' : 'Week ' + d, sd && (sd.flags || sd.story) ? '' : 'Je hebt deze dag nog niet gespeeld. Zo had je week eruit kunnen zien:'); }).join('');
 }
 function studyList(){
   const it = study.items;
-  $('studyBody').innerHTML = `<div class="card leerlijst"><div class="row noprint" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Leerlijst hoofdstuk 1</h2><button class="btn ghost small" onclick="window.print()">🖨️ Printen</button></div>
+  $('studyBody').innerHTML = `<div class="card leerlijst"><div class="row noprint" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Leerlijst level 1 <span class="small">(hoofdstuk 1 van je boek)</span></h2><button class="btn ghost small" onclick="window.print()">🖨️ Printen</button></div>
     <p class="small">Leer de begrippen en de uitleg. Weet je het niet zeker? Kijk dan in je boek op de bladzijden die erbij staan.</p>
     ${study.days.map(n => { const d = DAYS.find(x => x.n === n); const b = it.filter(x => x.dag === n && x.type === 'begrip'), u = it.filter(x => x.dag === n && x.type === 'uitleg');
       return `<h3>${d.par}</h3><div class="small" style="margin-bottom:4px">📖 ${blzTxt(n)}</div>
@@ -2059,8 +2059,8 @@ async function openCheckpoint(n){
   state.cp = state.cp || {};
   const cp = state.cp[n];
   if (cp && cp.done) return cpResult(n);
-  app().innerHTML = `<div class="card"><div class="banner">Checkpoint ${n} <small>De grote zakgeldtest</small></div>
-    ${sayHtml('neef', cp ? 'Welkom terug! Je gaat verder waar je gebleven was.' : 'Welkom bij de grote zakgeldtest! Je laat zien wat je in hoofdstuk 1 hebt geleerd. Er zijn drie delen: deel 1 Kennis (15 vragen), deel 2 Rekenen met je eigen cijfers (5 sommen) en deel 3 Open vragen (3 vragen). Het spiekbriefje is dicht. Werk rustig, je kunt niet terug naar een vorige vraag. Je ziet straks meteen je score van deel 1 en 2. Welke antwoorden goed waren, zie je pas als je begeleider de uitslag vrijgeeft.')}
+  app().innerHTML = `<div class="card"><div class="banner">Checkpoint ${n} <small>Heb jij level ${n} begrepen?</small></div>
+    ${sayHtml('neef', cp ? 'Welkom terug! Je gaat verder waar je gebleven was.' : 'Welkom bij checkpoint 1! Heb jij level 1 begrepen? Hier laat je zien wat je in level 1 hebt geleerd. Er zijn drie delen: deel 1 Kennis (15 vragen), deel 2 Rekenen met je eigen cijfers (5 sommen) en deel 3 Open vragen (3 vragen). Het spiekbriefje is dicht. Werk rustig, je kunt niet terug naar een vorige vraag. Je ziet straks meteen je score van deel 1 en 2. Welke antwoorden goed waren, zie je pas als je begeleider de uitslag vrijgeeft.')}
     <div class="row"><button class="btn" id="go">${cp ? 'Verder' : 'Start het checkpoint'}</button><button class="btn ghost" id="back">Terug naar het menu</button></div></div>`;
   $('back').onclick = openMenu;
   $('go').onclick = () => { if (!state.cp[n]){ state.cp[n] = cpBuild(); saveNow(); } cpAsk(n); };
@@ -2119,7 +2119,7 @@ async function cpResult(n){
     const rowsO = cp.open.map((q, i) => { const m = CP1_OPEN[i]; const sc = grades && grades[q.id]; return `<div class="cprev"><div class="small">${session.trial ? 'Proefmodus: niet nagekeken' : sc == null ? 'Nog niet nagekeken' : `${sc} van 2 punten`}</div><div><b>${q.q}</b></div><div class="small">Jouw antwoord: ${esc(cp.ans[q.id] || '') || '<i>geen antwoord</i>'}</div><div class="small">Een goed antwoord: ${esc(m.goed)}</div></div>`; }).join('');
     review = `<div class="card"><h2>Jouw antwoorden</h2>${rowsK}${rowsO}</div>`;
   }
-  app().innerHTML = `<div class="card"><div class="banner">Checkpoint ${n} ingeleverd! <small>De grote zakgeldtest</small></div>${tiles}
+  app().innerHTML = `<div class="card"><div class="banner">Checkpoint ${n} ingeleverd! <small>Heb jij level ${n} begrepen?</small></div>${tiles}
     <p style="margin-top:14px">${released ? (session.trial ? 'Proefmodus: hieronder zie je meteen alle antwoorden. Deel 3 wordt in het echt door de begeleider nagekeken.' : 'Je begeleider heeft de uitslag vrijgegeven. Hieronder zie je wat goed en fout was.') : 'Goed gedaan! Je begeleider kijkt deel 3 nog na. Daarna zie je hier je cijfer en welke antwoorden goed waren.'}</p>
     <p class="small">Cijfer = kennis 40% + rekenen 30% + open vragen 30%.</p>
     <div class="row"><button class="btn" onclick="openMenu()">Naar het menu</button></div></div>${review}`;
