@@ -601,6 +601,7 @@ function updateMeters(){
   if (shown.bank !== null && Math.abs(shown.bank - state.bank) > 0.004){ popDelta('mBankWrap', state.bank - shown.bank, true); countTo($('mBank'), shown.bank, state.bank); } else $('mBank').textContent = eur(state.bank);
   if (shown.happy !== null && Math.round(shown.happy) !== Math.round(state.happy)) popDelta('hHappy', state.happy - shown.happy, false);
   shown = { cash:state.cash, bank:state.bank, happy:state.happy };
+  if (state.bank > 0.001) state.hasBank = true;
   $('mBankWrap').classList.toggle('hidden', !state.hasBank);
   $('mHappy').textContent = Math.round(state.happy);
   $('mHappyBar').style.width = Math.round(state.happy) + '%';
@@ -715,7 +716,7 @@ function startDay(n){
   // startstand vastleggen of terugzetten (opnieuw spelen)
   if (!state.dayStart[n]) state.dayStart[n] = { cash: state.cash, bank: state.bank, happy: 50, hasBank: state.hasBank };
   const s0 = state.dayStart[n];
-  state.cash = s0.cash; state.bank = s0.bank; state.happy = s0.happy; state.hasBank = s0.hasBank;
+  state.cash = s0.cash; state.bank = s0.bank; state.happy = s0.happy; state.hasBank = s0.hasBank || n >= 2;
   const steps = def.steps();
   if (n > 1 && n < 5 && STORY[n - 1]) steps.unshift({ t:'prevstory' });
   if (STORY[n]){ const ti = steps.findIndex(x => x.t === 'trainer'); steps.splice(ti < 0 ? steps.length : ti, 0, { t:'story' }); }
@@ -779,7 +780,7 @@ const STEP = {
     const opts = s.options.map((o, i) => {
       const cost = o.cost || 0; const pay = payFrom(o);
       const tooPoor = (cost > 0 && (pay === 'cash' ? state.cash : state.bank) < cost - 0.001) || (o.transfer && state[o.transfer.from] < o.transfer.amount - 0.001) || (o.need && !o.need(run, state));
-      return `<button class="opt" data-i="${i}" ${tooPoor ? 'disabled' : ''}><span>${o.label}${tooPoor ? ' <span class="small">(te weinig geld)</span>' : ''}</span><span class="price">${cost ? eur(cost) : o.gain ? '+ ' + eur(o.gain) : ''}</span></button>`;
+      return `<button class="opt" data-i="${i}" ${tooPoor ? 'disabled' : ''}><span>${o.label}${tooPoor ? ' <span class="small">(te weinig geld)</span>' : ''}</span><span class="price">${cost ? eur(cost) + (state.hasBank && !tooPoor ? `<span class="small" style="display:block;font-weight:700">${pay === 'bank' ? '💳 met je pas' : '🪙 contant'}</span>` : '') : o.gain ? '+ ' + eur(o.gain) : ''}</span></button>`;
     }).join('');
     app().innerHTML = `${progressBar()}<div class="card">${s.moment ? `<div class="moment">${s.moment}</div>` : ''}${sayHtml(s.who, txt(s.text))}<div class="opts">${opts}</div></div>`;
     app().querySelectorAll('.opt').forEach(b => b.onclick = () => {
