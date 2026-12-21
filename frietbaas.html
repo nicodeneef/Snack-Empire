@@ -1405,7 +1405,7 @@ const KOP = [
 STEP.compare = function(s){
   app().innerHTML = `${progressBar()}<div class="card">${s.moment ? `<div class="moment">${s.moment}</div>` : ''}${sayHtml(s.who, txt(s.text))}
     <div style="overflow-x:auto;margin-top:14px"><table class="cmp"><tr><th>Koptelefoon</th><th>Prijs</th><th>Reviewscore webshop</th><th>Testcijfer Consumentenbond</th><th></th></tr>
-    ${KOP.map(k => `<tr><td><b>🎧 ${k.naam}</b></td><td>${eur(k.prijs)}</td><td>${k.rev}</td><td><b>${k.test}</b></td><td class="small">${k.label}</td></tr>`).join('')}</table></div>
+    ${KOP.map(k => `<tr><td style="white-space:nowrap"><b>🎧 ${k.naam}</b></td><td style="white-space:nowrap;min-width:90px">${eur(k.prijs)}</td><td>${k.rev}</td><td><b>${k.test}</b></td><td class="small">${k.label}</td></tr>`).join('')}</table></div>
     <div class="row"><button class="btn" id="go">Verder</button></div></div>`;
   readDelay('go', 'x'.repeat(400));
   $('go').onclick = nextStep;
