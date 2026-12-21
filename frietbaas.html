@@ -226,6 +226,12 @@ table.cmp{border-collapse:collapse;width:100%;font-size:15px}table.cmp th,table.
 .flash{margin:16px auto;max-width:560px;min-height:200px;border:4px solid var(--donker);border-radius:18px;background:var(--wit);box-shadow:0 6px 0 var(--donker);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}
 .flash .fw{font-family:'Lilita One',sans-serif;font-size:32px;color:var(--donker)}.flash .fd{font-size:19px;font-weight:700;line-height:1.45}
 @media print{header,#hud,.hud,#scene,canvas,.npanel,#notesBtn,.noprint,footer{display:none!important}body,html{background:#fff!important}main{max-width:none!important}.card{box-shadow:none!important;border:none!important}}
+
+.vtab{border-collapse:separate;border-spacing:0;margin:12px 0;font-weight:800;font-size:18px}.vtab td{padding:6px 14px;text-align:center}
+.vtab tr:nth-child(2) td:not(.vh){background:var(--mint);border-top:3px solid var(--donker)}.vtab tr:nth-child(3) td:not(.vh){background:var(--wit);border-bottom:3px solid var(--donker);border-top:2px solid var(--donker)}
+.vtab tr:nth-child(2) td:not(.vh),.vtab tr:nth-child(3) td:not(.vh){border-left:3px solid var(--donker)}.vtab tr:nth-child(n+2) td:last-child{border-right:3px solid var(--donker)}.vtab{width:auto!important}.vtab td{border-bottom:none;min-width:90px}.vtab tr:nth-child(3) td:not(.vh){border-bottom:3px solid var(--donker)}
+.vtab .vh{font-family:'Lilita One',sans-serif;color:var(--midden);padding-right:8px}.vtab .vop{font-size:14px;color:var(--midden);text-align:left;padding:0 6px 2px}
+.vwrap{display:flex;justify-content:center}
 </style>
 </head>
 <body>
@@ -627,7 +633,7 @@ function addHappy(d){ state.happy = clamp(state.happy + d, 0, 100); updateMeters
 
 const STEP = {
   say(s){
-    app().innerHTML = `${progressBar()}<div class="card">${s.moment ? `<div class="moment">${s.moment}</div>` : ''}${sayHtml(s.who, txt(s.text))}
+    app().innerHTML = `${progressBar()}<div class="card">${s.moment ? `<div class="moment">${s.moment}</div>` : ''}${sayHtml(s.who, txt(s.text))}${s.html ? `<div class="vwrap">${txt(s.html)}</div>` : ''}
       <div class="row"><button class="btn" id="go">${s.btn || 'Verder'}</button></div></div>`;
     if (s.effect) s.effect(run, state);
     if (s.note) addNote(s.note.word, s.note.def);
@@ -721,6 +727,26 @@ const STEP = {
   },
   fn(s){ s.run(); }
 };
+
+
+// ===================== VERHOUDINGSTABEL (procenten) =====================
+function vRoute(p){
+  if (100 % p === 0) return [{ pct:100 }, { pct:p, op:'÷ ' + (100 / p) }];
+  if (p === 75) return [{ pct:100 }, { pct:25, op:'÷ 4' }, { pct:75, op:'× 3' }];
+  if (p % 10 === 0) return [{ pct:100 }, { pct:10, op:'÷ 10' }, { pct:p, op:'× ' + (p / 10) }];
+  return [{ pct:100 }, { pct:1, op:'÷ 100' }, { pct:p, op:'× ' + p }];
+}
+function vE(v){ const k = Math.round(v * 1000) / 1000; return '€ ' + (Math.abs(Math.round(k * 100) - k * 100) < 1e-6 ? k.toFixed(2) : k.toFixed(3)).replace('.', ','); }
+function vtab(p, tot, hide){
+  const cols = vRoute(p).map(c => ({ ...c, v: tot * c.pct / 100 }));
+  return `<table class="vtab"><tr><td class="vh"></td>${cols.map((c, i) => `<td class="vop">${c.op ? '→ ' + c.op : ''}</td>`).join('')}</tr>
+    <tr><td class="vh">%</td>${cols.map(c => `<td>${c.pct}%</td>`).join('')}</tr>
+    <tr><td class="vh">€</td>${cols.map((c, i) => `<td>${hide && i === cols.length - 1 ? '<b>?</b>' : vE(c.v)}</td>`).join('')}</tr></table>`;
+}
+function vtext(p, tot){
+  const cols = vRoute(p).map(c => ({ ...c, v: tot * c.pct / 100 }));
+  return 'Verhoudingstabel: ' + cols.map((c, i) => (i ? ' → ' + c.op + ' → ' : '') + `${c.pct}% = ${vE(c.v)}`).join('');
+}
 
 function payFrom(o){ if (o.pay !== 'auto') return o.pay || 'cash'; const c = o.cost || 0; return state.bank >= c - 0.001 ? 'bank' : 'cash'; }
 function starsFor(score){ return score >= 85 ? 3 : score >= 70 ? 2 : score >= 50 ? 1 : 0; }
@@ -1254,12 +1280,12 @@ TRAINERS.dag3 = () => {
   if (type === 1){ // procent van een bedrag
     const p = [10, 20, 25, 50, 75][rnd(0, 4)], tot = rnd(2, 40) * (p === 25 || p === 75 ? 4 : 2) / 2;
     const a = r2(p / 100 * tot);
-    return { q:`Hoeveel is <b>${p}%</b> van <b>${eur(tot)}</b>?`, a, why:`Stap 2: ${p} ÷ 100 = ${String(p / 100).replace('.', ',')}. Stap 3: ${String(p / 100).replace('.', ',')} × ${eur(tot)} = ${eur(a)}.` };
+    return { q:`Hoeveel is <b>${p}%</b> van <b>${eur(tot)}</b>?`, a, why: vtab(p, tot) };
   }
   if (type === 2){ // korting
     const p = [10, 20, 25, 50][rnd(0, 3)], tot = rnd(4, 60) * (p === 25 ? 2 : 1) / 2 * 2;
     const k = r2(p / 100 * tot), a = r2(tot - k);
-    return { q:`Een broek kost ${eur(tot)}. Je krijgt ${p}% korting. Wat betaal je nu?`, a, why:`Korting: ${p}% van ${eur(tot)} = ${eur(k)}. Je betaalt ${eur(tot)} − ${eur(k)} = ${eur(a)}.` };
+    return { q:`Een broek kost ${eur(tot)}. Je krijgt ${p}% korting. Wat betaal je nu?`, a, why:`Korting: ${vtab(p, tot)}Je betaalt ${eur(tot)} − ${eur(k)} = ${eur(a)}.` };
   }
   if (type === 3){
     const l = [['Brood','Basisbehoefte'],['Een winterjas','Basisbehoefte'],['Een dak boven je hoofd','Basisbehoefte'],['Drinkwater','Basisbehoefte'],['Een spelcomputer','Overige behoefte'],['Een bioscoopkaartje','Overige behoefte'],['Snoep','Overige behoefte'],['Een pretparkbezoek','Overige behoefte']];
@@ -1313,9 +1339,9 @@ DAY_DEFS[3] = {
               {t:'Knippen bij de kapper',side:'r',e:'💇'},{t:'Band plakken bij de fietsenmaker',side:'r',e:'🔧'},{t:'Controle bij de tandarts',side:'r',e:'🦷'},{t:'Rijles',side:'r',e:'🚗'},{t:'Een busrit',side:'r',e:'🚌'},{t:'Bijles wiskunde',side:'r',e:'📚'},{t:'Oppassen op je zusje',side:'r',e:'👶'} ] },
     { t:'clock', from:{d:2,h:13,m:30}, to:{d:4,h:12,m:15}, msgs:['Donderdag: Cees hangt een nieuw bord op. "PATAT NU € 2,60".','Vrijdag: er hangt een tweede bord naast…','"VANDAAG 25% KORTING!"'] },
     { t:'say', who:'cees', moment:'Vrijdagpauze', text:'Vandaag 25% korting op patat! Normaal € 2,60. Hoeveel je betaalt? Reken maar uit!' },
-    { t:'say', who:'neef', text:'Rekenen met procenten gaat zo. Voorbeeld: 20% van € 15,00. Stap 1: maak er een som van: 20% van € 15,00 = … Stap 2: maak van het percentage een decimaal getal: 20 ÷ 100 = 0,20. Stap 3: vermenigvuldig met het totaal: 0,20 × € 15,00 = € 3,00.', note:{ word:'Rekenen met procenten', def:'Getal = percentage ÷ 100 × totaal. Stap 1: maak er een som van (20% van € 15,00). Stap 2: percentage ÷ 100 (20 ÷ 100 = 0,20). Stap 3: keer het totaal (0,20 × € 15,00 = € 3,00).' } },
+    { t:'say', who:'neef', text:'Procenten reken je uit met een verhoudingstabel. Voorbeeld: 20% van € 15,00. Bovenaan zet je de procenten, onderaan de euro\'s. 100% is het hele bedrag: € 15,00. Je wilt naar 20%: dat is 100 gedeeld door 5. Dus doe je het bedrag ook gedeeld door 5: € 15,00 ÷ 5 = € 3,00. Wat je boven doet, doe je ook onder!', html: () => vtab(20, 15), note:{ word:'Rekenen met procenten', def:'Gebruik een verhoudingstabel: bovenaan de procenten, onderaan de euro\'s. Begin met 100% = het hele bedrag. Wat je boven doet, doe je ook onder. Voorbeeld 20% van € 15,00: 100% = € 15,00 → ÷ 5 → 20% = € 3,00. Lastig percentage? Ga eerst naar 1% (÷ 100) of 10% (÷ 10).' } },
     { t:'q', practice:true, moment:'Reken mee', who:'cees', kind:'num', id:'d3_korting', text:'Hoeveel korting krijg je? 25% van € 2,60 = …', answer:0.65,
-      tip:'Stap 2: 25 ÷ 100 = 0,25. Stap 3: 0,25 × 2,60 = …', hint:'Gebruik de drie stappen: 25 ÷ 100 = 0,25, en dan keer € 2,60.', explain:'0,25 × € 2,60 = € 0,65 korting.' },
+      tip: () => 'Maak een verhoudingstabel. 25% is 100% gedeeld door 4.' + vtab(25, 2.60, true), hint:'Verhoudingstabel: 100% = € 2,60. 25% is 100% ÷ 4. Dus € 2,60 ÷ 4 = …', explain: () => 'Je krijgt € 0,65 korting.' + vtab(25, 2.60) },
     { t:'q', practice:true, moment:'Reken mee', who:'cees', kind:'num', id:'d3_nieuweprijs', text:'De patat kost € 2,60 en je krijgt € 0,65 korting. Wat betaal je nu?', answer:1.95,
       tip:'Prijs − korting = wat je betaalt.', hint:'€ 2,60 − € 0,65 = …', explain:'€ 2,60 − € 0,65 = € 1,95.' },
     { t:'choice', who:'cees', moment:'Vrijdagpauze', text:'Nou? Een patatje voor € 1,95?', options:[
@@ -1353,9 +1379,9 @@ DAY_DEFS[3] = {
     { t:'q', nr:5, id:'d3_procent', kind:'num',
       text: r => { if (!r.pct){ const b = state.bank >= 1 ? state.bank : ZAKGELD; r.pct = { p:[10, 20, 50][rnd(0, 2)], b, own: state.bank >= 1 }; } return `Rekenen! ${r.pct.own ? `Op je bankrekening staat nu ${eur(r.pct.b)}.` : `Je zakgeld is ${eur(r.pct.b)}.`} Je wilt ${r.pct.p}% daarvan sparen voor later. Hoeveel euro is dat? (Rond af op hele centen.)`; },
       answer: r => r2(r.pct.p / 100 * r.pct.b),
-      tip: r => `Stap 2: ${r.pct.p} ÷ 100 = ${String(r.pct.p / 100).replace('.', ',')}. Stap 3: ${String(r.pct.p / 100).replace('.', ',')} × ${eur(r.pct.b)} = …`,
-      hint:'Gebruik de drie stappen: percentage ÷ 100, en dat keer het bedrag.',
-      explain: r => `${String(r.pct.p / 100).replace('.', ',')} × ${eur(r.pct.b)} = ${eur(r2(r.pct.p / 100 * r.pct.b))}.` },
+      tip: r => 'Maak een verhoudingstabel: begin met 100% = het hele bedrag.' + vtab(r.pct.p, r.pct.b, true),
+      hint:'Verhoudingstabel: 100% = het hele bedrag. Wat je boven doet, doe je ook onder.',
+      explain: r => vtab(r.pct.p, r.pct.b) + (Math.round(r.pct.p * r.pct.b * 10) % 10 ? `Afgerond op centen: ${eur(r2(r.pct.p / 100 * r.pct.b))}.` : '') },
     { t:'trainer', kind:'dag3', intro:'Goed gedaan! Nog tijd over? In de rekentrainer oefen je procenten, korting, basis- of overige behoeften, goederen en diensten. Elke 5 goede sommen is 1 extra ster.' }
   ]
 };
@@ -1422,7 +1448,7 @@ DAY_DEFS[4] = {
   steps: () => [
     { t:'recap', items:[
       { q:'De kapper knipt je haar. Wat is dat?', o:['Een dienst','Een goed','Zelfvoorziening'], a:'Een dienst', why:'De kapper doet iets voor jou. Dat is niet tastbaar: een dienst.' },
-      { q:'Hoeveel is 10% van € 30,00?', o:['€ 3,00','€ 10,00','€ 0,30'], a:'€ 3,00', why:'10 ÷ 100 = 0,10. 0,10 × € 30,00 = € 3,00.' } ] },
+      { q:'Hoeveel is 10% van € 30,00?', o:['€ 3,00','€ 10,00','€ 0,30'], a:'€ 3,00', why:'Verhoudingstabel: 100% = € 30,00 → ÷ 10 → 10% = € 3,00.' } ] },
     { t:'say', who:'neef', text:'Welkom bij dag 4, de laatste dag van hoofdstuk 1! Vandaag doe je een grote aankoop. Hoe weet je wat je koopt? En wat doe je als het kapotgaat?' },
     { t:'say', who:'karin', moment:'Maandag 07:30', text:'Gefeliciteerd met je verjaardag! Oma heeft € 40,00 op je rekening gezet, en je zakgeld staat er ook weer op. Je wilde toch een koptelefoon? Je mag er een kopen van maximaal € 50,00.', btn:'Joepie!',
       effect: () => { addMoney('bank', 40); addMoney('bank', ZAKGELD); } },
