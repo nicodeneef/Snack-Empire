@@ -81,7 +81,7 @@ async def main():
             await pg.click(f'[data-tab="{tab}"]'); await pg.clock.run_for(500); await check(await pg.inner_text('#app'))
             if tab=='proef':
                 await pg.click('#go')
-                for k in range(9):
+                for k in range(14):
                     if await pg.query_selector('#tIn'): await pg.fill('#tIn','1,00'); await pg.click('#tGo')
                     elif await pg.query_selector('.opt'): await pg.click('.opt')
                     if await pg.query_selector('#nx'): await pg.click('#nx')
