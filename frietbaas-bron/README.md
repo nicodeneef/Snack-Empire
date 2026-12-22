@@ -6,8 +6,10 @@ Bron van `../frietbaas.html` (economie klas 2, Gemini College Lekkerkerk).
 - `portraits.json` – portretten als kleine webp (dezelfde als in het gepubliceerde spel).
 - `build.py` – bouwt `../frietbaas.html`. De Supabase anon-sleutel staat ook in het gepubliceerde spel; hier via `ANON` of `anon.txt` (niet in de repo).
 - `rekentrainer.template.html` + `build_rekentrainer.py` – de Frietbaas Rekentrainer (`../frietbaas-rekentrainer.html`); stijl wordt overgenomen uit de hoofdtemplate. Opslag: spelsleutel `klas2_reken`, zichtbaar in het begeleiderspaneel (kolom Rekentrainer).
-- `test/` – Playwright-tests (Chrome): `final.py <seed>` speelt level 1 helemaal door; `schermafdrukken_vergelijken.py` voor voor/na-vergelijking.
+- `test/` – Playwright-tests (Chrome): `final.py <seed>` speelt level 1 helemaal door; `schermafdrukken_vergelijken.py` voor voor/na-vergelijking; `dag6.py <seed> <breedte> [map]` speelt level 2, maand 1 (les 6) door; `menu_en_paneel.py <map>` controleert menu en begeleiderspaneel met een nagemaakte database.
 - `lesbrieven/`, `noodopdrachten/` – scripts die de pdf's maken.
 
 Bewust NIET in deze map: leerlingenlijst, inlogcodes, pincodes, begeleiderssleutels, proefcodes.
 Ontwerpkeuzes: projectnotitie `claude/klas2-ontwerpkeuzes.md`.
+
+Level 2: in de code zijn de lessen dag 6 t/m 10; leerlingen zien "Maand 1 t/m 4" en "Checkpoint 2". Dagen met `soon:true` in `DAYS` zijn nog niet gebouwd.
