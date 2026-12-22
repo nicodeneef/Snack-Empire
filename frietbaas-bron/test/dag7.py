@@ -43,7 +43,9 @@ async def main():
                     if await pg.query_selector('#sPlus:not([disabled])'): await pg.click('#sPlus')
                 await pg.click('#go'); await pg.clock.run_for(600); await shot('spaar_na'); await pg.click('#go'); continue
             if await pg.query_selector('#v_eten'):
+                await shot('begroting_start')
                 while await pg.evaluate("document.getElementById('go').disabled"):
+                    if await pg.inner_text('#bgL')=='Tekort': await random.choice(await pg.query_selector_all('[data-d="-1"]:not([disabled])')).click(); continue
                     bs=await pg.query_selector_all('[data-d="1"]:not([disabled])')
                     if not bs: await pg.click('[data-k="leuk"][data-d="-1"]'); await pg.click('[data-k="sparen"][data-d="1"]'); continue
                     await (bs[-1] if seed%2==0 else random.choice(bs)).click()

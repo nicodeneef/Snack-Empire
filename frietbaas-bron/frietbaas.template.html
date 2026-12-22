@@ -289,6 +289,9 @@ table.cmp{border-collapse:collapse;width:100%;font-size:15px}table.cmp th,table.
 }
 
 /* level 2 */
+.ads{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.ad{border:3px solid var(--donker);border-bottom-width:7px;border-radius:18px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--donker);font-weight:800;line-height:1.25;background:#FFF1B8}.ad1{background:#FFD9D9}.ad2{background:#D6ECFF}
+.ad .an{font-family:'Lilita One',sans-serif;font-weight:400;font-size:22px}.ad .as{background:var(--rood);color:#fff;border-radius:8px;padding:3px 10px;transform:rotate(-2deg);font-size:16px}.ad .am{font-size:18px}.ad small{font-size:13px;font-weight:700}.ad.goed{box-shadow:0 0 0 5px var(--knop)}.ad.fout{box-shadow:0 0 0 5px var(--rood)}.ad:disabled{cursor:default}
+.nietleen{border:2px solid var(--midden);background:#fff;color:var(--midden);border-radius:10px;font-weight:800;font-size:15px;padding:10px 16px;min-height:44px}.nietleen.goed{background:#C8F0D6;border-color:var(--knop)}
 .veld{position:relative;height:min(56vh,400px);border:3px solid var(--donker);border-radius:16px;background:linear-gradient(#BFE3F5,#EAF6FC 75%,#fff 75%);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .val{position:absolute;top:0;width:64px;height:64px;border:0;background:transparent;font-size:46px;line-height:64px;padding:0;will-change:transform}.eur{display:flex;align-items:center;justify-content:center;width:54px;height:54px;margin:5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE58A,#F2C230 60%,#D9A514);border:4px solid var(--donker);font-family:'Lilita One',sans-serif;font-size:30px;line-height:1;color:var(--donker);box-shadow:inset 0 0 0 3px #FFF1B8}.zak{display:block;margin:0 auto}.val.pak{transition:opacity .25s,scale .25s;opacity:0;scale:1.7}.val.mis{color:var(--rood);font-family:'Lilita One',sans-serif;font-size:34px}
 .bodem{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:40px;pointer-events:none}
@@ -349,10 +352,13 @@ const $ = id => document.getElementById(id);
 const app = () => $('app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const r2 = v => Math.round(v * 100) / 100;
-const eur = v => (v < -0.004 ? '− ' : '') + '€ ' + Math.abs(v).toLocaleString('nl-NL', {minimumFractionDigits:2, maximumFractionDigits:2});
+const nb = t => String(t).replace(/€ (?=\d)/g, '€\u00a0');
+const eur = v => (v < -0.004 ? '− ' : '') + '€\u00a0' + Math.abs(v).toLocaleString('nl-NL', {minimumFractionDigits:2, maximumFractionDigits:2});
+const pct = v => (Math.round(v * 10) / 10).toLocaleString('nl-NL') + '%';
+const antw = q => q.unit === '%' ? pct(q.a) : eur(q.a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function parseMoney(s){
-  s = String(s || '').replace(/€|euro|\s/gi, '').replace(/,-$/, '');
+  s = String(s || '').replace(/€|euro|%|\s/gi, '').replace(/,-$/, '');
   if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '');
   s = s.replace(',', '.');
   if (!/^-?\d+(\.\d+)?$/.test(s)) return NaN;
@@ -504,7 +510,8 @@ const scene = (() => {
     if (!r && l2) board = ['PATAT € 2,60'];
     const sz = !l2 ? '' : { 6:'herfst', 7:'winter', 8:'kaal', 9:'lente' }[r ? d : Math.max(6, ...Object.keys(state.days).map(Number).filter(n => n >= 6 && n < 10 && state.days[n].done))] || 'herfst';
     if (d === 7) board = r.weekNr >= 2 ? ['MEGA-CEES-MENU!', 'NU € 9,50'] : ['PATAT € 2,60'];
-    return { rij: !!(step && step.rij), l2, herfst: sz === 'herfst', winter: sz === 'winter', meter: !!(state && state.hasSpaar && l2), plek: !!(state && state.l2 && l2), time, who, d, board, rain: d === 3 && time.d === 1, puddles: d === 3 && time.d === 2, inspect: d === 4 && time.d >= 6,
+    if (d === 8) board = ['GELD NODIG?', 'VRAAG CEES!'];
+    return { rij: !!(step && step.rij), l2, herfst: sz === 'herfst', winter: sz === 'winter', kaal: sz === 'kaal', friteuse: !!(state && state.friteuse && l2), meter: !!(state && state.hasSpaar && l2), plek: !!(state && state.l2 && l2), time, who, d, board, rain: d === 3 && time.d === 1, puddles: (d === 3 && time.d === 2) || sz === 'kaal', inspect: d === 4 && time.d >= 6,
       toKraam: who === 'cees' && step && step.t === 'choice' && !step.stay };
   }
   function skyFor(i){
@@ -521,7 +528,8 @@ const scene = (() => {
     if (evening){ R(370, 6, 8, 8, '#FFF6C8'); R(372, 6, 6, 6, '#24365F'); }
     clouds.forEach(c => { c.x += .08; if (c.x > W + 10) c.x = -c.w; const col = i.rain ? '#C9D3D8' : evening ? '#5B6E9E' : '#fff'; R(c.x, c.y, c.w, 5, col); R(c.x + 5, c.y - 3, c.w - 12, 4, col); });
     if (i.l2) R(0, 36, W, 20, i.winter ? '#E8F1F5' : '#8DB35C');
-    for (let x = 0; x < W; x += 26){ const hk = i.winter ? ['#4F7A5E','#F7FBFD'] : i.herfst ? [['#B5651D','#D9822B'],['#C98A2B','#E3A93B'],['#A8452B','#C8602B']][(x / 26) % 3] : i.rain ? ['#356F42','#3F7A4B'] : ['#3E8E4E','#4E9A5C']; R(x, 30, 22, 14, hk[0]); R(x + 4, 25, 14, 6, hk[1]); }
+    for (let x = 0; x < W; x += 26){ if (i.kaal){ R(x + 10, 26, 2, 30, '#6B4A2E'); R(x + 5, 30, 6, 1, '#6B4A2E'); R(x + 4, 26, 1, 5, '#6B4A2E'); R(x + 12, 33, 6, 1, '#6B4A2E'); R(x + 18, 28, 1, 6, '#6B4A2E'); R(x + 8, 24, 1, 4, '#6B4A2E'); R(x + 14, 23, 1, 6, '#6B4A2E'); continue; }
+      const hk = i.winter ? ['#4F7A5E','#F7FBFD'] : i.herfst ? [['#B5651D','#D9822B'],['#C98A2B','#E3A93B'],['#A8452B','#C8602B']][(x / 26) % 3] : i.rain ? ['#356F42','#3F7A4B'] : ['#3E8E4E','#4E9A5C']; R(x, 30, 22, 14, hk[0]); R(x + 4, 25, 14, 6, hk[1]); }
     // school
     R(8, 14, 110, 42, '#B5553A'); for (let y = 16; y < 54; y += 4) for (let x = 8 + ((y / 4) % 2) * 4; x < 116; x += 8) R(x, y, 7, 3, '#C2643F');
     R(6, 10, 114, 5, '#6B2E1E'); R(30, 4, 66, 8, '#14301F'); TXT('GEMINI COLLEGE', 34, 4.5, '#A6D93B');
@@ -536,8 +544,9 @@ const scene = (() => {
         const nm = voornaam().toUpperCase(); let fs = 8; cx.font = fs + 'px "Lilita One", sans-serif'; while (cx.measureText(nm).width > 57 && fs > 4){ fs -= .5; cx.font = fs + 'px "Lilita One", sans-serif'; }
         const mid = (tx, y, c, z) => { cx.font = z + 'px "Lilita One", sans-serif'; TXT(tx, 385 - cx.measureText(tx).width / 2, y, c, z); };
         mid('HIER KOMT', 24, '#14301F', 6); mid('DE KRAAM VAN', 30, '#14301F', 6); mid(nm, 37, '#C8201F', fs);
-        if (i.meter){ R(353, 50, 64, 8, '#14301F'); R(354, 51, 62, 6, '#fff'); R(354, 51, Math.round(62 * clamp(totaal() / SPAARDOEL, 0, 1)), 6, '#F2C230'); }
-        if (i.winter) R(352, 19, 66, 3, '#fff'); }
+        if (i.meter){ R(353, 50, 64, 8, '#14301F'); R(354, 51, 62, 6, '#fff'); R(354, 51, Math.round(62 * clamp(waarde() / SPAARDOEL, 0, 1)), 6, '#F2C230'); }
+        if (i.winter) R(352, 19, 66, 3, '#fff');
+        if (i.friteuse){ R(374, 64, 22, 13, '#9AA3A8'); R(374, 64, 22, 2, '#C9D1D5'); R(377, 70, 4, 3, '#E3171F'); R(389, 70, 4, 3, '#22B45E'); R(372, 60, 26, 5, '#2E6FD8'); R(371, 63, 3, 9, '#245BB3'); R(396, 63, 3, 9, '#245BB3'); } }
     }
     if (i.herfst) for (let k = 0; k < 22; k++) R((k * 53 + 17) % W, 58 + (k * 17) % 20, 2, 1, ['#D9822B','#B5651D','#E3A93B'][k % 3]);
     // kraam
@@ -750,7 +759,7 @@ const DAYS = [
   { n:5, title:'Checkpoint 1', par:'Heb jij level 1 begrepen?' },
   { n:6, title:'Waar blijft je geld?', par:'2.1 Jouw inkomsten en uitgaven' },
   { n:7, title:'Sparen of kopen?', par:'2.2 Met geld kun je meer' },
-  { n:8, title:'Nu kopen, later betalen?', par:'2.3 Geld te kort?', soon:true },
+  { n:8, title:'Nu kopen, later betalen?', par:'2.3 Geld te kort?' },
   { n:9, title:'Pech gehad?', par:'2.4 Voor alle zekerheid', soon:true },
   { n:10, title:'Checkpoint 2', par:'Heb jij level 2 begrepen?', soon:true }
 ];
@@ -786,7 +795,7 @@ async function openMenu(){
   const opens = await Promise.all(DAYS.map(d => isOpen(d.n)));
   const built = {}; DAYS.forEach(d => built[d.n] = !d.soon);
   const lastL2 = Math.max(0, ...Object.keys(state.days).map(Number).filter(n => n >= 6 && state.days[n].done));
-  if (lastL2 && state.dayStart[lastL2 + 1]){ const e = state.dayStart[lastL2 + 1]; state.cash = e.cash; state.bank = e.bank; state.spaar = e.spaar || 0; state.hasSpaar = !!e.hasSpaar; }
+  if (lastL2 && state.dayStart[lastL2 + 1]){ const e = state.dayStart[lastL2 + 1]; state.cash = e.cash; state.bank = e.bank; state.spaar = e.spaar || 0; state.hasSpaar = !!e.hasSpaar; state.friteuse = !!e.friteuse; state.schuld = e.schuld || 0; }
   const l2open = opens[5];
   run = null; updateMeters(); scene.show(true); notes.show(true); notes.render();
   const recs = state.records || {};
@@ -840,11 +849,11 @@ function startDay(n){
   if (n >= 6 && !state.dayStart[n]) state.dayStart[n] = startL2(n);
   if (!state.dayStart[n]) state.dayStart[n] = { cash: state.cash, bank: state.bank, happy: 50, hasBank: state.hasBank };
   const s0 = state.dayStart[n];
-  state.cash = s0.cash; state.bank = s0.bank; state.spaar = s0.spaar || 0; state.hasSpaar = !!s0.hasSpaar; state.happy = s0.happy; state.hasBank = s0.hasBank || n >= 2;
+  state.cash = s0.cash; state.bank = s0.bank; state.spaar = s0.spaar || 0; state.hasSpaar = !!s0.hasSpaar; if (n >= 6){ state.friteuse = !!s0.friteuse; state.schuld = s0.schuld || 0; } state.happy = s0.happy; state.hasBank = s0.hasBank || n >= 2;
   const steps = def.steps();
   if (n > 1 && n !== 6 && STORY[n - 1]) steps.unshift({ t:'prevstory' });
   if (STORY[n]){ const ti = steps.findIndex(x => x.t === 'trainer'); steps.splice(ti < 0 ? steps.length : ti, 0, { t:'story' }); }
-  run = { sceneTime:{ d:0, h:7, m:30 }, day:n, steps, i:0, quiz:{ points:0, max:0 }, log:[], flags:{}, spent:0, received:0, startTotal:totaal() };
+  run = { sceneTime:{ d:0, h:7, m:30 }, day:n, steps, i:0, quiz:{ points:0, max:0 }, log:[], flags:{}, spent:0, received:0, startTotal:waarde() };
   updateMeters(); nextStep();
 }
 function nextStep(){
@@ -873,7 +882,7 @@ function faceHtml(who){
 function sayHtml(who, text){
   const p = who === 'me' ? { name:'Jij', voice:'m' } : PEOPLE[who];
   const c = who === 'me' ? 'var(--knop)' : p.c;
-  return `<div class="speaker">${faceHtml(who)}<div class="bubble"><span class="nametag" style="--c:${c}">${esc(p.name)}</span><div class="text">${String(text).replace(/€ \d[\d.,]*/g, '<span class="nb">$&</span>')}</div>
+  return `<div class="speaker">${faceHtml(who)}<div class="bubble"><span class="nametag" style="--c:${c}">${esc(p.name)}</span><div class="text">${String(text).replace(/€\s\d[\d.,]*/g, '<span class="nb">$&</span>')}</div>
     <div class="row" style="margin-top:8px">${readBtn(text, p.voice)}</div></div></div>`;
 }
 function txt(t){ return typeof t === 'function' ? t(run, state) : t; }
@@ -934,7 +943,7 @@ const STEP = {
       const qText = txt(s.text);
       let body = '';
       if (s.kind === 'num'){
-        body = `<label for="qIn">Jouw antwoord</label><input type="text" id="qIn" inputmode="decimal" placeholder="bijv. 3,25" autocomplete="off">
+        body = `<label for="qIn">Jouw antwoord</label><input type="text" id="qIn" inputmode="decimal" placeholder="${s.unit === '%' ? 'bijv. 12%' : 'bijv. 3,25'}" autocomplete="off">
           <div class="row"><button class="btn" id="qGo">Controleer</button>${s.tip ? '<button class="btn ghost small" id="qTip">💡 Rekentip</button>' : ''}</div><div id="qTipBox"></div>`;
       } else {
         const opts = s.keep ? s.options : shuffle(s.options);
@@ -945,7 +954,7 @@ const STEP = {
         $('qIn').focus();
         $('qIn').addEventListener('keydown', e => { if (e.key === 'Enter') check($('qIn').value); });
         $('qGo').onclick = () => check($('qIn').value);
-        if (s.tip) $('qTip').onclick = () => { $('qTipBox').innerHTML = `<div class="tip">💡 ${txt(s.tip)}</div>`; };
+        if (s.tip) $('qTip').onclick = () => { $('qTipBox').innerHTML = `<div class="tip">💡 ${nb(txt(s.tip))}</div>`; };
       } else app().querySelectorAll('.opt').forEach(b => b.onclick = () => check(b.dataset.v, b));
     };
     const check = (val, btn) => {
@@ -965,13 +974,13 @@ const STEP = {
         if (btn && !ok) btn.classList.add('fout');
         if ($('qIn')) $('qIn').disabled = true;
         if ($('qGo')) $('qGo').disabled = true;
-        const correct = s.kind === 'num' ? ` Het goede antwoord is <b>${eur(txt(s.answer))}</b>.` : '';
-        $('qFb').innerHTML = `<div class="fb ${ok ? 'goed' : 'fout'}"><div class="head">${ok ? (tries === 1 ? '✓ Goed zo!' : '✓ Goed, in de tweede poging.') : '✗ Helaas.'}</div>${ok ? '' : correct} ${txt(s.explain)}</div>
+        const correct = s.kind === 'num' ? ` Het goede antwoord is <b>${s.unit === '%' ? pct(txt(s.answer)) : eur(txt(s.answer))}</b>.` : '';
+        $('qFb').innerHTML = `<div class="fb ${ok ? 'goed' : 'fout'}"><div class="head">${ok ? (tries === 1 ? '✓ Goed zo!' : '✓ Goed, in de tweede poging.') : '✗ Helaas.'}</div>${ok ? '' : correct} ${nb(txt(s.explain))}</div>
           <div class="row"><button class="btn" id="go">Verder</button></div>`;
         $('go').onclick = nextStep;
       } else {
         if (btn){ btn.classList.add('fout'); btn.disabled = true; }
-        $('qFb').innerHTML = `<div class="fb fout"><div class="head">✗ Bijna! Probeer het nog een keer.</div>${s.hint ? txt(s.hint) : ''}</div>`;
+        $('qFb').innerHTML = `<div class="fb fout"><div class="head">✗ Bijna! Probeer het nog een keer.</div>${s.hint ? nb(txt(s.hint)) : ''}</div>`;
       }
     };
     render();
@@ -985,7 +994,7 @@ function vRoute(p){
   if (p === 1 || p === 100) return [{ pct:100 }, { pct:p, op:'÷ ' + (100 / p) }];
   return [{ pct:100 }, { pct:1, op:'÷ 100' }, { pct:p, op:'× ' + p }];
 }
-function vE(v){ let t = (Math.round(v * 10000) / 10000).toFixed(4); while (t.endsWith('0') && t.split('.')[1].length > 2) t = t.slice(0, -1); return '€ ' + t.replace('.', ','); }
+function vE(v){ let t = (Math.round(v * 10000) / 10000).toFixed(4); while (t.endsWith('0') && t.split('.')[1].length > 2) t = t.slice(0, -1); return '€\u00a0' + t.replace('.', ','); }
 function vtab(p, tot, hide, route){
   const cols = (route ? route.map((pct, i) => ({ pct, op: i ? (pct > route[i - 1] ? '× ' + (pct / route[i - 1]) : '÷ ' + (route[i - 1] / pct)) : '' })) : vRoute(p)).map(c => ({ ...c, v: tot * c.pct / 100 }));
   const W = 120, L = 46, n = cols.length, w = L + n * W + 10, H = 230, yM = 115;
@@ -1028,7 +1037,7 @@ function finishDay(){
     story: run.storyHtml || prev.story, flags: run.storyFlags || prev.flags, bestQuiz: Math.max(run.quiz.points, prev.bestQuiz || 0), bonus: Math.max(run.bonus || 0, prev.bonus || 0), games: run.games || prev.games || [], last:{ score, stars, quiz:run.quiz.points, happy:Math.round(state.happy), left:r2(left), keuzes:run.log }, plays:(prev.plays || 0) + 1 };
   // startstand van de volgende dag = eindstand van deze dag (alleen als die dag nog niet gespeeld is of dit de laatst gespeelde dag is)
   const next = d + 1;
-  if (!state.days[next]) state.dayStart[next] = { cash: state.cash, bank: state.bank, spaar: state.spaar || 0, hasSpaar: !!state.hasSpaar, happy: 50, hasBank: state.hasBank };
+  if (!state.days[next]) state.dayStart[next] = { cash: state.cash, bank: state.bank, spaar: state.spaar || 0, hasSpaar: !!state.hasSpaar, friteuse: !!state.friteuse, schuld: state.schuld || 0, happy: 50, hasBank: state.hasBank };
   saveNow(); updateMeters();
   const learned = (run.learned || []).map(w => `<span class="chip">${w}</span>`).join('');
   scene.show(false); notes.show(false);
@@ -1044,12 +1053,12 @@ function finishDay(){
     <div class="card"><div class="tiles">
       <div class="tile"><div class="l">Vragen</div><div class="v">${run.quiz.points}/${run.quiz.max}</div></div>
       ${run.lees ? `<div class="tile"><div class="l">Leesvragen</div><div class="v">${run.lees.good}/${run.lees.max}</div></div>` : ''}
-      ${run.flags.goal ? `<div class="tile geld"><div class="l">Gespaard</div><div class="v">${eur(Math.max(0, run.flags.saved || 0))}</div><div class="small">doel: ${eur(run.flags.goal)}</div></div>` : ''}<div class="tile ${d >= 6 ? 'geld' : ''}"><div class="l">${d >= 6 ? 'Voor je kraam' : 'Geld over'}</div><div class="v">${eur(d >= 6 ? totaal() : left)}</div></div>
+      ${run.flags.goal ? `<div class="tile geld"><div class="l">Gespaard</div><div class="v">${eur(Math.max(0, run.flags.saved || 0))}</div><div class="small">doel: ${eur(run.flags.goal)}</div></div>` : ''}<div class="tile ${d >= 6 ? 'geld' : ''}"><div class="l">${d >= 6 ? 'Voor je kraam' : 'Geld over'}</div><div class="v">${eur(d >= 6 ? waarde() : left)}</div></div>
       <div class="tile"><div class="l">Blijheid</div><div class="v">${Math.round(state.happy)}</div></div>
       <div class="tile"><div class="l">Score</div><div class="v">${score}</div></div>
       ${run.bonus ? `<div class="tile"><div class="l">Extra sterren</div><div class="v" style="color:var(--geel)">${'★'.repeat(run.bonus)}</div></div>` : ''}
     </div>
-    ${(run.games || []).length ? `<h2 style="margin-top:18px">Minigames</h2><div class="tiles">${run.games.map(g => `<div class="tile"><div class="l">${esc({d1_consprod:'Consument of producent', d1_tekoop:'Te koop?', d1_kassa:'Kassa-check', d2_ruilmiddel:'Goed ruilmiddel?', d2_wissel:'Wisselgeld', d2_chartaal:'Chartaal of giraal?', d3_basis:'Basis of overig?', d3_goeddienst:'Goed of dienst?', d3_gebruik:'Gebruik of verbruik?', d4_info:'Betrouwbaar?', d4_deugdelijk:'Deugdelijk?', d4_bond:'Bond of NVWA?', d6_soort:'Welke uitgave?', d6_balans:'Duel: begroting in balans', d7_reden:'Waarom spaar je?', d7_red:'Duel: red je spaargeld'}[g.key] || g.key)}</div><div class="v">${g.score}</div></div>`).join('')}</div>` : ''}
+    ${(run.games || []).length ? `<h2 style="margin-top:18px">Minigames</h2><div class="tiles">${run.games.map(g => `<div class="tile"><div class="l">${esc({d1_consprod:'Consument of producent', d1_tekoop:'Te koop?', d1_kassa:'Kassa-check', d2_ruilmiddel:'Goed ruilmiddel?', d2_wissel:'Wisselgeld', d2_chartaal:'Chartaal of giraal?', d3_basis:'Basis of overig?', d3_goeddienst:'Goed of dienst?', d3_gebruik:'Gebruik of verbruik?', d4_info:'Betrouwbaar?', d4_deugdelijk:'Deugdelijk?', d4_bond:'Bond of NVWA?', d6_soort:'Welke uitgave?', d6_balans:'Duel: begroting in balans', d7_reden:'Waarom spaar je?', d7_red:'Duel: red je spaargeld', d8_los:'Aflossing of rente?', d8_jager:'Duel: de leningjager'}[g.key] || g.key)}</div><div class="v">${g.score}</div></div>`).join('')}</div>` : ''}
     </div>
     <div class="card"><h2>Dit heb je ${d > 5 ? 'deze les' : 'vandaag'} geleerd</h2><div class="chips">${learned}</div>${def.after ? `<p style="font-weight:700;margin-top:14px">${def.after}</p>` : ''}</div>
     <div class="row"><button class="btn" id="go">Naar het menu</button><button class="btn ghost" id="again">${Hoofd(lesNaam(d))} opnieuw spelen</button></div>`;
@@ -1182,7 +1191,7 @@ STEP.trainer = function(s){
     if (q.opts){
       body = `<div class="opts">${shuffle(q.opts).map(o => `<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
     } else {
-      body = `<input type="text" id="tIn" inputmode="decimal" autocomplete="off" placeholder="bijv. 3,25"><div class="row"><button class="btn" id="tGo">Controleer</button></div>`;
+      body = `<input type="text" id="tIn" inputmode="decimal" autocomplete="off" placeholder="${q.unit === '%' ? 'bijv. 12%' : 'bijv. 3,25'}"><div class="row"><button class="btn" id="tGo">Controleer</button></div>`;
     }
     app().innerHTML = `<div class="card">${header()}<h2 style="margin-top:12px">${q.q}</h2>${body}<div id="tFb"></div>
       <div class="row"><button class="btn ghost small" id="stop">Stoppen met de rekentrainer</button></div></div>`;
@@ -1193,7 +1202,7 @@ STEP.trainer = function(s){
       if (ok && good % 5 === 0 && bonus < 3){ bonus++; }
       app().querySelectorAll('.opt').forEach(b => { b.disabled = true; if (b.dataset.v === q.a) b.classList.add('goed'); });
       if ($('tIn')){ $('tIn').disabled = true; $('tGo').disabled = true; }
-      $('tFb').innerHTML = `<div class="fb ${ok ? 'goed' : 'fout'}"><div class="head">${ok ? '✓ Goed!' : '✗ Niet goed.'}</div>${ok ? '' : (q.opts ? `Goed is: <b>${esc(q.a)}</b>. ` : `Goed is: <b>${eur(q.a)}</b>. `)}${q.why || ''}</div>
+      $('tFb').innerHTML = `<div class="fb ${ok ? 'goed' : 'fout'}"><div class="head">${ok ? '✓ Goed!' : '✗ Niet goed.'}</div>${ok ? '' : (q.opts ? `Goed is: <b>${esc(q.a)}</b>. ` : `Goed is: <b>${antw(q)}</b>. `)}${q.why || ''}</div>
         <div class="row"><button class="btn" id="nx">Volgende som</button></div>`;
       $('nx').onclick = ask; $('nx').focus();
     };
@@ -1869,7 +1878,7 @@ document.addEventListener('click', e => {
 });
 STEP.story = function(){
   const d = run.day; const f = { ...run.flags, kop: run.kop && run.kop.id };
-  const nums = { left: totaal(), bank: state.bank };
+  const nums = { left: totaal(), waarde: waarde(), bank: state.bank };
   const st = STORY[d](f, nums);
   run.storyHtml = st.html; run.storyFlags = { ...f, _n: nums }; run.lees = { good:0, max: st.qs.length };
   const title = st.title || 'Jouw week ' + d;
@@ -1908,20 +1917,21 @@ STEP.prevstory = function(){
 const SPAARDOEL = 100, MAANDGELD = 32.50;
 const voornaam = () => session.trial || !session.student ? 'Proefspeler' : session.student.name.split(' ')[0];
 const totaal = () => r2(state.cash + state.bank + (state.spaar || 0));
+const waarde = () => r2(totaal() + (state.friteuse ? 45 : 0) - (state.schuld || 0));
 const goalBar = {
-  html(){ const v = totaal(), p = clamp(v / SPAARDOEL * 100, 0, 100); return `<div class="gb" role="img" aria-label="Spaardoel: ${eur(v)} van ${eur(SPAARDOEL)}"><i style="width:${p}%"></i><span>🐷 ${eur(v)} van ${eur(SPAARDOEL)}</span></div>`; },
+  html(){ const v = waarde(), p = clamp(v / SPAARDOEL * 100, 0, 100); return `<div class="gb" role="img" aria-label="Spaardoel: ${eur(v)} van ${eur(SPAARDOEL)}"><i style="width:${p}%"></i><span>${state.friteuse ? '🍟' : '🐷'} ${eur(v)} van ${eur(SPAARDOEL)}${state.schuld ? ` · lening ${eur(state.schuld)}` : ''}</span></div>`; },
   update(){ const e = $('goal'); if (e && !e.classList.contains('hidden') && state) e.innerHTML = this.html(); },
   show(v){ const e = $('goal'); if (!e) return; const on = !!(v && state && state.l2 && (!run || run.day >= 6)); e.classList.toggle('hidden', !on); if (on) this.update(); }
 };
 // algemene verhoudingstabel: cols = [{a:'1 week', b:'€ 7,50', op:'× 52'}]
-function gtab(cols){
+function gtab(cols, kop){
   const W = 124, L = 46, n = cols.length, w = L + n * W + 10, H = 230, yM = 115, cx = i => L + i * W + W / 2; let g = '';
   cols.forEach((c, i) => {
     g += `<line x1="${L + i * W}" y1="${yM - 45}" x2="${L + i * W}" y2="${yM + 45}" class="vl"/><text x="${cx(i)}" y="${yM - 14}" class="vt">${c.a}</text><text x="${cx(i)}" y="${yM + 34}" class="vt">${c.b}</text>`;
     if (i){ const a = cx(i - 1) + 14, b = cx(i) - 14, m = (a + b) / 2;
       g += `<path d="M${a} ${yM - 50} Q${m} ${yM - 92} ${b} ${yM - 50}" class="va"/><text x="${m}" y="${yM - 80}" class="vo">${c.op}</text><path d="M${a} ${yM + 50} Q${m} ${yM + 92} ${b} ${yM + 50}" class="va"/><text x="${m}" y="${yM + 102}" class="vo">${c.op}</text>`; }
   });
-  g += `<line x1="${L - 36}" y1="${yM}" x2="${w - 6}" y2="${yM}" class="vl"/><text x="${L - 22}" y="${yM + 34}" class="vlab">€</text>`;
+  g += `<line x1="${L - 36}" y1="${yM}" x2="${w - 6}" y2="${yM}" class="vl"/>${kop ? `<text x="${L - 22}" y="${yM - 14}" class="vlab">${kop}</text>` : ''}<text x="${L - 22}" y="${yM + 34}" class="vlab">€</text>`;
   return `<svg class="vtab" viewBox="0 0 ${w} ${H}" width="${w}" style="max-width:100%;height:auto" role="img" aria-label="Verhoudingstabel: ${esc(cols.map(c => (c.op ? c.op + ' → ' : '') + c.a + ' = ' + c.b).join(', '))}">${g}</svg>`;
 }
 const wmTab = (week, hide) => gtab([{ a:'1 week', b:eur(week) }, { a:'1 jaar', b: hide ? '?' : eur(r2(week * 52)), op:'× 52' }, { a:'1 maand', b: hide ? '?' : eur(r2(week * 52 / 12)), op:'÷ 12' }]);
@@ -1963,22 +1973,23 @@ STEP.month = function(s){
 };
 
 // eigen maandbegroting maken
-function maakBegroting(tekst, leukTip){
-  const st = 2.5, inkomen = MAANDGELD, vast = 7.5, v = { eten:5, leuk:0, sparen:0 }, min = { eten:5, leuk:0, sparen:5 };
+function maakBegroting(tekst, leukTip, o = {}){
+  const st = 2.5, inkomen = MAANDGELD, vast = o.vast || 7.5, v = { eten:5, leuk:0, sparen:0, ...(o.start || {}) }, min = { eten:5, leuk:0, sparen:5 }, s0 = { ...v }, was = k => !o.vorig ? '' : k === 'sparen' && o.bij ? `vorige maand ${eur(s0[k] - o.bij)} + cadeau ${eur(o.bij)}` : `vorige maand ${eur(s0[k])}`, keys = ['eten', 'leuk', 'sparen'];
+  if (o.cadeau){ v.cadeau = min.cadeau = 2.5; keys.push('cadeau'); }
   const rij = (k, l, sub) => `<div class="bgr"><span><b>${l}</b><span class="small">${sub}</span></span><span class="stp"><button class="btn small" data-k="${k}" data-d="-1" aria-label="${l} minder">−</button><b id="v_${k}">${eur(v[k])}</b><button class="btn small" data-k="${k}" data-d="1" aria-label="${l} meer">+</button></span></div>`;
-  const over = () => r2(inkomen - vast - v.eten - v.leuk - v.sparen);
+  const over = () => r2(inkomen - vast - keys.reduce((t, k) => t + v[k], 0));
   app().innerHTML = `${progressBar()}<div class="card"><div class="moment">Jouw begroting voor deze maand</div>
-    ${sayHtml('neef', typeof tekst === 'string' ? tekst + ' "Nog te verdelen" moet precies € 0,00 zijn.' : 'Verdeel je geld. Alles moet een plek krijgen: "nog te verdelen" moet precies € 0,00 zijn. Zet minstens € 5,00 bij sparen. Dat bedrag wordt jouw doel voor deze maand!')}
+    ${sayHtml('neef', typeof tekst === 'string' ? tekst + (o.start ? '' : ' "Nog te verdelen" moet precies € 0,00 zijn.') : 'Verdeel je geld. Alles moet een plek krijgen: "nog te verdelen" moet precies € 0,00 zijn. Zet minstens € 5,00 bij sparen. Dat bedrag wordt jouw doel voor deze maand!')}
     <div class="bg2"><div class="bgk">Inkomsten</div><div class="bgr"><span><b>Zakgeld</b></span><b>${eur(inkomen)}</b></div>
-      <div class="bgk">Uitgaven</div><div class="bgr"><span><b>Telefoonabonnement</b><span class="small">vaste last</span></span><b>${eur(vast)}</b></div>
-      ${rij('eten', 'Eten en drinken op school', 'minstens € 5,00')}${rij('leuk', 'Leuke dingen', leukTip || 'mag ook € 0,00 zijn')}${rij('sparen', 'Sparen', 'voor je startpakket')}
-      <div class="bgr tot"><span><b>Nog te verdelen</b></span><b id="bgO"></b></div></div>
+      <div class="bgk">Uitgaven</div><div class="bgr"><span><b>Telefoonabonnement</b><span class="small">vaste last${o.vast ? ' · was € 7,50' : ''}</span></span><b>${eur(vast)}</b></div>
+      ${rij('eten', 'Eten en drinken op school', was('eten') || 'minstens € 5,00')}${rij('leuk', 'Leuke dingen', was('leuk') || leukTip || 'mag ook € 0,00 zijn')}${o.cadeau ? rij('cadeau', 'Cadeau voor Nadja', 'incidentele uitgave · minstens € 2,50') : ''}${rij('sparen', 'Sparen', was('sparen') || 'voor je startpakket')}
+      <div class="bgr tot"><span><b id="bgL">Nog te verdelen</b></span><b id="bgO"></b></div></div>
     <div id="bgM" role="status"></div><div class="row"><button class="btn" id="go">Dit is mijn begroting</button></div></div>`;
-  const upd = () => { const o = over(); ['eten', 'leuk', 'sparen'].forEach(k => $('v_' + k).textContent = eur(v[k])); $('bgO').textContent = eur(o); $('bgO').style.color = o ? 'var(--rood)' : 'var(--knop)'; $('go').disabled = o !== 0 || v.sparen < min.sparen;
+  const upd = () => { const o = over(); keys.forEach(k => $('v_' + k).textContent = eur(v[k])); $('bgL').textContent = o < 0 ? 'Tekort' : 'Nog te verdelen'; $('bgO').textContent = eur(Math.abs(o)); $('bgO').style.color = o ? 'var(--rood)' : 'var(--knop)'; $('go').disabled = o !== 0 || v.sparen < min.sparen;
     app().querySelectorAll('[data-k]').forEach(b => { const k = b.dataset.k; b.disabled = +b.dataset.d < 0 ? v[k] <= (k === 'sparen' ? 0 : min[k]) : o < st; });
     $('bgM').innerHTML = o === 0 && v.sparen < 5 ? '<div class="fb fout">Zet minstens € 5,00 bij sparen. Haal ergens anders iets weg.</div>' : ''; };
   app().querySelectorAll('[data-k]').forEach(b => b.onclick = () => { v[b.dataset.k] = r2(v[b.dataset.k] + st * +b.dataset.d); upd(); });
-  $('go').onclick = () => { run.flags.goal = v.sparen; run.flags.eten = v.eten; run.flags.leuk = v.leuk; nextStep(); };
+  $('go').onclick = () => { run.flags.goal = v.sparen; run.flags.eten = v.eten; run.flags.leuk = v.leuk; if (o.cadeau) run.flags.cadPlan = v.cadeau; if (o.start) run.flags.minder = keys.filter(k => v[k] < s0[k]); nextStep(); };
   upd();
 }
 
@@ -2201,7 +2212,10 @@ function startL2(n){
     const b = [5, 4, 3, 2].map(k => state.dayStart[k]).find(Boolean) || { cash:state.cash, bank:state.bank }; const topup = r2(Math.max(0, 10 - b.cash - b.bank));
     return { cash:b.cash, bank:r2(b.bank + topup), spaar:0, happy:50, hasBank:true, topup };
   }
-  const v = startL2(n - 1); return { ...v, bank:r2(v.bank + 20), happy:50, topup:0, gemist:true };
+  const v = { ...startL2(n - 1) }; v.bank = r2(v.bank + 20); v.happy = 50; v.topup = 0; v.gemist = true;
+  if (n >= 9 && !v.friteuse){ // maand 3 gemist: de friteuse is er wel, zo nodig met een lening van Karin
+    const t = r2(v.cash + v.bank + (v.spaar || 0)), over = r2(t - 45); v.friteuse = true; v.schuld = over < 0 ? Math.ceil(-over / 2) * 2 : 0; v.cash = 0; v.spaar = 0; v.bank = Math.max(0, r2(over + v.schuld)); }
+  return v;
 }
 function naarSpaar(bedrag, van){ bedrag = r2(Math.min(bedrag, state[van])); if (bedrag <= 0) return; addMoney(van, -bedrag, true); addMoney('spaar', bedrag, true); state.hasSpaar = true; updateMeters(); scene.coins('plek'); }
 const spaarRond = () => Math.max(10, Math.floor(state.spaar || 0));
@@ -2336,7 +2350,7 @@ DAY_DEFS[7] = {
       { label:'Op een spaarrekening, met 2% rente', happy:5, flag:'spaarrek', effect: () => naarSpaar(state.cash, 'cash'), reply:{ who:'herman', text:'Een goede keus. Je geld staat veilig, je geeft het minder snel uit en je krijgt rente. Kijk maar bovenin: daar is je spaarrekening!' } },
       { label:'Op mijn betaalrekening, dan kan ik er altijd bij', flag:'betaalrek', effect: () => { const c = state.cash; addMoney('cash', -c, true); addMoney('bank', c, true); }, reply:{ who:'herman', text:'Dat kan. Maar op een betaalrekening krijg je geen rente, en je geeft het makkelijk uit. Denk er nog eens over na!' } },
       { label:'Gewoon weer in het frietbakje', flag:'bakje', reply:{ who:'herman', text:'In een… frietbakje? Tja. Het is jouw geld. Mijn deur staat altijd open!' } } ] },
-    { t:'fn', run: () => maakBegroting('Een nieuwe maand, een nieuwe begroting! Verdeel je € 32,50. Let op: in week 3 is Nadja jarig. Zet minstens € 5,00 bij sparen.', 'denk aan de verjaardag van Nadja!') },
+    { t:'fn', run: () => maakBegroting('Een nieuwe maand, een nieuwe begroting! In week 3 is Nadja jarig. Een cadeau koop je niet elke maand: het is een <b>incidentele uitgave</b>. Zet er nu al geld voor apart. En zet minstens € 5,00 bij sparen.', '', { cadeau:true }) },
     { t:'month', from:1, to:2, msgs:['Je maakt een sneeuwpop met een puntzak als hoed.','Bij Nadja loopt de hond door de kamer.','Ping! Je telefoonabonnement is afgeschreven: € 7,50.'] },
     { t:'say', who:'nadja', if: r => r.flags.bakje, moment:'Week 2 · dinsdagmiddag', text:'O nee, sorry! Mijn hond heeft je frietbakje gevonden. Het geld zit er nog in… maar het is een beetje nat. En er zit een tandafdruk in je briefje.' },
     { t:'say', who:'me', if: r => r.flags.bakje, text:'Getver! Ik breng het nu toch maar naar Herman. Daar komt geen hond bij.', btn:'Naar de spaarrekening', effect: () => naarSpaar(state.cash, 'cash') },
@@ -2351,9 +2365,10 @@ DAY_DEFS[7] = {
       after:'Doel: je wilt iets kopen. Rente: de bank geeft je er geld bij. Voorzorg: je hebt geld voor onverwachte kosten.',
       items:[ {t:'Voor een friteuse',side:'l',e:'🍟'},{t:'Voor een nieuwe fiets',side:'l',e:'🚲'},{t:'Voor een vakantie',side:'l',e:'🏖️'},{t:'Voor een spelcomputer',side:'l',e:'🎮'},{t:'Voor een rijbewijs',side:'l',e:'🚗'},{t:'2% erbij per jaar',side:'m',e:'📈'},{t:'De bank geeft een vergoeding',side:'m',e:'🏦'},{t:'Je geld wordt vanzelf meer',side:'m',e:'🌱'},{t:'Een bank met een hoger percentage',side:'m',e:'💹'},{t:'Als de wasmachine stukgaat',side:'r',e:'🧺'},{t:'Voor onverwachte kosten',side:'r',e:'❗'},{t:'Als je laptop kapotgaat',side:'r',e:'💻'},{t:'Een potje voor pech',side:'r',e:'🩹'},{t:'Als de auto naar de garage moet',side:'r',e:'🔧'} ] },
     { t:'month', from:2, to:3, msgs:['Er ligt nog steeds sneeuw. Je gooit er één naar Cees. Mis!','Nadja praat al dagen over haar verjaardag.','Zaterdag is haar feestje. Wat geef je?'] },
-    { t:'choice', who:'me', moment:'Week 3 · zaterdagmiddag', text:'Nadja is jarig! Ik wil haar iets leuks geven. Maar ik spaar ook voor mijn friteuse…', options:[
+    { t:'choice', who:'me', moment:'Week 3 · zaterdagmiddag', text: r => `Nadja is jarig! Ik wil haar iets leuks geven. In mijn begroting staat ${eur(r.flags.cadPlan || 5)} voor haar cadeau.`, options:[
       { label:'Een cadeau kopen in de stad', cost:7.5, pay:'auto', happy:6, flag:'cadeau', reply:{ who:'nadja', text:'Oorbellen! Precies die ik wilde. Dank je wel!' } },
       { label:'Zelf een taart bakken', cost:2.5, pay:'auto', happy:8, flag:'taart', reply:{ who:'nadja', text:'Heb je die zélf gemaakt? Met frietjes van marsepein? Dit is het leukste cadeau van allemaal!' } } ] },
+    { t:'say', who:'neef', text: r => { const p = r.flags.cadPlan || 5, k = r.flags.taart ? 2.5 : 7.5; return `Je had ${eur(p)} begroot en je gaf ${eur(k)} uit. ${k > p ? `Dat is ${eur(k - p)} te veel, en dat gaat van je spaargeld af.` : k < p ? `Je houdt ${eur(p - k)} over. Die kun je mooi sparen!` : 'Precies volgens plan!'}`; } },
     { t:'say', who:'neef', text: r => `Zag je wat je net deed? Je vergeleek € 7,50 met € 2,50: geld als <b>rekenmiddel</b>. Daarna betaalde je ${r.flags.taart ? 'de spullen voor de taart' : 'de oorbellen'}: geld als <b>ruilmiddel</b>. En wat je overhoudt, bewaar je voor je friteuse: geld als <b>spaarmiddel</b>.` },
     { t:'month', from:3, to:4, msgs:['De sneeuw begint te smelten.','De buurman zoekt hulp: zijn stoep ligt nog vol.','Je vrienden vragen of je komt gamen.'] },
     { t:'choice', who:'me', moment:'Week 4 · woensdagmiddag', text:'Sneeuw ruimen bij de buurman levert € 10,00 op. Maar mijn vrienden gaan de hele middag gamen. Wat doe ik?', options:[
@@ -2402,8 +2417,208 @@ STORY[7] = (f, n) => ({
     { q:'Wat gaf je Nadja voor haar verjaardag?', o:['Een zelfgebakken taart','Oorbellen','Een Mega-Cees-menu'], a: f.taart ? 'Een zelfgebakken taart' : 'Oorbellen' } ]
 });
 
+// ===================== LEVEL 2, MAAND 3 (dag 8) =====================
+const FRITEUSE = 45;
+// betalen uit meerdere potjes: eerst spaarrekening, dan bank, dan contant
+function betaal(b, volgorde){ let rest = r2(b); (volgorde || ['spaar', 'bank', 'cash']).forEach(k => { const x = r2(Math.min(rest, state[k] || 0)); if (x > 0){ addMoney(k, -x); rest = r2(rest - x); } }); return rest; }
+function koopFriteuse(){
+  const vrij = totaal(), tekort = vrij >= FRITEUSE - .001 ? 0 : Math.ceil(r2(FRITEUSE - vrij) / 2 - .0001) * 2;
+  if (tekort){ addMoney('bank', tekort, true); state.schuld = tekort; }
+  betaal(FRITEUSE); state.friteuse = true; run.flags.lening = tekort; updateMeters(); goalBar.show(true); scene.coins('plek');
+}
+// tabel om uit te rekenen hoeveel procent iets is
+// route (docent): van het geleende bedrag naar € 1, en dan naar de kosten
+const pctV = v => v.toLocaleString('nl-NL', { maximumFractionDigits:3 }) + '%', getal = v => v.toLocaleString('nl-NL', { useGrouping:false, maximumFractionDigits:2 });
+const pctTab = (deel, geheel, hide) => gtab([{ a:'100%', b:eur(geheel) }, { a: hide ? '? %' : pctV(100 / geheel), b:eur(1), op:'÷ ' + getal(geheel) }, { a: hide ? '? %' : pctV(deel / geheel * 100), b:eur(deel), op:'× ' + getal(deel) }], '%');
+const pctUit = (deel, geheel) => `${eur(geheel)} is 100%. ${eur(1)} is dan 100 ÷ ${getal(geheel)} = ${pctV(100 / geheel)}. ${eur(deel)} is ${getal(deel)} × ${pctV(100 / geheel)} = ${pctV(deel / geheel * 100)}.`;
+
+// begroting van vorige maand klopt niet meer: los het tekort op
+function tekortBegroting(){
+  const p = state.days[7] && state.days[7].flags, ok = p && p.eten >= 5 && p.leuk >= 0 && p.eten + p.leuk <= 20;
+  const start = ok ? { eten:p.eten, leuk:p.leuk, sparen:r2(25 - p.eten - p.leuk) } : { eten:5, leuk:5, sparen:15 };
+  maakBegroting(`${ok ? `Dit is je begroting van vorige maand.${p.cadPlan ? ' Het geld voor het cadeau van Nadja staat nu bij sparen.' : ''}` : 'Ik heb alvast een begroting voor je ingevuld.'} Door de duurdere telefoon heb je een <b>tekort</b>. Waar geef jij minder aan uit? Zorg dat het tekort € 0,00 wordt. Houd minstens € 5,00 bij sparen.`, '', { vast:10, start, vorig:ok, bij: ok ? p.cadPlan : 0 });
+}
+function friteuseKeuze(){
+  const vrij = totaal(), genoeg = vrij >= FRITEUSE - .001, tekort = genoeg ? 0 : Math.ceil(r2(FRITEUSE - vrij) / 2 - .0001) * 2;
+  STEP.choice({ t:'choice', who:'me', moment:'Week 2 · zaterdagmiddag, bij de snackbar', text:`Daar staat hij: mijn friteuse! Hij kost ${eur(FRITEUSE)}. Ik heb zelf ${eur(vrij)}. ${genoeg ? 'Dat is genoeg!' : `Ik kom ${eur(r2(FRITEUSE - vrij))} tekort.`} Hoe betaal ik hem?`, options:[
+    ...(genoeg ? [{ label:'Zelf betalen, van mijn spaargeld', happy:12, flag:'zelf', effect: koopFriteuse, reply:{ who:'karin', text:'Helemaal zelf gespaard. Wat ben ik trots op jou!' } }]
+      : [{ label:`${eur(tekort)} lenen van Karin, zonder rente`, happy:8, flag:'karinleen', effect: koopFriteuse, reply:{ who:'karin', text:`Goed. Ik leen je ${eur(tekort)}. Je betaalt het terug in 2 termijnen van ${eur(tekort / 2)}: eind deze maand en eind volgende maand. Afspraak is afspraak!` } }]),
+    { label:'Toch de € 40,00 van Cees lenen', flag:'ceesleen', reply:{ who:'cees', text:'Verstandig! Hier tekenen. En hier. En hier ook. Nee, dat kleine stukje tekst hoef je niet te lezen…' } } ] });
+}
+function termijnKarin(){
+  const t = r2(Math.min(state.schuld, (run.flags.lening || state.schuld) / 2)), kan = totaal() >= t - .001; let txt2;
+  if (kan){ betaal(t, ['bank', 'cash', 'spaar']); state.schuld = r2(state.schuld - t); run.flags.termijn = 'ok'; txt2 = `Je eerste termijn: ${eur(t)}. Precies op tijd! Dat is <b>aflossing</b>: je betaalt terug wat je hebt geleend. Je hoeft nu nog ${eur(state.schuld)} terug te betalen.`; }
+  else { const b = totaal(), rest = r2(t - b); if (b > 0) betaal(b, ['bank', 'cash', 'spaar']); state.schuld = r2(state.schuld - t); run.flags.termijn = 'afwas'; run.flags.kwijt = rest; addHappy(-4);
+    txt2 = `Je termijn is ${eur(t)}, maar je hebt maar ${eur(b)}. Dan was jij deze week elke dag af, voor de laatste ${eur(rest)}. Je hebt geluk dat ik je moeder ben: bij een bank betaal je extra kosten als je te laat bent!`; }
+  updateMeters(); STEP.say({ t:'say', who:'karin', moment:'Week 4 · donderdagavond', text:txt2 });
+}
+
+// ===================== DUEL: DE LENINGJAGER =====================
+DUELS[8] = 'De leningjager';
+const JAGER = [
+  { leen:40, voor:'een skateboard', ads:[{ n:'Cees Cash', s:'VANDAAG GELD!', x:5, m:10 }, { n:'Oom Bert', s:'Eerlijk en rustig', x:4, m:11 }, { n:'SnelGeld', s:'SLECHTS € 6 PER MAAND!', x:10, m:6 }], u:'Een laag bedrag per maand lijkt goedkoop. Maar je betaalt veel vaker!' },
+  { leen:100, voor:'een fiets', ads:[{ n:'Cees Cash', s:'ZONDER GEDOE!', x:12, m:10 }, { n:'MiniMaand', s:'BIJNA GRATIS! € 6 p/m', x:24, m:6 }, { n:'De Dorpsbank', s:'Snel weer van je lening af', x:6, m:18 }], u:'Hoe langer je over het terugbetalen doet, hoe hoger de kosten meestal zijn.' },
+  { leen:500, voor:'een wasmachine', ads:[{ n:'SB-Spaarbank', s:'Duidelijke afspraken', x:10, m:54 }, { n:'LangLeen', s:'SLECHTS € 29 PER MAAND!', x:20, m:29 }, { n:'NulKrediet', s:'0% RENTE!!!', x:10, m:50, klein:'* plus € 75,00 administratiekosten', extra:75 }], u:'Lees altijd de kleine lettertjes. Administratiekosten horen ook bij de kosten van een lening.' },
+  { leen:200, voor:'een laptop', ads:[{ n:'Cees Cash', s:'EERSTE MAAND GRATIS!', x:10, m:26, klein:'* daarna 10 termijnen van € 26,00' }, { n:'De Dorpsbank', s:'Kort en krachtig', x:5, m:43 }, { n:'Oom Bert', s:'Voor een vriendenprijs', x:8, m:27 }], u:'"Eerste maand gratis" klinkt goed, maar daarna betaal je extra veel.' },
+  { leen:9.5, voor:'het Mega-Cees-menu', niet:true, ads:[{ n:'Cees Cash', s:'NU ETEN, LATER BETALEN!', x:2, m:6 }, { n:'Cees Cash Extra', s:'MET GRATIS SERVETJE!', x:3, m:5 }, { n:'Cees Cash Slow', s:'MAAR € 2 PER MAAND!', x:10, m:2 }], u:'Voor een menu ga je niet lenen. Wacht liever tot je het geld hebt.' }
+];
+const adTot = a => r2(a.x * a.m + (a.extra || 0)), adKost = (a, R) => r2(adTot(a) - R.leen);
+STEP.jager = function(s){
+  app().innerHTML = `${progressBar()}<div class="card"><div class="moment">Duel met Cees</div>${sayHtml('cees', 'Welkom in de wondere wereld van de leningen! Mijn reclames zijn de mooiste. Jij trapt er vast in!')}
+    <p style="margin-top:14px"><b>Zo werkt het:</b> je ziet steeds drie leningen. Kies de lening met de <b>laagste kosten</b>. Laat je niet gek maken door de reclame! Daarna reken je de kosten uit: <b>aantal termijnen × termijnbedrag − geleend bedrag</b>. Je mag je rekenmachine gebruiken. Er is geen klok.</p>
+    <div class="row"><button class="btn" id="start">Start het duel</button></div></div>`;
+  readDelay('start', 'x '.repeat(25));
+  const play = () => {
+    stopSpeak(); let r = 0, pts = 0;
+    const kop = () => `<div class="stat"><span>Ronde ${r + 1}/${JAGER.length}</span><span>${esc(voornaam())} ${pts} – ${r * 20 - pts} Cees</span></div>`;
+    const klaar = html => { $('jF').innerHTML = html + `<div class="row" style="justify-content:center"><button class="btn" id="nx">${r + 1 < JAGER.length ? 'Volgende ronde' : 'Bekijk de uitslag'}</button></div>`; $('nx').onclick = () => { r++; window.scrollTo({ top:0 }); if (r < JAGER.length) round(); else duelEnd(run.day, s.key, pts, play); }; $('nx').scrollIntoView({ block:'center', behavior:'smooth' }); };
+    const overzicht = R => `<table class="cmp" style="margin-top:10px;text-align:left"><tr><th>Lening</th><th>Terug</th><th>Kosten</th></tr>${R.ads.slice().sort((a, b) => adTot(a) - adTot(b)).map(a => `<tr><td>${esc(a.n)}</td><td>${a.x} × ${eur(a.m)}${a.extra ? ' + ' + eur(a.extra) : ''} = ${eur(adTot(a))}</td><td><b>${eur(adKost(a, R))}</b></td></tr>`).join('')}</table>`;
+    const round = () => {
+      const R = JAGER[r], ads = shuffle(R.ads), best = R.ads.slice().sort((a, b) => adTot(a) - adTot(b))[0];
+      app().innerHTML = `<div class="game">${kop()}<h2>Je wilt ${eur(R.leen)} voor ${R.voor}.</h2><p style="font-weight:800;margin:0 0 10px">${R.niet ? 'Wat doe je?' : 'Welke lening is het goedkoopst?'}</p>
+        <div class="ads">${ads.map((a, i) => `<button class="ad ad${i}" data-n="${esc(a.n)}"><b class="an">${esc(a.n)}</b><span class="as">${esc(a.s)}</span><span class="am">${a.x} termijnen van ${eur(a.m)}</span>${a.klein ? `<small>${esc(a.klein)}</small>` : ''}</button>`).join('')}</div>
+        ${R.niet ? '<div class="row" style="justify-content:center"><button class="nietleen" id="niet">Ik leen niet</button></div>' : ''}<div id="jF"></div></div>`;
+      const dicht = () => { app().querySelectorAll('.ad,.nietleen').forEach(b => b.disabled = true); };
+      app().querySelectorAll('.ad').forEach(b => b.onclick = () => {
+        dicht(); const a = R.ads.find(x => x.n === b.dataset.n);
+        if (R.niet){ b.classList.add('fout'); return klaar(`<div class="fb fout" style="text-align:left"><div class="head">✗ 20 punten voor Cees!</div>Zag je het kleine knopje "Ik leen niet"? ${R.u} Nu betaal je ${eur(adTot(a))} voor een menu van ${eur(R.leen)}.</div>`); }
+        const ok = a === best; if (ok) pts += 10; b.classList.add(ok ? 'goed' : 'fout'); app().querySelector(`.ad[data-n="${best.n}"]`).classList.add('goed');
+        $('jF').innerHTML = `<div class="fb ${ok ? 'goed' : 'fout'}" style="text-align:left"><div class="head">${ok ? '✓ Goed gekozen! 10 punten' : `✗ Niet de goedkoopste. Dat is ${esc(best.n)}. 10 punten voor Cees`}</div>${R.u}</div>
+          <p style="font-weight:900;margin:14px 0 6px">Reken uit: hoeveel kosten betaal je bij ${esc(best.n)}?</p><p class="small">${best.x} × ${eur(best.m)} − ${eur(R.leen)}</p>
+          <div class="row" style="justify-content:center"><input type="text" id="jIn" inputmode="decimal" autocomplete="off" placeholder="bijv. 3,25" style="max-width:180px"><button class="btn" id="jGo">Controleer</button></div><div id="jM"></div>`;
+        const check = () => { const v = parseMoney($('jIn').value); if (isNaN(v)){ $('jM').innerHTML = '<p class="msg bad">Typ een bedrag, bijvoorbeeld 3,25.</p>'; return; }
+          const k = adKost(best, R), g = Math.abs(v - k) < .005; if (g) pts += 10;
+          klaar(`<div class="fb ${g ? 'goed' : 'fout'}" style="text-align:left"><div class="head">${g ? '✓ Klopt! 10 punten' : '✗ Helaas, 10 punten voor Cees'}</div>${best.x} × ${eur(best.m)} = ${eur(adTot(best))}. ${eur(adTot(best))} − ${eur(R.leen)} = <b>${eur(k)}</b>.</div>${overzicht(R)}`); };
+        $('jGo').onclick = check; $('jIn').addEventListener('keydown', e => { if (e.key === 'Enter') check(); }); $('jIn').scrollIntoView({ block:'center', behavior:'smooth' }); $('jIn').focus({ preventScroll:true });
+      });
+      if ($('niet')) $('niet').onclick = () => { dicht(); pts += 20; $('niet').classList.add('goed'); klaar(`<div class="fb goed" style="text-align:left"><div class="head">✓ Heel slim! 20 punten</div>${R.u}</div>`); };
+    };
+    round();
+  };
+  $('start').onclick = play;
+};
+
+TRAINERS.dag8 = () => {
+  const type = rnd(1, 5);
+  if (type <= 2){ const G = [100, 200, 300, 400, 500, 600, 800, 1000][rnd(0, 7)], n = [6, 10, 12, 24][rnd(0, 3)], m = Math.ceil(G * (1 + rnd(4, 15) / 100) / n), k = n * m - G;
+    if (type === 1) return { q:`Je leent <b>${eur(G)}</b> en betaalt terug in <b>${n} termijnen van ${eur(m)}</b>. Hoeveel zijn de kosten van de lening?`, a:k, why:`${n} × ${eur(m)} = ${eur(n * m)}. ${eur(n * m)} − ${eur(G)} = ${eur(k)}.` };
+    return { q:`Je betaalt een lening terug in <b>${n} termijnen van ${eur(m)}</b>. Hoeveel betaal je in totaal terug?`, a:n * m, why:`${n} × ${eur(m)} = ${eur(n * m)}.` }; }
+  if (type === 3){ const G = [50, 80, 100, 200, 250, 400, 500, 1000][rnd(0, 7)], p = (G < 100 ? [5, 10, 20, 25] : [4, 6, 8, 10, 12, 20])[rnd(0, G < 100 ? 3 : 5)], k = r2(G * p / 100);
+    return { q:`Je leent <b>${eur(G)}</b>. De kosten zijn <b>${eur(k)}</b>. Hoeveel procent van het geleende bedrag is dat?`, a:p, unit:'%', why:pctUit(k, G) + pctTab(k, G) }; }
+  if (type === 4){ const m = rnd(4, 18) * 5, r = rnd(1, 4); return { q:`Een maandtermijn is <b>${eur(m + r)}</b>. Daarvan is <b>${eur(r)}</b> rente. Hoeveel is de aflossing?`, a:m, why:`Maandtermijn = aflossing + rente. ${eur(m + r)} − ${eur(r)} = ${eur(m)}.` }; }
+  const L = [['Het terugbetalen van geld dat je hebt geleend','Aflossing'],['Een vergoeding voor het gebruik van geld van de bank','Rente'],['Een vast bedrag dat je elke maand betaalt voor een lening','Maandtermijn'],['Het deel waarmee je schuld kleiner wordt','Aflossing'],['Rente en aflossing samen, per maand','Maandtermijn']], [t, a] = L[rnd(0, 4)];
+  return { q:`${t}. Hoe heet dat?`, opts:['Aflossing','Rente','Maandtermijn'], a, why:'Maandtermijn = aflossing + rente. Aflossing: je betaalt het geleende geld terug. Rente: de vergoeding voor de bank.' };
+};
+
+DAY_DEFS[8] = {
+  title:'Nu kopen, later betalen?',
+  after:'Je hebt een friteuse! Volgende maand komt de rest van je startpakket. Als er maar niets misgaat…',
+  savePart: r => clamp((r.flags.saved || 0) / (r.flags.goal || 5), 0, 1),
+  steps: () => [
+    { t:'recap', lead:'Weet je nog van vorige maand? ', items:[
+      { q:'Op je spaarrekening staat € 50,00. Je krijgt 2% rente per jaar. Hoeveel is dat na een jaar?', o:['€ 1,00','€ 10,00','€ 0,50'], a:'€ 1,00', why:'100% = € 50,00. 1% = € 0,50. 2% = € 1,00.' },
+      { q:'Je zet geld apart voor als er iets kapotgaat. Waarom spaar je dan?', o:['Uit voorzorg','Voor een doel','Voor de rente'], a:'Uit voorzorg', why:'Je spaart voor onverwachte kosten: uit voorzorg.' } ] },
+    { t:'talk', moment:'Week 1 · maandagpauze', narr:'De sneeuw is weg. Overal liggen plassen. Nadja komt aanrennen, met een papier in haar hand.', btn:'Dit is mijn kans!', lines:[
+      { who:'nadja', text: () => `${esc(voornaam())}! ${esc(voornaam())}! Kijk wat er op het raam van snackbar De Gouden Kroket hing!`, effect: () => { state.l2 = true; goalBar.show(true); addMoney('bank', MAANDGELD); } },
+      { who:'nadja', text:'"WIJ STOPPEN! Friteuse te koop. Nieuw € 90,00, nu € 45,00. Alleen komende zaterdag!"' },
+      { who:'me', text: () => `€ 45,00?! Dat is precies wat ik nodig heb! Even kijken wat ik al heb… ${eur(totaal())}, met het zakgeld van deze maand erbij.${state.dayStart[8] && state.dayStart[8].gemist ? ' En Karin had nog € 20,00 voor me bewaard.' : ''}` },
+      { who:'nadja', text:'Maar je moet deze maand ook nog je telefoon en je eten betalen. Lukt dat wel?' } ] },
+    { t:'say', who:'karin', moment:'Week 1 · maandagavond', text:'Er is post van je telefoonbedrijf. Je abonnement wordt duurder: <b>€ 10,00</b> per maand in plaats van € 7,50. Past dat nog wel in je begroting?' },
+    { t:'fn', run: tekortBegroting },
+    { t:'say', who:'neef', text: r => { const m = r.flags.minder || []; return `Je begroting klopt weer! ${m.includes('sparen') ? 'Je haalde het van je spaargeld af. Dat mag, maar dan duurt het langer voordat je kraam er is.' : m.includes('leuk') && m.includes('eten') ? 'Je geeft minder uit aan eten en aan leuke dingen. Zo blijf je sparen!' : m.includes('leuk') ? 'Je geeft minder uit aan leuke dingen. Zo blijf je sparen!' : 'Je geeft minder uit aan eten op school. Zo blijf je sparen!'} Bij een tekort kun je twee dingen doen: <b>minder uitgeven</b> of zorgen voor <b>meer inkomsten</b>, zoals een klusje.`; }, note:{ word:'Tekort op je begroting', def:'Je verwachte uitgaven zijn hoger dan je verwachte inkomsten. Oplossing: minder uitgeven of zorgen voor meer inkomsten.' } },
+    { t:'talk', moment:'Week 1 · vrijdagpauze', lines:[
+      { who:'cees', text:'Psst! Ik hoorde dat jij een friteuse wilt. Geld nodig? Vraag Cees! Ik leen je € 40,00. Vandaag nog!' },
+      { who:'me', text:'Echt? En wat moet ik dan terugbetalen?' },
+      { who:'cees', text:'Maar € 10,00 per maand. Vijf maanden lang. Dat merk je niet eens!' } ] },
+    { t:'teach', word:'Lenen', def:'Geld gebruiken dat van een ander is.', intro:'Ho ho, wacht even! Voor je ja zegt: wat biedt Cees jou eigenlijk aan?', ex:'De € 40,00 is van Cees. Jij mag het gebruiken, maar je moet het terugbetalen.' },
+    { t:'say', who:'neef', text:'Mensen lenen om twee redenen. Ze <b>willen niet wachten</b> tot ze genoeg hebben gespaard, zoals jij met de friteuse. Of ze hebben <b>onverwacht en dringend geld nodig</b>, bijvoorbeeld als er iets kapotgaat. Bedenk altijd vooraf: kan ik het op tijd terugbetalen?', note:{ word:'Redenen om te lenen', def:'1. Je wilt niet wachten tot je genoeg hebt gespaard. 2. Je hebt onverwacht dringend geld nodig. Bedenk vooraf of je het op tijd kunt terugbetalen.' } },
+    { t:'teach', word:'Kosten van een lening', def:'Alles wat je méér terugbetaalt dan je geleend hebt.', intro:'Is Cees zijn lening goedkoop? Reken het altijd na!', ex:'Zo reken je: aantal termijnen × termijnbedrag. Haal daar het geleende bedrag van af. Wat overblijft, zijn de kosten.' },
+    { t:'q', practice:true, id:'d8_cees', kind:'num', moment:'Reken mee', text:'Je leent € 40,00 van Cees. Je betaalt terug in 5 termijnen van € 10,00. Hoeveel zijn de kosten van deze lening?', answer:10,
+      tip:'Reken eerst uit hoeveel je in totaal terugbetaalt: 5 × € 10,00. Haal daar € 40,00 van af.', hint: r => r.lastVal === 50 ? 'Dat is wat je in totaal terugbetaalt. Haal daar het geleende bedrag nog van af.' : 'Kosten = alles wat je terugbetaalt − wat je hebt geleend.', explain:'5 × € 10,00 = € 50,00. € 50,00 − € 40,00 = € 10,00 kosten.' },
+    { t:'say', who:'neef', text:'€ 10,00 extra. Is dat veel? Reken uit <b>hoeveel procent</b> het is.<br><b>Stap 1:</b> je leent € 40,00. Dat is 100%.<br><b>Stap 2:</b> ga van € 40,00 naar € 1,00. Dat is ÷ 40, dus 2,5%.<br><b>Stap 3:</b> ga van € 1,00 naar € 10,00. Dat is × 10, dus <b>25%</b>.<br>Wat je onder doet, doe je ook boven!', html: () => pctTab(10, 40), note:{ word:'Hoeveel procent is dat?', def:'Verhoudingstabel: het hele bedrag is 100%. Ga eerst naar € 1,00 en dan naar het bedrag dat je wilt weten. Voorbeeld: € 10,00 kosten op een lening van € 40,00. € 40,00 = 100%. ÷ 40: € 1,00 = 2,5%. × 10: € 10,00 = 25%.' } },
+    { t:'month', from:1, to:2, msgs:['Je telefoonabonnement is afgeschreven: € 10,00.','Je koopt je eten op school, zoals je had gepland.','Zaterdag! Op naar de snackbar.'] },
+    { t:'fn', run: () => { betaal(10, ['bank', 'cash', 'spaar']); betaal(run.flags.eten || 5, ['bank', 'cash', 'spaar']); nextStep(); } },
+    { t:'fn', who:'me', moment:'Week 2 · zaterdagmiddag', run: friteuseKeuze },
+    { t:'talk', if: r => r.flags.ceesleen, moment:'Week 2 · zaterdagmiddag', lines:[
+      { who:'karin', text:'Wat heb jij daar? Een contract? Van CEES?!' },
+      { who:'karin', text:'<i>(Krrrrts! Karin scheurt het contract in tweeën.)</i> Jij bent nog geen 18. Dan mag je niet zomaar geld lenen. Daar moet ik toestemming voor geven. En dat doe ik dus niet!', effect: () => addHappy(-6) },
+      { who:'cees', text:'Hé! Dat was mijn mooiste contract!' } ] },
+    { t:'fn', if: r => r.flags.ceesleen, who:'karin', run: () => { koopFriteuse(); const L = run.flags.lening; STEP.say({ t:'say', who:'karin', moment:'Week 2 · zaterdagmiddag', text: L ? `Als je echt geld tekortkomt, vraag het dan aan mij. Ik leen je ${eur(L)}, zonder rente. Je betaalt het terug in 2 termijnen van ${eur(L / 2)}: eind deze maand en eind volgende maand.` : 'En waarom zou je lenen? Je hebt zelf genoeg gespaard! Betaal hem gewoon van je eigen geld.' }); } },
+    { t:'talk', moment:'Week 2 · zaterdagmiddag', lines:[
+      { who:'me', text:'MIJN FRITEUSE! Hij is een beetje vet. En er zit nog een oude kroket in. Maar hij is van mij!' },
+      { who:'neef', text: () => `Gefeliciteerd! Je friteuse telt mee voor je startpakket van € 100,00. Kijk maar naar je spaarbalk.${state.schuld ? ` Wat je nog aan Karin moet terugbetalen (${eur(state.schuld)}), gaat er weer af.` : ''}` },
+      { who:'cees', text:'Een friteuse?! Pff. Eerst zien, dan geloven. Laat hem volgende maand maar eens patat bakken! Dan praten we verder over die weddenschap.' } ] },
+    { t:'month', from:2, to:3, msgs:['Je poetst je friteuse. Drie keer.','Thuis klinkt een raar geluid uit de badkamer. KLONK. KLONK.','Dan is het stil. Te stil…'] },
+    { t:'talk', moment:'Week 3 · woensdagmiddag, bij de SB-Spaarbank', narr:'De wasmachine van Karin is kapot. Een nieuwe kost € 500,00. In haar spaarpotje zit nog maar € 80,00. Samen gaan jullie naar Herman.', lines:[
+      { who:'karin', text:'Ik was net begonnen met sparen voor pech. En nu is hij al stuk! Kan ik € 500,00 lenen?' },
+      { who:'herman', text:'Dat kan. Je bent ouder dan 18, en ik heb gezien dat je genoeg inkomen hebt om het terug te betalen. Dat controleren wij altijd.' },
+      { who:'herman', text:'Let op: geld lenen kost geld! Ik leg precies uit hoe het werkt.' } ] },
+    { t:'teach', who:'herman', word:'Maandtermijn', def:'Een vast bedrag dat je elke maand betaalt voor rente en aflossing van een lening.', intro:'Karin betaalt 10 maanden lang elke maand € 54,00.', ex:'Die € 54,00 bestaat uit twee delen: € 50,00 aflossing en € 4,00 rente.' },
+    { t:'teach', who:'herman', word:'Aflossing', def:'Terugbetaling van geld dat je geleend hebt.', intro:'Het eerste deel van de maandtermijn: € 50,00.', ex:'Na 10 maanden heeft Karin 10 × € 50,00 = € 500,00 afgelost. Dan is de lening terugbetaald.' },
+    { t:'teach', who:'herman', word:'Rente (bij lenen)', def:'Een vergoeding die je aan de bank betaalt voor het gebruik van hun geld.', intro:'En het tweede deel: € 4,00 per maand.', ex:'Bij sparen krijg jij rente van de bank. Bij lenen is het andersom: dan betaal jij rente aan de bank. Vaak komen er ook administratiekosten bij.' },
+    { t:'q', practice:true, id:'d8_was', kind:'num', who:'herman', moment:'Reken mee', text:'Karin leent € 500,00. Ze betaalt 10 termijnen van € 54,00. Hoeveel zijn de kosten van de lening?', answer:40,
+      tip:'10 × € 54,00 is wat Karin in totaal terugbetaalt. Haal daar € 500,00 van af.', hint:'Kosten = aantal termijnen × termijnbedrag − geleend bedrag.', explain:'10 × € 54,00 = € 540,00. € 540,00 − € 500,00 = € 40,00.' },
+    { t:'q', practice:true, id:'d8_wasp', kind:'num', unit:'%', moment:'Reken mee', text:'De kosten zijn € 40,00. Karin leent € 500,00. Hoeveel procent van het geleende bedrag zijn de kosten?', answer:8,
+      tip: () => 'Ga eerst van € 500,00 naar € 1,00. Ga dan naar € 40,00. Wat je onder doet, doe je ook boven:' + pctTab(40, 500, true), hint:'€ 1,00 is 100 ÷ 500 = 0,2%. Hoeveel procent is € 40,00 dan?', explain: () => pctUit(40, 500) + ' Bij Cees was het 25%!' + pctTab(40, 500) },
+    { t:'talk', moment:'Week 3 · woensdagmiddag, bij de SB-Spaarbank', lines:[
+      { who:'karin', text:'Kan ik er ook langer over doen? Dan betaal ik minder per maand.' },
+      { who:'herman', text:'Ja: 20 termijnen van € 29,00. Maar reken mee: 20 × € 29,00 = € 580,00. Dan zijn de kosten geen € 40,00, maar <b>€ 80,00</b>. Hoe langer je leent, hoe duurder het wordt.' },
+      { who:'karin', text:'Dan kies ik voor 10 maanden. Even doorbijten, en dan ben ik er vanaf.' } ] },
+    { t:'sort', key:'d8_los', title:'Aflossing of rente?', who:'neef', seconds:60, left:'Aflossing', right:'Rente',
+      intro:'Minigame! Hoort het bij de aflossing of bij de rente? Je hebt 60 seconden.',
+      after:'Aflossing: je betaalt het geleende geld terug. Rente: wat je extra betaalt, omdat je geld van een ander gebruikt.',
+      items:[ {t:'Je betaalt het geleende geld terug',side:'l',e:'↩️'},{t:'Je schuld wordt kleiner',side:'l',e:'📉'},{t:'€ 50 van de € 500 die je leende',side:'l',e:'🧺'},{t:'Een deel van wat je leende',side:'l',e:'🍰'},{t:'Na de laatste keer is je schuld nul',side:'l',e:'0️⃣'},{t:'Karin leent zonder kosten: je betaalt alleen dit',side:'l',e:'👩'},
+              {t:'Een vergoeding voor de bank',side:'r',e:'🏦'},{t:'Wat je extra betaalt',side:'r',e:'➕'},{t:'Hierdoor kost lenen geld',side:'r',e:'💸'},{t:'Hier verdient de bank aan',side:'r',e:'📈'},{t:'Hoort bij de kosten van een lening',side:'r',e:'🧾'},{t:'€ 4 per maand, boven op de € 50',side:'r',e:'4️⃣'} ] },
+    { t:'choice', who:'nadja', moment:'Week 3 · vrijdagpauze', text:'Mijn broer Daan is 19. Hij kocht sneakers van € 120,00 op afbetaling: 3 keer € 40,00. Hij vergat één keer te betalen. Nu krijgt hij een boze brief en moet hij € 15,00 extra betalen! Wat zou jij hem aanraden?', options:[
+      { label:'Meteen betalen. En lukt dat niet: het bedrijf bellen', happy:4, flag:'raadgoed', reply:{ who:'nadja', text:'Goed idee. Ik zeg het meteen tegen hem. Hij durfde de brief niet eens open te maken!' } },
+      { label:'De brief weggooien', flag:'raadweg', reply:{ who:'neef', text:'Dat helpt niet! De schuld blijft, en er komen steeds meer kosten bij. Beter: meteen betalen, of bellen om een afspraak te maken.' } },
+      { label:'Snel ergens anders geld lenen', flag:'raadleen', reply:{ who:'neef', text:'Pas op! Dan betaalt hij een schuld met een nieuwe schuld. Zo wordt het alleen maar meer. Beter: meteen betalen, of bellen om een afspraak te maken.' } } ] },
+    { t:'say', who:'neef', text:'Nu kopen en later betalen lijkt handig. Maar het is ook een soort lening! Je raakt snel het overzicht kwijt. Daarom mag het pas vanaf 18 jaar.', note:{ word:'Kopen op afbetaling', def:'Je krijgt iets meteen en betaalt later, vaak in delen. Het is een soort lening. Betaal je te laat, dan komen er kosten bij. Het mag pas vanaf 18 jaar.' } },
+    { t:'month', from:3, to:4, msgs:['Er staat een glimmende nieuwe wasmachine in de badkamer.','De buurman heeft weer een klusje voor je.','Je vrienden willen zwemmen.'] },
+    { t:'choice', who:'me', moment:'Week 4 · woensdagmiddag', text:'De buurman wil zijn schutting laten schrobben. Dat levert € 10,00 op. Maar mijn vrienden gaan naar het zwembad!', options:[
+      { label:'De schutting schrobben', gain:10, gainTo:'bank', happy:-2, flag:'klus', reply:{ who:'me', text:'Die schutting was groen. Nu is hij bruin. En ik ben groen. Maar wel € 10,00 rijker!' } },
+      { label:'Naar het zwembad', cost:4, pay:'auto', happy:10, flag:'zwem', reply:{ who:'nadja', text:'Bommetje! Je had die badmeester moeten zien kijken.' } },
+      { label:'Thuisblijven', happy:1, flag:'thuis', reply:{ who:'karin', text:'Ook gezellig. Zullen we samen de nieuwe wasmachine uitproberen? Joepie!' } } ] },
+    { t:'fn', if: () => state.schuld > 0, who:'karin', moment:'Week 4 · donderdagavond', run: termijnKarin },
+    { t:'fn', who:'me', moment:'Week 4 · donderdagavond', run: () => { ['bank', 'cash'].forEach(k => { if (state[k] > 0) naarSpaar(state[k], k); }); STEP.say({ t:'say', who:'me', moment:'Week 4 · donderdagavond', text: state.spaar > 0 ? `Wat ik over heb, zet ik op mijn spaarrekening. Daar staat nu ${eur(state.spaar)} op.` : 'Mijn spaarrekening is leeg. Maar ik heb wel een friteuse!' }); } },
+    { t:'jager', key:'d8_jager' },
+    { t:'talk', moment:'Week 4 · vrijdagpauze', lines:[
+      { who:'cees', text:'En? Is het al op?' },
+      { who:'me', text: r => { const s = r2(waarde() - r.startTotal); r.flags.saved = s; return `Mijn geld zit nu in een friteuse! ${s > 0 ? `En ik ben deze maand ${eur(s)} dichter bij mijn startpakket.` : 'Alleen ben ik deze maand niet dichter bij mijn startpakket gekomen.'}`; } },
+      { who:'cees', text:'Een friteuse zonder kraam is net zoiets als patat zonder mayo. Je hebt er niks aan!' } ] },
+    { t:'say', who:'neef', text: r => `${r.flags.saved >= r.flags.goal ? `Je plan is gelukt: je wilde ${eur(r.flags.goal)} sparen en het werd ${eur(r.flags.saved)}.` : `Je wilde ${eur(r.flags.goal)} sparen. Het werd ${eur(Math.max(0, r.flags.saved))}.`} Je friteuse en je spaargeld zijn samen <b>${eur(waarde())}</b> waard${state.schuld ? ', als je de lening van Karin eraf haalt' : ''}. Nog even volhouden!` },
+    { t:'say', who:'neef', text:'Tijd voor de vragen! Vijf stuks, en fout betekent nog één kans.', btn:'Start de vragen' },
+    { t:'q', nr:1, id:'d8_termijn', text:'Uit welke twee delen bestaat een maandtermijn?', answer:'a', options:[ { v:'a', l:'Aflossing en rente' }, { v:'b', l:'Budget en begroting' }, { v:'c', l:'Loon en uitkering' }, { v:'d', l:'Sparen en lenen' } ],
+      hint:'Je betaalt het geleende geld terug, en nog iets extra.', explain:'Een maandtermijn bestaat uit aflossing (je betaalt het geleende geld terug) en rente (de vergoeding voor de bank).' },
+    { t:'q', nr:2, id:'d8_aflossing', text:'Wat is aflossing?', answer:'a', options:[ { v:'a', l:'Het terugbetalen van geld dat je geleend hebt' }, { v:'b', l:'De vergoeding die je van de bank krijgt voor je spaargeld' }, { v:'c', l:'De boete als je te laat betaalt' }, { v:'d', l:'Het geld dat je van de bank leent' } ],
+      hint:'Door de aflossing wordt je schuld kleiner.', explain:'Aflossing is het terugbetalen van geld dat je geleend hebt.' },
+    { t:'q', nr:3, id:'d8_waarom', text:'Waarom kost lenen bij een bank geld?', answer:'a', options:[ { v:'a', l:'Je betaalt rente voor het gebruik van geld van de bank' }, { v:'b', l:'De overheid wil dat mensen sparen' }, { v:'c', l:'Je moet lid worden van de bank' }, { v:'d', l:'De bank geeft minder geld dan je vraagt' } ],
+      hint:'Denk aan het tweede deel van de maandtermijn.', explain:'Je gebruikt geld van de bank. Daarvoor betaal je een vergoeding: rente.' },
+    { t:'q', nr:4, id:'d8_langer', text:'Karin kan een lening terugbetalen in 10 of in 20 maanden. Wat klopt?', answer:'a', options:[ { v:'a', l:'Bij 20 maanden betaal je minder per maand, maar zijn de totale kosten hoger' }, { v:'b', l:'Bij 20 maanden zijn de totale kosten lager' }, { v:'c', l:'Het maakt voor de kosten niets uit' }, { v:'d', l:'Bij 10 maanden betaal je minder per maand' } ],
+      hint:'Denk aan Herman: € 40,00 of € 80,00.', explain:'Doe je er langer over, dan betaal je per maand minder. Maar je betaalt langer rente, dus de kosten zijn hoger.' },
+    { t:'q', nr:5, id:'d8_procent', kind:'num', unit:'%', text:'Rekenen! Je leent € 200,00 en betaalt terug in 10 termijnen van € 22,00. Hoeveel procent van het geleende bedrag zijn de kosten?', answer:10,
+      tip: () => 'Stap 1: kosten = 10 × € 22,00 − € 200,00. Stap 2: hoeveel procent is dat? Ga van € 200,00 naar € 1,00, en dan naar de kosten.', hint: r => r.lastVal === 20 ? 'De kosten zijn inderdaad € 20,00. Maar hoeveel procent van € 200,00 is dat?' : 'Kosten: 10 × € 22,00 − € 200,00 = € 20,00. € 1,00 is 100 ÷ 200 = 0,5%. Hoeveel procent is € 20,00 dan?', explain: () => `10 × € 22,00 = € 220,00. De kosten zijn € 20,00. ${pctUit(20, 200)}${pctTab(20, 200)}` },
+    { t:'trainer', kind:'dag8', intro:'Goed gedaan, maand 3 zit erop! In de rekentrainer oefen je de kosten van een lening, maandtermijnen en procenten. Elke 5 goede sommen is 1 extra ster.' }
+  ]
+};
+STORY_DEFAULT[8] = { goal:15, saved:22, karinleen:1, lening:10, termijn:'ok', raadgoed:1, klus:1, eten:5 };
+STORY[8] = (f, n) => ({
+  title:'Jouw maand 3', unit:'maand',
+  html: panels([
+    { who:['nadja'], props:'📄🍟', html:`<p>Nadja kwam aanrennen met groot nieuws: snackbar De Gouden Kroket stopte. De friteuse kostte nog maar € 45,00, maar alleen op zaterdag. Intussen werd je telefoonabonnement € 2,50 duurder. Je begroting had een tekort, en dat loste je zelf op.</p>` },
+    { who:['cees'], props:'💸📝', html:`<p>Cees wilde je wel geld laten ${B('Lenen', 'lenen')}: € 40,00, terug te betalen in 5 termijnen van € 10,00. Je rekende de ${B('Kosten van een lening', 'kosten van de lening')} uit: € 10,00. Dat is 25%!</p>` },
+    { who:['karin'], props: f.zelf || !f.lening ? '🍟💪' : '🍟🤝', html:`<p>${f.ceesleen ? 'Toch tekende je het contract van Cees. Karin scheurde het in tweeën: onder de 18 mag je niet zomaar lenen. ' : ''}${f.lening ? `Karin leende je ${eur(f.lening)}, zonder rente. ${f.termijn === 'afwas' ? 'De eerste termijn kon je niet helemaal betalen. Dus waste je een week lang af.' : 'De eerste termijn betaalde je netjes op tijd terug.'}` : 'Je betaalde de friteuse helemaal van je eigen spaargeld.'}</p>` },
+    { who:['karin', 'herman'], props:'🧺🏦', html:`<p>Toen ging de wasmachine stuk. Karin leende € 500,00 bij Herman. Ze betaalt elke maand een ${B('Maandtermijn', 'maandtermijn')} van € 54,00. Die bestaat uit ${B('Aflossing', 'aflossing')} en ${B('Rente (bij lenen)', 'rente')}. Ze koos voor 10 maanden, want langer lenen is duurder.</p>` },
+    { who:['nadja'], props:'👟✉️', html:`<p>Nadja's broer Daan kocht sneakers op afbetaling. Hij vergat één keer te betalen en moest € 15,00 extra betalen. ${f.raadgoed ? 'Jij raadde hem aan om meteen te betalen of te bellen.' : 'Meneer De Neef legde uit wat hij het beste kan doen: meteen betalen, of bellen om een afspraak te maken.'}</p>` },
+    { who:['me'], props: f.klus ? '🪵💶' : f.zwem ? '🏊💦' : '🏠🧺', html:`<p>${f.klus ? 'In week 4 schrobde je de schutting van de buurman en verdiende je € 10,00.' : f.zwem ? 'In week 4 ging je met je vrienden naar het zwembad. Dat kostte € 4,00.' : 'In week 4 bleef je thuis. Je keek met Karin naar de nieuwe wasmachine.'}${n ? ` Je friteuse en je spaargeld zijn nu samen ${eur(n.waarde == null ? n.left : n.waarde)} waard.` : ''}</p>` }
+  ]),
+  qs: [
+    { q:'Waarom had Karin geld nodig?', o:['Haar wasmachine was kapot','Ze wilde op vakantie','Ze kocht een friteuse'], a:'Haar wasmachine was kapot' },
+    { q:'Hoe betaalde jij de friteuse?', o:['Helemaal van mijn eigen spaargeld','Met een deel geleend geld van Karin','Met het geld van Cees'], a: f.lening ? 'Met een deel geleend geld van Karin' : 'Helemaal van mijn eigen spaargeld' } ]
+});
+
 // ===================== LEREN VOOR HET CHECKPOINT =====================
-const BLZ = { 1:'10–15', 2:'16–21', 3:'22–27', 4:'28–33', 6:'44–49', 7:'50–53' };
+const BLZ = { 1:'10–15', 2:'16–21', 3:'22–27', 4:'28–33', 6:'44–49', 7:'50–53', 8:'54–59' };
 const blzTxt = n => `Op bladzijde ${BLZ[n]} van je boek kun je hier meer over lezen.`;
 function studyItems(days){
   const out = [], seen = {};
@@ -2516,14 +2731,14 @@ function studyCalc(){
   const ask = () => {
     const q = studyGen();
     $('studyBody').innerHTML = `<div class="card"><div class="small">Goed: ${good} van ${done}. Oefen zo lang je wilt; steeds andere sommen.</div><h2 style="margin-top:12px">${q.q}</h2>
-      ${q.opts ? `<div class="opts">${shuffle(q.opts).map(o => `<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>` : `<input type="text" id="tIn" inputmode="decimal" autocomplete="off" placeholder="bijv. 3,25"><div class="row"><button class="btn" id="tGo">Controleer</button></div>`}
+      ${q.opts ? `<div class="opts">${shuffle(q.opts).map(o => `<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>` : `<input type="text" id="tIn" inputmode="decimal" autocomplete="off" placeholder="${q.unit === '%' ? 'bijv. 12%' : 'bijv. 3,25'}"><div class="row"><button class="btn" id="tGo">Controleer</button></div>`}
       <div id="tFb"></div></div>`;
     const check = v => {
       let ok; if (q.opts) ok = v === q.a; else { const n = parseMoney(v); if (isNaN(n)){ $('tFb').innerHTML = '<div class="fb fout">Typ een bedrag, bijvoorbeeld 3,25.</div>'; return; } ok = Math.abs(n - q.a) < 0.005; }
       done++; if (ok) good++; ST().rekenDone = (ST().rekenDone || 0) + 1; if (ok) ST().rekenGood = (ST().rekenGood || 0) + 1; studyPanel(); if (done % 5 === 0) saveNow();
       app().querySelectorAll('.opt').forEach(b => { b.disabled = true; if (b.dataset.v === q.a) b.classList.add('goed'); });
       if ($('tIn')){ $('tIn').disabled = true; $('tGo').disabled = true; }
-      $('tFb').innerHTML = `<div class="fb ${ok ? 'goed' : 'fout'}"><div class="head">${ok ? '✓ Goed!' : '✗ Niet goed.'}</div>${ok ? '' : `Goed is: <b>${q.opts ? esc(q.a) : eur(q.a)}</b>. `}${q.why || ''}</div><div class="row"><button class="btn" id="nx">Volgende som</button></div>`;
+      $('tFb').innerHTML = `<div class="fb ${ok ? 'goed' : 'fout'}"><div class="head">${ok ? '✓ Goed!' : '✗ Niet goed.'}</div>${ok ? '' : `Goed is: <b>${q.opts ? esc(q.a) : antw(q)}</b>. `}${q.why || ''}</div><div class="row"><button class="btn" id="nx">Volgende som</button></div>`;
       $('nx').onclick = ask; $('nx').focus();
     };
     if (q.opts) app().querySelectorAll('.opt').forEach(b => b.onclick = () => check(b.dataset.v));
@@ -2550,14 +2765,14 @@ function studyTest(){
     if (i >= qs.length) return done();
     const q = qs[i], inDeel = qs.filter(x => x.deel === q.deel), nr = inDeel.indexOf(q) + 1;
     $('studyBody').innerHTML = `<div class="card"><div class="moment">${DEEL[q.deel]} · vraag ${nr} van ${inDeel.length}</div><h2 style="margin-top:8px">${q.q}</h2>
-      ${q.opts ? `<div class="opts">${q.opts.map(o => `<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>` : `<input type="text" id="tIn" inputmode="decimal" autocomplete="off" placeholder="bijv. 3,25"><div class="row"><button class="btn" id="tGo">Controleer</button></div>`}
+      ${q.opts ? `<div class="opts">${q.opts.map(o => `<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>` : `<input type="text" id="tIn" inputmode="decimal" autocomplete="off" placeholder="${q.unit === '%' ? 'bijv. 12%' : 'bijv. 3,25'}"><div class="row"><button class="btn" id="tGo">Controleer</button></div>`}
       <div id="tFb"></div></div>`;
     const check = v => {
       let ok; if (q.opts) ok = v === q.a; else { const n = parseMoney(v); if (isNaN(n)){ $('tFb').innerHTML = '<div class="fb fout">Typ een bedrag, bijvoorbeeld 3,25.</div>'; return; } ok = Math.abs(n - q.a) < 0.005; }
       if (ok) sc[q.deel]++;
       app().querySelectorAll('.opt').forEach(b => { b.disabled = true; if (b.dataset.v === q.a) b.classList.add('goed'); });
       if ($('tIn')){ $('tIn').disabled = true; $('tGo').disabled = true; }
-      $('tFb').innerHTML = `<div class="fb ${ok ? 'goed' : 'fout'}"><div class="head">${ok ? '✓ Goed!' : '✗ Niet goed.'}</div>${ok ? '' : `Goed is: <b>${q.opts ? esc(q.a) : eur(q.a)}</b>. `}${q.why || ''}</div><div class="row"><button class="btn" id="nx">${i + 1 < qs.length ? (qs[i + 1].deel !== q.deel ? 'Naar ' + DEEL[qs[i + 1].deel] : 'Volgende vraag') : 'Naar deel 3 · Open vragen'}</button></div>`;
+      $('tFb').innerHTML = `<div class="fb ${ok ? 'goed' : 'fout'}"><div class="head">${ok ? '✓ Goed!' : '✗ Niet goed.'}</div>${ok ? '' : `Goed is: <b>${q.opts ? esc(q.a) : antw(q)}</b>. `}${q.why || ''}</div><div class="row"><button class="btn" id="nx">${i + 1 < qs.length ? (qs[i + 1].deel !== q.deel ? 'Naar ' + DEEL[qs[i + 1].deel] : 'Volgende vraag') : 'Naar deel 3 · Open vragen'}</button></div>`;
       $('nx').onclick = () => { i++; ask(); }; $('nx').focus();
     };
     if (q.opts) app().querySelectorAll('.opt').forEach(b => b.onclick = () => check(b.dataset.v));
