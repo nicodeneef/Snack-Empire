@@ -806,9 +806,9 @@ async function loadRanking(){
   if (!rows || !$('rankBox')) return;
   const top = rows.slice(0, 10), meI = rows.findIndex(r => r.me);
   const line = (r, i) => `<div class="rk ${r.me ? 'me' : ''}"><span class="rp">${i + 1}</span><span class="rn">${esc(r.name)}${r.me ? ' (jij)' : ''}</span><span class="rs">★ ${r.stars}</span><span class="small">${r.score} pt</span></div>`;
-  box.innerHTML = `<div class="card"><div class="banner">🏆 Ranglijst ${session.trial ? '(voorbeeld)' : 'klas ' + esc(session.student.class)} <small>sterren van dag 1 t/m 4</small></div>
+  box.innerHTML = `<div class="card"><div class="banner">🏆 Ranglijst ${session.trial ? '(voorbeeld)' : 'klas ' + esc(session.student.class)} <small>al je sterren bij elkaar</small></div>
     <div style="margin-top:10px">${top.map(line).join('')}${meI >= 10 ? '<div class="small" style="text-align:center">…</div>' + line(rows[meI], meI) : ''}</div>
-    <p class="small">Gelijk aantal sterren? Dan telt het totaal aantal punten. Speel een dag opnieuw om hoger te komen!</p></div>`;
+    <p class="small">Gelijk aantal sterren? Dan telt het totaal aantal punten. Speel iets opnieuw om hoger te komen!</p></div>`;
 }
 async function openMenu(){
   stopSpeak(); document.body.classList.remove('study-on');
@@ -3384,13 +3384,16 @@ function showTeacherLogin(){
     teacherPanel(teacher.classes[0]);
   };
 }
-function rekenCell(r){
-  if (!r || !r.n) return '<span class="small">nog niet gedaan</span>';
-  const T = [['noteren','noteren'],['afronden','afronden'],['saldo','saldo'],['procenten','procenten'],['gemiddelde','gemiddelde']];
-  const dots = T.map(([k, nm]) => { const t = (r.t || {})[k] || {}; const c = t.m ? '#22B45E' : t.n ? '#F2C230' : '#CFD8D2'; return `<span title="${nm}: ${t.n ? `${t.g || 0} van ${t.n} goed, level ${t.lv || 1}` : 'nog niet gedaan'}" style="display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid #14301F;background:${c};margin-right:3px;vertical-align:middle"></span>`; }).join('');
+const REKEN_T = { // onderwerpen van de Rekentrainer per level: [sleutel, naam]
+  1:[['noteren','noteren'],['afronden','afronden'],['saldo','saldo'],['procenten','procenten'],['gemiddelde','gemiddelde']],
+  2:[['maand','week en maand'],['rente','rente'],['lening','kosten van een lening'],['risico','eigen risico']] };
+function rekenCell(r, lv){
+  const T = REKEN_T[lv] || [], som = k => T.reduce((a, [id]) => a + ((((r || {}).t || {})[id] || {})[k] || 0), 0), n = som('n');
+  if (!n) return '<span class="small">—</span>';
+  const dots = T.map(([k, nm]) => { const t = (r.t || {})[k] || {}; const c = t.m ? '#22B45E' : t.n ? '#F2C230' : '#CFD8D2'; return `<span title="${nm}: ${t.n ? `${t.g || 0} van ${t.n} goed, stap ${t.lv || 1}` : 'nog niet gedaan'}" style="display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid #14301F;background:${c};margin-right:3px;vertical-align:middle"></span>`; }).join('');
   const d = r.last ? new Date(r.last) : null;
   const when = d ? d.toLocaleDateString('nl-NL', { day:'numeric', month:'short' }) + ' ' + d.toLocaleTimeString('nl-NL', { hour:'2-digit', minute:'2-digit' }) : '';
-  return `<span title="Laatst geoefend: ${when}"><b>${r.n}</b> sommen, ${Math.round(100 * (r.g || 0) / r.n)}% goed<br>${dots}</span>`;
+  return `<span title="Laatst geoefend: ${when}"><b>${n}</b> sommen, ${Math.round(100 * som('g') / n)}% goed<br>${dots}</span>`;
 }
 async function teacherPanel(cls, lv){
   app().innerHTML = `<div class="card"><h2>Laden…</h2></div>`;
@@ -3420,8 +3423,8 @@ async function teacherPanel(cls, lv){
       <p class="small">Zet elke week alleen de les van die week open. Een les die open staat, blijft open.</p>
       ${lessen.some(d => d.n % 5 === 0) ? `<div class="row"><button class="btn small" data-cp="${lv}">✏️ Checkpoint ${lv} nakijken en vrijgeven</button></div>` : ''}</div>
       <div class="card" style="overflow-x:auto"><h2>Voortgang · level ${lv} <span class="small">(${rows.length} leerlingen)</span></h2>
-      <table class="voort"><tr><th>Code</th><th>Naam</th>${speel.map(d => kop('Les ' + d.n, lesNaam(d.n))).join('')}${kop('Oefenen', 'oefencheckpoint')}${kop('Les ' + L.tot, 'checkpoint ' + lv)}${kop('Rekentrainer', 'alle levels')}<th>Pincode</th></tr>
-      ${rows.map(s => `<tr><td>${esc(s.code)}</td><td>${esc(s.name)}</td>${speel.map(d => `<td>${dayCell(s.state, d.n)}</td>`).join('')}<td>${oefen(s.state)}</td><td>${cpCel(s.state)}</td><td>${s.reken && s.reken.n ? rekenCell(s.reken) : streep}</td><td><button class="btn ghost small" data-pin="${s.id}" data-n="${esc(s.name)}">Nieuwe</button></td></tr>`).join('')}
+      <table class="voort"><tr><th>Code</th><th>Naam</th>${speel.map(d => kop('Les ' + d.n, lesNaam(d.n))).join('')}${kop('Oefenen', 'oefencheckpoint')}${kop('Les ' + L.tot, 'checkpoint ' + lv)}${kop('Rekentrainer', 'level ' + lv)}<th>Pincode</th></tr>
+      ${rows.map(s => `<tr><td>${esc(s.code)}</td><td>${esc(s.name)}</td>${speel.map(d => `<td>${dayCell(s.state, d.n)}</td>`).join('')}<td>${oefen(s.state)}</td><td>${cpCel(s.state)}</td><td>${rekenCell(s.reken, lv)}</td><td><button class="btn ghost small" data-pin="${s.id}" data-n="${esc(s.name)}">Nieuwe</button></td></tr>`).join('')}
       </table><p class="small">Bij een les zie je de sterren en de score (hoogstens 100). Een streepje betekent: nog niet gedaan.</p></div>
       <div class="row"><button class="btn ghost small" id="ververs">Vernieuwen</button><button class="btn ghost small" onclick="teacher=null;startTrial()">🎮 Spel uitproberen (proefmodus)</button><button class="btn ghost small" onclick="teacher=null;showLogin()">Uitloggen</button></div>`;
     $('ververs').onclick = () => teacherPanel(cls, lv);
