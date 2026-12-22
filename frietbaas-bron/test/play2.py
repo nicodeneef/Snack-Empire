@@ -1,0 +1,56 @@
+import asyncio
+from playwright.async_api import async_playwright
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+        pg=await b.new_page(viewport={'width':1100,'height':900})
+        errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
+        await pg.clock.install()
+        await pg.goto('file:///home/claude/frietbaas/build/frietbaas.html'); await pg.clock.run_for(500)
+        await pg.evaluate('startTrial()'); await pg.clock.run_for(500)
+        shots={'clock':0,'game':0,'trainer':0,'gameend':0}
+        for step in range(400):
+            txt=await pg.inner_text('#app')
+            if 'Dagrapport' in txt:
+                await pg.screenshot(path='e_end.png',full_page=True); break
+            await pg.clock.run_for(7000)
+            if await pg.query_selector('.av'):
+                await pg.click('.av'); await pg.click('#go'); continue
+            if await pg.query_selector('.game .bin'):
+                if not shots['game']: await pg.screenshot(path='e_game.png'); shots['game']=1
+                for i in range(70):
+                    if not await pg.query_selector('.game .bin'): break
+                    await pg.click('#bL'); await pg.clock.run_for(1000)
+                continue
+            if 'Ondertussen' in txt and not shots['clock']:
+                await pg.screenshot(path='e_clock.png'); shots['clock']=1
+            if 'Extra sterren' in txt and await pg.query_selector('#stop'):
+                if not shots['trainer']: await pg.screenshot(path='e_trainer.png'); shots['trainer']=1
+                for i in range(12):
+                    if await pg.query_selector('#tIn'):
+                        await pg.fill('#tIn','1,00'); await pg.click('#tGo')
+                    else:
+                        await pg.click('.opt')
+                    await pg.click('#nx')
+                await pg.click('#stop'); continue
+            if await pg.query_selector('#start'):
+                await pg.click('#start'); continue
+            if await pg.query_selector('#qIn'):
+                ans=await pg.evaluate('r2(run.received-run.spent)')
+                await pg.fill('#qIn',str(ans).replace('.',',')); await pg.click('#qGo'); await pg.click('#go'); continue
+            if await pg.query_selector('.board'):
+                for o in await pg.query_selector_all('.opt'):
+                    if (await o.inner_text()) in ('€ 2,50','€ 1,80','€ 3,-'): await o.click(); break
+                await pg.click('#pGo'); continue
+            opts=await pg.query_selector_all('.opt:not([disabled])')
+            if opts:
+                v=await pg.query_selector('.opt[data-v="a"]')
+                await (v or opts[0]).click(); await pg.clock.run_for(7000)
+                if await pg.query_selector('#go'): await pg.click('#go')
+                continue
+            if await pg.query_selector('#go'):
+                await pg.click('#go'); continue
+            print('stuck', step); await pg.screenshot(path='e_stuck.png'); break
+        print('errors',errs[:5]); print(await pg.evaluate('JSON.stringify(state.days[1])'))
+        await b.close()
+asyncio.run(main())
