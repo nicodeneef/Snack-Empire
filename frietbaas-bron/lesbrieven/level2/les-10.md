@@ -18,7 +18,7 @@
 
 - Elke leerling maakt het checkpoint één keer. Valt de laptop uit, dan gaat hij verder waar hij was.
 - Na het inleveren ziet de leerling meteen zijn score van deel 1 en 2, maar nog niet welke antwoorden goed waren.
-- Wie klaar is, gaat verder met de Rekentrainer (Teams-map 04).
+- Wie klaar is, gaat verder met de Rekentrainer (link in Teams, kanaal Algemeen).
 
 ## Nakijken (± 15 minuten per klas)
 
