@@ -289,6 +289,11 @@ table.cmp{border-collapse:collapse;width:100%;font-size:15px}table.cmp th,table.
 }
 
 /* level 2 */
+.fietsen{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin:16px 0}.fietsen i{font-style:normal;text-align:center;font-size:22px;line-height:1.35;border-radius:8px;background:var(--mint)}.fietsen i.weg{background:#FAD4D0}@media (max-width:560px){.fietsen{grid-template-columns:repeat(10,1fr)}.fietsen i{font-size:19px}}
+.bord{background:#F5E3B5;border:6px solid #5B3A1E;border-radius:14px;padding:18px;margin:16px auto 0;max-width:420px;text-align:center;font-family:'Lilita One',sans-serif;font-size:26px;line-height:1.25;color:var(--donker);transform:rotate(-1.5deg)}.bord span{display:block;color:var(--rood);font-size:34px;overflow-wrap:anywhere}
+.briefje{background:#fff;border:3px solid var(--donker);padding:18px 24px;margin:16px auto 0;max-width:320px;text-align:center;font-family:'Lilita One',sans-serif;font-size:26px;transform:rotate(2deg);box-shadow:0 6px 0 rgba(20,48,31,.18)}.briefje small{display:block;font:800 15px Nunito,sans-serif;margin-top:6px}
+.zaak{font-size:52px;line-height:1.1}.polis{background:#fff;border:3px solid var(--donker);border-radius:16px;padding:14px;text-align:left;display:grid;gap:8px}.polis .pk{font-family:'Lilita One',sans-serif;font-weight:400;font-size:21px}.pr{display:flex;gap:10px;align-items:center;text-align:left;background:var(--licht,#F1F9E8);border:2px solid var(--midden);border-radius:12px;padding:10px 12px;font:800 16px Nunito,sans-serif;color:var(--donker);min-height:46px}.pr em{font-style:normal;font-family:'Lilita One',sans-serif;font-weight:400;background:var(--donker);color:#fff;border-radius:50%;flex:0 0 26px;height:26px;display:grid;place-items:center;font-size:15px}.pr.goed,.btn.bd.goed{background:#C8F0D6;border-color:var(--knop);opacity:1;color:var(--donker)}.pr.fout,.btn.bd.fout{background:#FAD4D0;border-color:var(--rood);opacity:1;color:var(--donker)}
+.kleinl{display:block;font-size:11px;font-weight:700;line-height:1.35;margin-top:8px;color:var(--midden)}.cmp .mij{background:#FFF3C4}.cmp .mij .chip{display:inline-block;margin:6px 0 0;padding:2px 10px;font-size:13px}.bgr.nieuw{flex-wrap:nowrap}@media (max-width:560px){table.cmp.pech{font-size:13px}table.cmp.pech th,table.cmp.pech td{padding:7px 4px;white-space:normal}.cmp .mij .chip{padding:2px 7px}}
 .ads{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.ad{border:3px solid var(--donker);border-bottom-width:7px;border-radius:18px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--donker);font-weight:800;line-height:1.25;background:#FFF1B8}.ad1{background:#FFD9D9}.ad2{background:#D6ECFF}
 .ad .an{font-family:'Lilita One',sans-serif;font-weight:400;font-size:22px}.ad .as{background:var(--rood);color:#fff;border-radius:8px;padding:3px 10px;transform:rotate(-2deg);font-size:16px}.ad .am{font-size:18px}.ad small{font-size:13px;font-weight:700}.ad.goed{box-shadow:0 0 0 5px var(--knop)}.ad.fout{box-shadow:0 0 0 5px var(--rood)}.ad:disabled{cursor:default}
 .nietleen{border:2px solid var(--midden);background:#fff;color:var(--midden);border-radius:10px;font-weight:800;font-size:15px;padding:10px 16px;min-height:44px}.nietleen.goed{background:#C8F0D6;border-color:var(--knop)}
@@ -342,7 +347,8 @@ const PEOPLE = {
   jerry: {name:'Jerry (Consumentenbond)', img:P.jerry, c:'#22B45E', voice:'m'},
   ben:   {name:'Inspecteur Ben (NVWA)', img:P.ben, c:'#F2C230', voice:'m'},
   leon:  {name:'Leon (elektronicazaak)', img:P.leon, c:'#14301F', voice:'m'},
-  herman:{name:'Herman (SB-Spaarbank)', img:P.herman, c:'#1B6FB5', voice:'m'}
+  herman:{name:'Herman (SB-Spaarbank)', img:P.herman, c:'#1B6FB5', voice:'m'},
+  willeke:{name:'Willeke (Zeker Weten Verzekeringen)', img:P.willeke, c:'#7A3FA0', voice:'f'}
 };
 let sb = null;
 try { if (window.supabase) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch(e) { console.error(e); }
@@ -511,7 +517,9 @@ const scene = (() => {
     const sz = !l2 ? '' : { 6:'herfst', 7:'winter', 8:'kaal', 9:'lente' }[r ? d : Math.max(6, ...Object.keys(state.days).map(Number).filter(n => n >= 6 && n < 10 && state.days[n].done))] || 'herfst';
     if (d === 7) board = r.weekNr >= 2 ? ['MEGA-CEES-MENU!', 'NU € 9,50'] : ['PATAT € 2,60'];
     if (d === 8) board = ['GELD NODIG?', 'VRAAG CEES!'];
-    return { rij: !!(step && step.rij), l2, herfst: sz === 'herfst', winter: sz === 'winter', kaal: sz === 'kaal', friteuse: !!(state && state.friteuse && l2), meter: !!(state && state.hasSpaar && l2), plek: !!(state && state.l2 && l2), time, who, d, board, rain: d === 3 && time.d === 1, puddles: (d === 3 && time.d === 2) || sz === 'kaal', inspect: d === 4 && time.d >= 6,
+    if (d === 9) board = r.brief ? ['MEDEWERKER GEZOCHT'] : r.weekNr === 2 ? ['PATATVERZEKERING!', 'MAAR € 2,00'] : ['PATAT € 2,60'];
+    if (!r && l2 && state.bord) board = ['MEDEWERKER GEZOCHT'];
+    return { lente: sz === 'lente', tent: !!(state && state.partytent && l2), bord: !!(state && state.bord && l2), rij: !!(step && step.rij) || (!r && !!(state && state.partytent && l2)), l2, herfst: sz === 'herfst', winter: sz === 'winter', kaal: sz === 'kaal', friteuse: !!(state && state.friteuse && l2), meter: !!(state && state.hasSpaar && l2), plek: !!(state && state.l2 && l2), time, who, d, board, rain: d === 3 && time.d === 1, puddles: (d === 3 && time.d === 2) || sz === 'kaal', inspect: d === 4 && time.d >= 6,
       toKraam: who === 'cees' && step && step.t === 'choice' && !step.stay };
   }
   function skyFor(i){
@@ -529,7 +537,7 @@ const scene = (() => {
     clouds.forEach(c => { c.x += .08; if (c.x > W + 10) c.x = -c.w; const col = i.rain ? '#C9D3D8' : evening ? '#5B6E9E' : '#fff'; R(c.x, c.y, c.w, 5, col); R(c.x + 5, c.y - 3, c.w - 12, 4, col); });
     if (i.l2) R(0, 36, W, 20, i.winter ? '#E8F1F5' : '#8DB35C');
     for (let x = 0; x < W; x += 26){ if (i.kaal){ R(x + 10, 26, 2, 30, '#6B4A2E'); R(x + 5, 30, 6, 1, '#6B4A2E'); R(x + 4, 26, 1, 5, '#6B4A2E'); R(x + 12, 33, 6, 1, '#6B4A2E'); R(x + 18, 28, 1, 6, '#6B4A2E'); R(x + 8, 24, 1, 4, '#6B4A2E'); R(x + 14, 23, 1, 6, '#6B4A2E'); continue; }
-      const hk = i.winter ? ['#4F7A5E','#F7FBFD'] : i.herfst ? [['#B5651D','#D9822B'],['#C98A2B','#E3A93B'],['#A8452B','#C8602B']][(x / 26) % 3] : i.rain ? ['#356F42','#3F7A4B'] : ['#3E8E4E','#4E9A5C']; R(x, 30, 22, 14, hk[0]); R(x + 4, 25, 14, 6, hk[1]); }
+      const hk = i.winter ? ['#4F7A5E','#F7FBFD'] : i.herfst ? [['#B5651D','#D9822B'],['#C98A2B','#E3A93B'],['#A8452B','#C8602B']][(x / 26) % 3] : i.rain ? ['#356F42','#3F7A4B'] : ['#3E8E4E','#4E9A5C']; R(x, 30, 22, 14, hk[0]); R(x + 4, 25, 14, 6, hk[1]); if (i.lente){ [[2,33],[8,27],[14,31],[18,37],[6,38],[13,40],[10,34]].forEach(([a, b], q) => R(x + a, b, 2, 2, (q + x / 26) % 3 ? '#F7B8CF' : '#fff')); } }
     // school
     R(8, 14, 110, 42, '#B5553A'); for (let y = 16; y < 54; y += 4) for (let x = 8 + ((y / 4) % 2) * 4; x < 116; x += 8) R(x, y, 7, 3, '#C2643F');
     R(6, 10, 114, 5, '#6B2E1E'); R(30, 4, 66, 8, '#14301F'); TXT('GEMINI COLLEGE', 34, 4.5, '#A6D93B');
@@ -540,7 +548,16 @@ const scene = (() => {
     if (i.puddles || i.rain){ [[60, 70, 18], [170, 74, 24], [360, 68, 16]].forEach(([x, y, w]) => { R(x, y, w, 3, '#8FB8D8'); R(x + 3, y, w - 8, 1, '#CFE5F5'); }); }
     if (i.l2){ // jouw plek
       R(352, 52, 66, 12, i.winter ? '#F7FBFD' : '#6FB04E'); if (!i.winter) for (let x = 354; x < 416; x += 7) R(x, 51, 1, 2, '#4E8E3A');
-      if (i.plek){ R(362, 46, 3, 14, '#5B3A1E'); R(405, 46, 3, 14, '#5B3A1E'); R(353, 21, 64, 27, '#5B3A1E'); R(355, 23, 60, 23, '#F5E3B5');
+      if (i.lente) [[355,60,'#F2C230'],[361,56,'#E3171F'],[411,61,'#F7B8CF'],[414,56,'#F2C230'],[357,57,'#fff']].forEach(([a, b, c]) => { R(a, b + 2, 1, 2, '#4E8E3A'); R(a - 1, b, 3, 2, c); });
+      if (i.tent){ // je eigen partytent
+        R(356, 34, 3, 30, '#D9E2DC'); R(411, 34, 3, 30, '#D9E2DC'); R(359, 38, 52, 20, '#5B361C');
+        for (let k = 0; k < 6; k++) R(352 + k * 11, 28, 11, 9, k % 2 ? '#fff' : '#22B45E'); R(352, 37, 66, 2, '#14301F');
+        R(355, 14, 60, 13, '#14301F'); const nm = voornaam().toUpperCase(); let fs = 9; cx.font = fs + 'px "Lilita One", sans-serif'; while (cx.measureText(nm).width > 55 && fs > 4){ fs -= .5; cx.font = fs + 'px "Lilita One", sans-serif'; }
+        TXT(nm, 385 - cx.measureText(nm).width / 2, 16 + (9 - fs) / 2, '#A6D93B', fs);
+        R(357, 52, 56, 13, '#22B45E'); R(357, 52, 56, 2, '#4CC274'); cx.font = '7px "Lilita One", sans-serif'; TXT('VERSE PATAT', 385 - cx.measureText('VERSE PATAT').width / 2, 56, '#fff', 7);
+        R(376, 45, 18, 7, '#9AA3A8'); R(376, 45, 18, 1, '#C9D1D5'); R(379, 47, 3, 2, '#E3171F'); [0, 9].forEach(o => R(381 + o + Math.sin((t + o * 5) / 8) * 2, 43 - ((t + o * 3) % 24) / 3, 3, 3, 'rgba(255,255,255,.75)'));
+      }
+      else if (i.plek){ R(362, 46, 3, 14, '#5B3A1E'); R(405, 46, 3, 14, '#5B3A1E'); R(353, 21, 64, 27, '#5B3A1E'); R(355, 23, 60, 23, '#F5E3B5');
         const nm = voornaam().toUpperCase(); let fs = 8; cx.font = fs + 'px "Lilita One", sans-serif'; while (cx.measureText(nm).width > 57 && fs > 4){ fs -= .5; cx.font = fs + 'px "Lilita One", sans-serif'; }
         const mid = (tx, y, c, z) => { cx.font = z + 'px "Lilita One", sans-serif'; TXT(tx, 385 - cx.measureText(tx).width / 2, y, c, z); };
         mid('HIER KOMT', 24, '#14301F', 6); mid('DE KRAAM VAN', 30, '#14301F', 6); mid(nm, 37, '#C8201F', fs);
@@ -569,9 +586,13 @@ const scene = (() => {
       person(KX - 16, 58, { skin:'#C98E5C', hair:'#1A120C', shirt:'#22B45E' }, 0, { clip:true });
       person(KX + 96, 58, { skin:'#F2C9A0', hair:'#9AA0A6', shirt:'#F2C230' }, 0, { clip:true, cap:'#14301F' });
     }
+    if (i.bord){ R(KX - 66, 44, 3, 16, '#5B3A1E'); R(KX - 16, 44, 3, 16, '#5B3A1E'); R(KX - 72, 21, 64, 27, '#5B3A1E'); R(KX - 70, 23, 60, 23, '#F5E3B5');
+      const nm = voornaam().toUpperCase(); let fs = 8; const mid = (tx, y, c, z) => { cx.font = z + 'px "Lilita One", sans-serif'; TXT(tx, KX - 40 - cx.measureText(tx).width / 2, y, c, z); }; cx.font = fs + 'px "Lilita One", sans-serif'; while (cx.measureText(nm).width > 57 && fs > 4){ fs -= .5; cx.font = fs + 'px "Lilita One", sans-serif'; }
+      mid(nm, 24, '#C8201F', fs); mid('KAN BETER SPAREN', 33, '#14301F', 6); mid('DAN CEES', 39, '#14301F', 6); }
     // kinderen
-    if (i.rij) for (let q = 0; q < 6; q++) person(156 - q * 13, 60, { skin:AV_SKIN[(q * 2 + 1) % 6], hair:AV_HAIRC[(q * 3) % 4], shirt:AV_SHIRT[(q * 5 + 1) % 8], style:['kort','staart','krul','lang'][q % 4] }, Math.floor(t / 9 + q) % 4 === 0 ? 1 : 0);
-    kids.forEach((k, n) => { if (i.rij){ const d = 192 - n * 12 - k.x; if (Math.abs(d) > 1.5) k.x += Math.sign(d) * 1.6; person(k.x, 60, k, Math.abs(d) > 1.5 ? Math.floor(t / 4) : 0); return; } k.x += k.sp * k.dir; if (k.x > W - 10 || k.x < 2) k.dir *= -1; person(k.x, 58 + (n % 2) * 4, k, Math.floor(t / 6 + n)); });
+    if (i.rij && i.tent){ for (let q = 0; q < 6; q++) person(340 - q * 13, 62, { skin:AV_SKIN[(q * 2 + 1) % 6], hair:AV_HAIRC[(q * 3) % 4], shirt:AV_SHIRT[(q * 5 + 1) % 8], style:['kort','staart','krul','lang'][q % 4] }, Math.floor(t / 9 + q) % 4 === 0 ? 1 : 0); }
+    else if (i.rij) for (let q = 0; q < 6; q++) person(156 - q * 13, 60, { skin:AV_SKIN[(q * 2 + 1) % 6], hair:AV_HAIRC[(q * 3) % 4], shirt:AV_SHIRT[(q * 5 + 1) % 8], style:['kort','staart','krul','lang'][q % 4] }, Math.floor(t / 9 + q) % 4 === 0 ? 1 : 0);
+    kids.forEach((k, n) => { if (i.rij && !i.tent){ const d = 192 - n * 12 - k.x; if (Math.abs(d) > 1.5) k.x += Math.sign(d) * 1.6; person(k.x, 60, k, Math.abs(d) > 1.5 ? Math.floor(t / 4) : 0); return; } k.x += k.sp * k.dir; if (k.x > W - 10 || k.x < 2) k.dir *= -1; person(k.x, 58 + (n % 2) * 4, k, Math.floor(t / 6 + n)); });
     // Nadja
     if (i.who === 'nadja'){ if (!nVis){ nVis = true; nx = -16; } }
     const nT = i.who === 'nadja' ? Math.min(px - 14, 186) : -24;
@@ -583,6 +604,7 @@ const scene = (() => {
       if (!walking && (i.who === 'me')){ R(px + 2, 50, 4, 4, '#fff'); R(px + 3, 54, 1, 1, '#fff'); }
     }
     if (i.herfst) leaves.forEach(l => { l.y += l.s; l.x += Math.sin((t + l.x) / 14) * .5 - .15; if (l.y > 74){ l.y = 20; l.x = Math.random() * W; } R(l.x, l.y, 2, 2, l.c); });
+    if (i.lente) leaves.slice(0, 12).forEach(l => { l.y += l.s * .6; l.x += Math.sin((t + l.x) / 14) * .5 + .15; if (l.y > 74){ l.y = 24; l.x = Math.random() * W; } R(l.x, l.y, 2, 1, '#F7B8CF'); });
     if (i.winter) drops.slice(0, 46).forEach(dp => { dp.y += dp.s * .28; dp.x += Math.sin((t + dp.y * 3) / 20) * .35; if (dp.y > H){ dp.y = -3; dp.x = Math.random() * W; } R(dp.x, dp.y, 2, 2, '#fff'); });
     coins = coins.filter(c => c.k < 1); coins.forEach(c => { c.k += .06; if (c.k < 0) return; const x = c.x0 + (c.x1 - c.x0) * c.k, y = c.y0 + (c.y1 - c.y0) * c.k - Math.sin(c.k * Math.PI) * 26; R(x, y, 4, 4, '#14301F'); R(x + 1, y, 3, 3, '#F2C230'); });
     if (i.rain) drops.forEach(dp => { dp.y += dp.s * 2; dp.x -= .5; if (dp.y > H){ dp.y = -4; dp.x = Math.random() * W; } R(dp.x, dp.y, 1, 3, 'rgba(220,235,245,.8)'); });
@@ -760,7 +782,7 @@ const DAYS = [
   { n:6, title:'Waar blijft je geld?', par:'2.1 Jouw inkomsten en uitgaven' },
   { n:7, title:'Sparen of kopen?', par:'2.2 Met geld kun je meer' },
   { n:8, title:'Nu kopen, later betalen?', par:'2.3 Geld te kort?' },
-  { n:9, title:'Pech gehad?', par:'2.4 Voor alle zekerheid', soon:true },
+  { n:9, title:'Pech gehad?', par:'2.4 Voor alle zekerheid' },
   { n:10, title:'Checkpoint 2', par:'Heb jij level 2 begrepen?', soon:true }
 ];
 const LEVELS = [ { n:1, title:'Klant met zakgeld', van:1, tot:5, max:15 }, { n:2, title:'Sparen voor je kraam', van:6, tot:10, max:12 } ];
@@ -795,7 +817,7 @@ async function openMenu(){
   const opens = await Promise.all(DAYS.map(d => isOpen(d.n)));
   const built = {}; DAYS.forEach(d => built[d.n] = !d.soon);
   const lastL2 = Math.max(0, ...Object.keys(state.days).map(Number).filter(n => n >= 6 && state.days[n].done));
-  if (lastL2 && state.dayStart[lastL2 + 1]){ const e = state.dayStart[lastL2 + 1]; state.cash = e.cash; state.bank = e.bank; state.spaar = e.spaar || 0; state.hasSpaar = !!e.hasSpaar; state.friteuse = !!e.friteuse; state.schuld = e.schuld || 0; }
+  if (lastL2 && state.dayStart[lastL2 + 1]){ const e = state.dayStart[lastL2 + 1]; state.cash = e.cash; state.bank = e.bank; state.spaar = e.spaar || 0; state.hasSpaar = !!e.hasSpaar; state.friteuse = !!e.friteuse; state.schuld = e.schuld || 0; state.partytent = !!e.partytent; state.bord = !!e.partytent; state.opa = e.opa || 0; }
   const l2open = opens[5];
   run = null; updateMeters(); scene.show(true); notes.show(true); notes.render();
   const recs = state.records || {};
@@ -849,7 +871,7 @@ function startDay(n){
   if (n >= 6 && !state.dayStart[n]) state.dayStart[n] = startL2(n);
   if (!state.dayStart[n]) state.dayStart[n] = { cash: state.cash, bank: state.bank, happy: 50, hasBank: state.hasBank };
   const s0 = state.dayStart[n];
-  state.cash = s0.cash; state.bank = s0.bank; state.spaar = s0.spaar || 0; state.hasSpaar = !!s0.hasSpaar; if (n >= 6){ state.friteuse = !!s0.friteuse; state.schuld = s0.schuld || 0; } state.happy = s0.happy; state.hasBank = s0.hasBank || n >= 2;
+  state.cash = s0.cash; state.bank = s0.bank; state.spaar = s0.spaar || 0; state.hasSpaar = !!s0.hasSpaar; if (n >= 6){ state.friteuse = !!s0.friteuse; state.schuld = s0.schuld || 0; state.partytent = !!s0.partytent; state.bord = !!s0.partytent; state.opa = s0.opa || 0; } state.happy = s0.happy; state.hasBank = s0.hasBank || n >= 2;
   const steps = def.steps();
   if (n > 1 && n !== 6 && STORY[n - 1]) steps.unshift({ t:'prevstory' });
   if (STORY[n]){ const ti = steps.findIndex(x => x.t === 'trainer'); steps.splice(ti < 0 ? steps.length : ti, 0, { t:'story' }); }
@@ -949,7 +971,7 @@ const STEP = {
         const opts = s.keep ? s.options : shuffle(s.options);
         body = `<div class="opts">${opts.map(o => `<button class="opt" data-v="${esc(o.v)}">${o.l}</button>`).join('')}</div>`;
       }
-      app().innerHTML = `${progressBar()}<div class="card"><div class="moment">${s.practice ? (s.moment || 'Reken mee') : 'Vraag ' + s.nr}</div>${sayHtml(s.who || 'neef', qText)}${body}<div id="qFb" role="status"></div></div>`;
+      app().innerHTML = `${progressBar()}<div class="card"><div class="moment">${s.practice ? (s.moment || 'Reken mee') : 'Vraag ' + s.nr}</div>${sayHtml(s.who || 'neef', qText)}${s.html ? txt(s.html) : ''}${body}<div id="qFb" role="status"></div></div>`;
       if (s.kind === 'num'){
         $('qIn').focus();
         $('qIn').addEventListener('keydown', e => { if (e.key === 'Enter') check($('qIn').value); });
@@ -1037,7 +1059,7 @@ function finishDay(){
     story: run.storyHtml || prev.story, flags: run.storyFlags || prev.flags, bestQuiz: Math.max(run.quiz.points, prev.bestQuiz || 0), bonus: Math.max(run.bonus || 0, prev.bonus || 0), games: run.games || prev.games || [], last:{ score, stars, quiz:run.quiz.points, happy:Math.round(state.happy), left:r2(left), keuzes:run.log }, plays:(prev.plays || 0) + 1 };
   // startstand van de volgende dag = eindstand van deze dag (alleen als die dag nog niet gespeeld is of dit de laatst gespeelde dag is)
   const next = d + 1;
-  if (!state.days[next]) state.dayStart[next] = { cash: state.cash, bank: state.bank, spaar: state.spaar || 0, hasSpaar: !!state.hasSpaar, friteuse: !!state.friteuse, schuld: state.schuld || 0, happy: 50, hasBank: state.hasBank };
+  if (!state.days[next]) state.dayStart[next] = { cash: state.cash, bank: state.bank, spaar: state.spaar || 0, hasSpaar: !!state.hasSpaar, friteuse: !!state.friteuse, schuld: state.schuld || 0, partytent: !!state.partytent, opa: state.opa || 0, happy: 50, hasBank: state.hasBank };
   saveNow(); updateMeters();
   const learned = (run.learned || []).map(w => `<span class="chip">${w}</span>`).join('');
   scene.show(false); notes.show(false);
@@ -1053,12 +1075,12 @@ function finishDay(){
     <div class="card"><div class="tiles">
       <div class="tile"><div class="l">Vragen</div><div class="v">${run.quiz.points}/${run.quiz.max}</div></div>
       ${run.lees ? `<div class="tile"><div class="l">Leesvragen</div><div class="v">${run.lees.good}/${run.lees.max}</div></div>` : ''}
-      ${run.flags.goal ? `<div class="tile geld"><div class="l">Gespaard</div><div class="v">${eur(Math.max(0, run.flags.saved || 0))}</div><div class="small">doel: ${eur(run.flags.goal)}</div></div>` : ''}<div class="tile ${d >= 6 ? 'geld' : ''}"><div class="l">${d >= 6 ? 'Voor je kraam' : 'Geld over'}</div><div class="v">${eur(d >= 6 ? waarde() : left)}</div></div>
+      ${run.flags.goal ? `<div class="tile geld"><div class="l">Gespaard</div><div class="v">${eur(Math.max(0, run.flags.saved || 0))}</div><div class="small">doel: ${eur(run.flags.goal)}</div></div>` : ''}<div class="tile ${d >= 6 ? 'geld' : ''}"><div class="l">${d >= 6 ? 'Voor je kraam' : 'Geld over'}</div><div class="v">${eur(d >= 6 ? Math.max(0, waarde()) : left)}</div></div>
       <div class="tile"><div class="l">Blijheid</div><div class="v">${Math.round(state.happy)}</div></div>
       <div class="tile"><div class="l">Score</div><div class="v">${score}</div></div>
       ${run.bonus ? `<div class="tile"><div class="l">Extra sterren</div><div class="v" style="color:var(--geel)">${'★'.repeat(run.bonus)}</div></div>` : ''}
     </div>
-    ${(run.games || []).length ? `<h2 style="margin-top:18px">Minigames</h2><div class="tiles">${run.games.map(g => `<div class="tile"><div class="l">${esc({d1_consprod:'Consument of producent', d1_tekoop:'Te koop?', d1_kassa:'Kassa-check', d2_ruilmiddel:'Goed ruilmiddel?', d2_wissel:'Wisselgeld', d2_chartaal:'Chartaal of giraal?', d3_basis:'Basis of overig?', d3_goeddienst:'Goed of dienst?', d3_gebruik:'Gebruik of verbruik?', d4_info:'Betrouwbaar?', d4_deugdelijk:'Deugdelijk?', d4_bond:'Bond of NVWA?', d6_soort:'Welke uitgave?', d6_balans:'Duel: begroting in balans', d7_reden:'Waarom spaar je?', d7_red:'Duel: red je spaargeld', d8_los:'Aflossing of rente?', d8_jager:'Duel: de leningjager'}[g.key] || g.key)}</div><div class="v">${g.score}</div></div>`).join('')}</div>` : ''}
+    ${(run.games || []).length ? `<h2 style="margin-top:18px">Minigames</h2><div class="tiles">${run.games.map(g => `<div class="tile"><div class="l">${esc({d1_consprod:'Consument of producent', d1_tekoop:'Te koop?', d1_kassa:'Kassa-check', d2_ruilmiddel:'Goed ruilmiddel?', d2_wissel:'Wisselgeld', d2_chartaal:'Chartaal of giraal?', d3_basis:'Basis of overig?', d3_goeddienst:'Goed of dienst?', d3_gebruik:'Gebruik of verbruik?', d4_info:'Betrouwbaar?', d4_deugdelijk:'Deugdelijk?', d4_bond:'Bond of NVWA?', d6_soort:'Welke uitgave?', d6_balans:'Duel: begroting in balans', d7_reden:'Waarom spaar je?', d7_red:'Duel: red je spaargeld', d8_los:'Aflossing of rente?', d8_jager:'Duel: de leningjager', d9_plicht:'Verplicht of vrijwillig?', d9_polis:'Duel: de kleine lettertjes'}[g.key] || g.key)}</div><div class="v">${g.score}</div></div>`).join('')}</div>` : ''}
     </div>
     <div class="card"><h2>Dit heb je ${d > 5 ? 'deze les' : 'vandaag'} geleerd</h2><div class="chips">${learned}</div>${def.after ? `<p style="font-weight:700;margin-top:14px">${def.after}</p>` : ''}</div>
     <div class="row"><button class="btn" id="go">Naar het menu</button><button class="btn ghost" id="again">${Hoofd(lesNaam(d))} opnieuw spelen</button></div>`;
@@ -1917,9 +1939,9 @@ STEP.prevstory = function(){
 const SPAARDOEL = 100, MAANDGELD = 32.50;
 const voornaam = () => session.trial || !session.student ? 'Proefspeler' : session.student.name.split(' ')[0];
 const totaal = () => r2(state.cash + state.bank + (state.spaar || 0));
-const waarde = () => r2(totaal() + (state.friteuse ? 45 : 0) - (state.schuld || 0));
+const waarde = () => r2(totaal() + (state.friteuse ? 45 : 0) + (state.partytent ? 55 : 0) - (state.schuld || 0) - (state.opa || 0));
 const goalBar = {
-  html(){ const v = waarde(), p = clamp(v / SPAARDOEL * 100, 0, 100); return `<div class="gb" role="img" aria-label="Spaardoel: ${eur(v)} van ${eur(SPAARDOEL)}"><i style="width:${p}%"></i><span>${state.friteuse ? '🍟' : '🐷'} ${eur(v)} van ${eur(SPAARDOEL)}${state.schuld ? ` · lening ${eur(state.schuld)}` : ''}</span></div>`; },
+  html(){ const v = Math.max(0, waarde()), p = clamp(v / SPAARDOEL * 100, 0, 100); return `<div class="gb" role="img" aria-label="Spaardoel: ${eur(v)} van ${eur(SPAARDOEL)}"><i style="width:${p}%"></i><span>${state.friteuse ? '🍟' : '🐷'} ${eur(v)} van ${eur(SPAARDOEL)}${state.schuld || state.opa ? ` · lening ${eur(r2((state.schuld || 0) + (state.opa || 0)))}` : ''}</span></div>`; },
   update(){ const e = $('goal'); if (e && !e.classList.contains('hidden') && state) e.innerHTML = this.html(); },
   show(v){ const e = $('goal'); if (!e) return; const on = !!(v && state && state.l2 && (!run || run.day >= 6)); e.classList.toggle('hidden', !on); if (on) this.update(); }
 };
@@ -1974,18 +1996,21 @@ STEP.month = function(s){
 
 // eigen maandbegroting maken
 function maakBegroting(tekst, leukTip, o = {}){
-  const st = 2.5, inkomen = MAANDGELD, vast = o.vast || 7.5, v = { eten:5, leuk:0, sparen:0, ...(o.start || {}) }, min = { eten:5, leuk:0, sparen:5 }, s0 = { ...v }, was = k => !o.vorig ? '' : k === 'sparen' && o.bij ? `vorige maand ${eur(s0[k] - o.bij)} + cadeau ${eur(o.bij)}` : `vorige maand ${eur(s0[k])}`, keys = ['eten', 'leuk', 'sparen'];
+  const st = 2.5, inkomen = MAANDGELD, vast = o.vast || 7.5, premie9 = o.premie || 0, v = { eten:5, leuk:0, sparen:0, ...(o.start || {}) }, min = { eten:5, leuk:0, sparen:5 }, s0 = { ...v }, was = k => !o.vorig ? '' : k === 'sparen' && o.bij ? `vorige maand ${eur(s0[k] - o.bij)} + cadeau ${eur(o.bij)}` : `vorige maand ${eur(s0[k])}`, keys = ['eten', 'leuk', 'sparen'];
+  if (o.rest) keys.pop();
   if (o.cadeau){ v.cadeau = min.cadeau = 2.5; keys.push('cadeau'); }
   const rij = (k, l, sub) => `<div class="bgr"><span><b>${l}</b><span class="small">${sub}</span></span><span class="stp"><button class="btn small" data-k="${k}" data-d="-1" aria-label="${l} minder">−</button><b id="v_${k}">${eur(v[k])}</b><button class="btn small" data-k="${k}" data-d="1" aria-label="${l} meer">+</button></span></div>`;
-  const over = () => r2(inkomen - vast - keys.reduce((t, k) => t + v[k], 0));
+  const over = () => r2(inkomen - vast - premie9 - keys.reduce((t, k) => t + v[k], 0));
   app().innerHTML = `${progressBar()}<div class="card"><div class="moment">Jouw begroting voor deze maand</div>
-    ${sayHtml('neef', typeof tekst === 'string' ? tekst + (o.start ? '' : ' "Nog te verdelen" moet precies € 0,00 zijn.') : 'Verdeel je geld. Alles moet een plek krijgen: "nog te verdelen" moet precies € 0,00 zijn. Zet minstens € 5,00 bij sparen. Dat bedrag wordt jouw doel voor deze maand!')}
+    ${sayHtml('neef', typeof tekst === 'string' ? tekst + (o.start || o.rest ? '' : ' "Nog te verdelen" moet precies € 0,00 zijn.') : 'Verdeel je geld. Alles moet een plek krijgen: "nog te verdelen" moet precies € 0,00 zijn. Zet minstens € 5,00 bij sparen. Dat bedrag wordt jouw doel voor deze maand!')}
     <div class="bg2"><div class="bgk">Inkomsten</div><div class="bgr"><span><b>Zakgeld</b></span><b>${eur(inkomen)}</b></div>
-      <div class="bgk">Uitgaven</div><div class="bgr"><span><b>Telefoonabonnement</b><span class="small">vaste last${o.vast ? ' · was € 7,50' : ''}</span></span><b>${eur(vast)}</b></div>
-      ${rij('eten', 'Eten en drinken op school', was('eten') || 'minstens € 5,00')}${rij('leuk', 'Leuke dingen', was('leuk') || leukTip || 'mag ook € 0,00 zijn')}${o.cadeau ? rij('cadeau', 'Cadeau voor Nadja', 'incidentele uitgave · minstens € 2,50') : ''}${rij('sparen', 'Sparen', was('sparen') || 'voor je startpakket')}
-      <div class="bgr tot"><span><b id="bgL">Nog te verdelen</b></span><b id="bgO"></b></div></div>
+      <div class="bgk">Uitgaven</div><div class="bgr"><span><b>Telefoonabonnement</b><span class="small">vaste last${o.start ? ' · was € 7,50' : ''}</span></span><b>${eur(vast)}</b></div>${premie9 ? `<div class="bgr nieuw"><span><b>Premie fietsverzekering</b><span class="small">nieuwe vaste last</span></span><b>${eur(premie9)}</b></div>` : ''}
+      ${rij('eten', 'Eten en drinken op school', was('eten') || 'minstens € 5,00')}${rij('leuk', 'Leuke dingen', was('leuk') || leukTip || 'mag ook € 0,00 zijn')}${o.cadeau ? rij('cadeau', 'Cadeau voor Nadja', 'incidentele uitgave · minstens € 2,50') : ''}${o.rest ? '' : rij('sparen', 'Sparen', was('sparen') || 'voor je startpakket')}
+      <div class="bgr tot"><span><b id="bgL">Nog te verdelen</b>${o.rest ? '<span class="small">wat overblijft</span>' : ''}</span><b id="bgO"></b></div></div>
     <div id="bgM" role="status"></div><div class="row"><button class="btn" id="go">Dit is mijn begroting</button></div></div>`;
-  const upd = () => { const o = over(); keys.forEach(k => $('v_' + k).textContent = eur(v[k])); $('bgL').textContent = o < 0 ? 'Tekort' : 'Nog te verdelen'; $('bgO').textContent = eur(Math.abs(o)); $('bgO').style.color = o ? 'var(--rood)' : 'var(--knop)'; $('go').disabled = o !== 0 || v.sparen < min.sparen;
+  const upd = o.rest ? () => { v.sparen = over(); keys.forEach(k => $('v_' + k).textContent = eur(v[k])); $('bgL').textContent = 'Sparen'; $('bgO').textContent = eur(v.sparen); $('bgO').style.color = 'var(--knop)';
+    app().querySelectorAll('[data-k]').forEach(b => { b.disabled = +b.dataset.d < 0 ? v[b.dataset.k] <= min[b.dataset.k] : v.sparen - st < min.sparen; }); }
+  : () => { const o = over(); keys.forEach(k => $('v_' + k).textContent = eur(v[k])); $('bgL').textContent = o < 0 ? 'Tekort' : 'Nog te verdelen'; $('bgO').textContent = eur(Math.abs(o)); $('bgO').style.color = o ? 'var(--rood)' : 'var(--knop)'; $('go').disabled = o !== 0 || v.sparen < min.sparen;
     app().querySelectorAll('[data-k]').forEach(b => { const k = b.dataset.k; b.disabled = +b.dataset.d < 0 ? v[k] <= (k === 'sparen' ? 0 : min[k]) : o < st; });
     $('bgM').innerHTML = o === 0 && v.sparen < 5 ? '<div class="fb fout">Zet minstens € 5,00 bij sparen. Haal ergens anders iets weg.</div>' : ''; };
   app().querySelectorAll('[data-k]').forEach(b => b.onclick = () => { v[b.dataset.k] = r2(v[b.dataset.k] + st * +b.dataset.d); upd(); });
@@ -2617,8 +2642,236 @@ STORY[8] = (f, n) => ({
     { q:'Hoe betaalde jij de friteuse?', o:['Helemaal van mijn eigen spaargeld','Met een deel geleend geld van Karin','Met het geld van Cees'], a: f.lening ? 'Met een deel geleend geld van Karin' : 'Helemaal van mijn eigen spaargeld' } ]
 });
 
+// ===================== LEVEL 2, MAAND 4 (dag 9) =====================
+const FIETS = 60, EIGEN = 15, PAKKET = 55;
+const premie = f => f.verzER ? 4 : f.verzVol ? 7 : 0;
+const verzekerd = f => !!(f.verzER || f.verzVol);
+const PREMIES = [['t/m € 50', 5, 3], ['t/m € 100', 7, 4], ['t/m € 250', 11, 7]];
+const premieTabel = () => `<div style="overflow-x:auto"><table class="cmp" style="margin-top:14px"><tr><th>Waarde van je fiets</th><th>Zonder eigen risico</th><th>Met € 15,00 eigen risico</th></tr>${PREMIES.map(p => `<tr><td>${p[0].replace('€ ', '€\u00a0')}</td><td>${eur(p[1])}</td><td>${eur(p[2])}</td></tr>`).join('')}</table></div><p class="small">Premie per maand, verzekerd tegen diefstal.</p>`;
+const pechTabel = (f, gestolen) => { const k = [['Met eigen risico', 4, 45, 'verzER'], ['Zonder eigen risico', 7, 60, 'verzVol'], ['Niet verzekerd', 0, 0, '']], mij = f.verzER ? 0 : f.verzVol ? 1 : 2, cel = (t, i) => `<td${i === mij ? ' class="mij"' : ''}>${t}</td>`;
+  return `<div style="overflow-x:auto"><table class="cmp pech" style="margin-top:14px"><tr><th></th>${k.map((x, i) => `<th${i === mij ? ' class="mij"' : ''}>${x[0]}${i === mij ? '<br><span class="chip">jij</span>' : ''}</th>`).join('')}</tr>
+    ${gestolen ? `<tr><td>Andere fiets</td>${k.map((x, i) => cel(eur(FIETS), i)).join('')}</tr><tr><td>Verzekeraar betaalt</td>${k.map((x, i) => cel(x[2] ? '− ' + eur(x[2]) : eur(0), i)).join('')}</tr>` : `<tr><td>Andere fiets</td>${k.map((x, i) => cel('niet nodig', i)).join('')}</tr>`}
+    <tr><td>Premie</td>${k.map((x, i) => cel((gestolen && x[1] ? '+ ' : '') + eur(x[1]), i)).join('')}</tr><tr><td><b>Jij betaalt</b></td>${k.map((x, i) => cel(`<b>${eur((gestolen ? FIETS - x[2] : 0) + x[1])}</b>`, i)).join('')}</tr></table></div>`; };
+
+// andere fiets kopen: de verzekeraar betaalt een deel, Karin schiet zo nodig voor
+function andereFiets(){
+  const f = run.flags, uit = f.verzER ? FIETS - EIGEN : f.verzVol ? FIETS : 0; let voor = 0;
+  if (uit) addMoney('bank', uit, true);
+  const kort = r2(FIETS - totaal()); if (kort > 0){ voor = Math.ceil(kort * 2 - .001) / 2; addMoney('bank', voor, true); state.schuld = r2((state.schuld || 0) + voor); }
+  betaal(FIETS, ['bank', 'cash', 'spaar']); f.pech = FIETS - uit; f.voor = voor; updateMeters();
+  STEP.say({ t:'say', who:'karin', moment:'Week 3 · woensdagmiddag, bij de fietsenmaker', text: f.verzVol ? 'Zeker Weten Verzekeringen betaalt € 60,00. Precies genoeg voor deze tweedehands fiets. Jij hoeft niets bij te betalen!'
+    : f.verzER ? 'Zeker Weten Verzekeringen betaalt € 45,00. Deze tweedehands fiets kost € 60,00. Het <b>eigen risico</b> betaal je zelf: € 15,00.'
+    : `Deze tweedehands fiets kost € 60,00. Je was niet verzekerd. Dus je betaalt hem helemaal zelf.${voor ? ` Je komt geld tekort. Ik schiet ${eur(voor)} voor, zonder rente. Dat betaal je me later terug.` : ''}` });
+}
+// honderd fietsen: waarom kan een verzekeraar betalen?
+STEP.honderd = function(s){
+  app().innerHTML = `${progressBar()}<div class="card"><div class="moment">Honderd fietsen</div>${sayHtml('willeke', 'Hoe kan een verzekeraar al die schade betalen? Kijk maar. Honderd mensen verzekeren hun fiets, met eigen risico. Ze betalen allemaal € 4,00 premie.')}
+    <div class="fietsen" id="fts">${Array.from({ length:100 }, () => '<i>🚲</i>').join('')}</div>
+    <div class="tiles"><div class="tile geld"><div class="l">Premie binnen</div><div class="v">${eur(400)}</div><div class="small">100 × € 4,00</div></div><div class="tile"><div class="l">Gestolen</div><div class="v" id="fN">0</div></div><div class="tile"><div class="l">Schade betaald</div><div class="v" id="fS">${eur(0)}</div><div class="small">per fiets € 45,00</div></div></div>
+    <div id="fT" role="status"></div><div class="row"><button class="btn" id="maand">Er gaat een maand voorbij…</button><button class="btn hidden" id="go">Verder</button></div></div>`;
+  $('maand').onclick = () => { $('maand').disabled = true; const el = [...$('fts').children], w = shuffle(el).slice(0, 5); let n = 0;
+    const iv = setInterval(() => { if (!$('fts')) return clearInterval(iv); w[n].textContent = '❌'; w[n].className = 'weg'; n++; $('fN').textContent = n; $('fS').textContent = eur(n * 45);
+      if (n >= 5){ clearInterval(iv); $('maand').classList.add('hidden'); $('fT').innerHTML = '<div class="fb goed">Vijf mensen hebben pech. Zij krijgen elk € 45,00. De andere 95 mensen krijgen niets terug. Zij hebben betaald voor <b>zekerheid</b>.</div>'; $('go').classList.remove('hidden'); $('go').focus(); } }, 700); };
+  $('go').onclick = nextStep;
+};
+// schuld bij Karin afbetalen
+function klaarMetKarin(){
+  const s = state.schuld, b = r2(Math.min(s, totaal())); if (b > 0) betaal(b, ['bank', 'cash', 'spaar']); state.schuld = r2(s - b); run.flags.terug = b; updateMeters();
+  STEP.say({ t:'say', who:'karin', moment:'Week 4 · donderdagavond', text: state.schuld > 0 ? `Je moest me nog ${eur(s)} terugbetalen. Je hebt ${eur(b)}, dus dat neem ik aan. De laatste ${eur(state.schuld)} komt later wel. Wie weet verdien jij binnenkort je eigen geld!` : `Je laatste ${eur(s)}, precies op tijd. Je hebt geen schuld meer bij mij. Netjes hoor!` });
+}
+function koopPakket(){
+  const kort = r2(PAKKET - totaal()), leen = kort > 0 ? Math.ceil(kort * 2 - .001) / 2 : 0;
+  if (leen){ addMoney('bank', leen, true); state.opa = leen; }
+  betaal(PAKKET); state.partytent = true; run.flags.opa = leen; updateMeters(); goalBar.show(true); scene.coins('plek');
+}
+function pakketKeuze(){
+  const vrij = totaal(), genoeg = vrij >= PAKKET - .001, leen = genoeg ? 0 : Math.ceil(r2(PAKKET - vrij) * 2 - .001) / 2;
+  STEP.choice({ t:'choice', who:'me', moment:'Week 4 · zaterdagochtend', text:`Vandaag koop ik de rest van mijn startpakket! Een partytent van € 35,00 en bakjes en sausflessen van € 20,00. Samen € 55,00. Ik heb zelf ${eur(vrij)}.${genoeg ? ' Dat is genoeg!' : ''}`, options:[
+    genoeg ? { label:'Alles zelf betalen', happy:12, flag:'zelf', effect: koopPakket, reply:{ who:'karin', text:'Een heel startpakket, zelf bij elkaar gespaard. Dat doet niet iedereen je na!' } }
+      : { label:`${eur(leen)} lenen van de opa van Nadja, zonder rente`, happy:8, flag:'opaleen', effect: koopPakket, reply:{ who:'nadja', text:`Opa vindt het geweldig! Je krijgt ${eur(leen)} van hem te leen. "Betaal maar terug als je je eerste geld verdient," zei hij.` } },
+    { label:'De oude tent van Cees huren voor € 5,00', flag:'ceestent', reply:{ who:'cees', text:'Een prachtige tent! Er zit maar één gat in het dak. En nog één. Zie het als extra frisse lucht!' } } ] });
+}
+
+// ===================== DUEL: DE KLEINE LETTERTJES =====================
+DUELS[9] = 'De kleine lettertjes';
+const POLIS = {
+  cees:{ n:'Patatverzekering van Cees', r:['Verzekerd: patat die nat wordt door regen','Niet verzekerd: patat die valt','Niet verzekerd: patat die koud wordt','Eigen risico: € 2,50'] },
+  zeker:{ n:'Fietsverzekering van Zeker Weten', r:['Niet verzekerd: beschadiging en lekke banden','Eigen risico: € 15,00','Verzekerd: diefstal, als de fiets op slot stond','Niet verzekerd: spullen in je fietstas'] }
+};
+const ZAKEN = [
+  { e:'🍟💥', p:'cees', t:'Je patat van € 2,60 valt op de grond.', r:1, b:0, o:[0, 0.1, 2.6], w:'Regel 2 gaat over patat die valt. Dat is <b>niet verzekerd</b>.', u:'Niet verzekerd? Dan betaalt de verzekeraar niets.' },
+  { e:'🚲🔓', p:'zeker', t:'Een fiets van € 60,00 is gestolen. Hij stond <b>niet</b> op slot.', r:2, b:0, o:[0, 45, 60], w:'Regel 3 gaat over diefstal. De fiets moest op slot staan, maar dat was niet zo. Dus: <b>niet verzekerd</b>.', u:'Niet verzekerd? Dan betaalt de verzekeraar niets.' },
+  { e:'🛞🔧', p:'zeker', t:'Je band is lek. Laten plakken kost € 8,00.', r:0, b:0, o:[0, 8, 15], w:'Regel 1 gaat over lekke banden. Dat is <b>niet verzekerd</b>.', u:'Niet verzekerd? Dan betaalt de verzekeraar niets.' },
+  { e:'🍟🌧️', p:'cees', t:'Je patat van € 2,60 wordt nat door de regen.', r:0, b:0.1, o:[0.1, 2.5, 2.6], w:'Regel 1 gaat over patat die nat wordt. Dat is <b>wel verzekerd</b>!', u:'Er is een eigen risico van € 2,50 (regel 4). Dat betaal je zelf. € 2,60 − € 2,50 = € 0,10. Tien cent! En de verzekering kostte € 2,00…' },
+  { e:'🚲🔒', p:'zeker', t:'Een fiets van € 60,00 is gestolen. Hij stond op slot.', r:2, b:45, o:[15, 45, 60], w:'Regel 3 gaat over diefstal. De fiets stond op slot. Dus: <b>wel verzekerd</b>!', u:'Er is een eigen risico van € 15,00 (regel 2). Dat betaal je zelf. € 60,00 − € 15,00 = € 45,00.' }
+];
+STEP.polis = function(s){
+  app().innerHTML = `${progressBar()}<div class="card"><div class="moment">Duel met Cees</div>${sayHtml('cees', 'Niemand leest de kleine lettertjes. Daar verdien ik juist aan! Wedden dat jij ze ook niet begrijpt?')}
+    <p style="margin-top:14px"><b>Zo werkt het:</b> jij bent detective. Iemand heeft schade en wil geld van de verzekering. Zoek in de <b>polisvoorwaarden</b> de regel waarin staat of de schade verzekerd is. Kies daarna hoeveel de verzekeraar betaalt. Er is geen klok: lees goed!</p>
+    <div class="row"><button class="btn" id="start">Start het duel</button></div></div>`;
+  readDelay('start', 'x '.repeat(25));
+  const play = () => {
+    stopSpeak(); let r = 0, pts = 0;
+    const round = () => {
+      const Z = ZAKEN[r], P0 = POLIS[Z.p];
+      app().innerHTML = `<div class="game"><div class="stat"><span>Zaak ${r + 1}/${ZAKEN.length}</span><span>${esc(voornaam())} ${pts} – ${r * 20 - pts} Cees</span></div>
+        <div class="zaak">${Z.e}</div><h2>${Z.t}</h2><p style="font-weight:800;margin:0 0 10px">🔍 Is deze schade verzekerd? Tik de regel aan waarin dat staat.</p>
+        <div class="polis"><b class="pk">${P0.n}</b><span class="small">Polisvoorwaarden</span>${P0.r.map((x, i) => `<button class="pr" data-i="${i}"><em>${i + 1}</em>${nb(x)}</button>`).join('')}</div><div id="pF"></div></div>`;
+      app().querySelectorAll('.pr').forEach(b => b.onclick = () => {
+        const ok = +b.dataset.i === Z.r; if (ok) pts += 10;
+        app().querySelectorAll('.pr').forEach(x => { x.disabled = true; if (+x.dataset.i === Z.r) x.classList.add('goed'); }); if (!ok) b.classList.add('fout');
+        $('pF').innerHTML = `<div class="fb ${ok ? 'goed' : 'fout'}" style="text-align:left"><div class="head">${ok ? '✓ Goed gezien! 10 punten' : `✗ Het is regel ${Z.r + 1}. 10 punten voor Cees`}</div>${nb(Z.w)}</div>
+          <p style="font-weight:900;margin:14px 0 8px">Hoeveel betaalt de verzekeraar? Kijk ook of er een eigen risico is.</p><div class="row" style="justify-content:center;margin-top:0">${Z.o.map(v => `<button class="btn ghost bd" data-b="${v}">${eur(v)}</button>`).join('')}</div><div id="pM"></div>`;
+        app().querySelectorAll('.bd').forEach(k => k.onclick = () => {
+          const g = Math.abs(+k.dataset.b - Z.b) < .005; if (g) pts += 10;
+          app().querySelectorAll('.bd').forEach(x => { x.disabled = true; if (Math.abs(+x.dataset.b - Z.b) < .005) x.classList.add('goed'); }); if (!g) k.classList.add('fout');
+          $('pM').innerHTML = `<div class="fb ${g ? 'goed' : 'fout'}" style="text-align:left"><div class="head">${g ? '✓ Klopt! 10 punten' : '✗ Helaas, 10 punten voor Cees'}</div>${nb(Z.u)}</div><div class="row" style="justify-content:center"><button class="btn" id="nx">${r + 1 < ZAKEN.length ? 'Volgende zaak' : 'Bekijk de uitslag'}</button></div>`;
+          $('nx').onclick = () => { r++; window.scrollTo({ top:0 }); if (r < ZAKEN.length) round(); else duelEnd(run.day, s.key, pts, play); }; $('nx').scrollIntoView({ block:'center', behavior:'smooth' });
+        });
+        $('pM').scrollIntoView({ block:'center', behavior:'smooth' });
+      });
+    };
+    round();
+  };
+  $('start').onclick = play;
+};
+
+TRAINERS.dag9 = () => {
+  const type = rnd(1, 6);
+  if (type <= 2){ const s = rnd(4, 60) * 10, e = [10, 15, 20, 25, 30, 50, 100].filter(x => x < s)[rnd(0, [10, 15, 20, 25, 30, 50, 100].filter(x => x < s).length - 1)], w = ['Je fiets is gestolen','Je koffer is kwijt op vakantie','Je laptop is gestolen','Er is brand geweest in de schuur'][rnd(0, 3)];
+    return { q:`${w}. De schade is <b>${eur(s)}</b>. Je eigen risico is <b>${eur(e)}</b>. Hoeveel krijg je van de verzekeraar?`, a:s - e, why:`Schade − eigen risico: ${eur(s)} − ${eur(e)} = ${eur(s - e)}.` }; }
+  if (type === 3){ const p = rnd(3, 25); return { q:`De premie van een verzekering is <b>${eur(p)} per maand</b>. Hoeveel premie betaal je in een jaar?`, a:p * 12, why:`Een jaar heeft 12 maanden. 12 × ${eur(p)} = ${eur(p * 12)}.` }; }
+  if (type === 4){ const i = rnd(0, 2), w = [[20, 50], [55, 100], [110, 250]][i], v = Math.round(rnd(w[0], w[1]) / 5) * 5, m = rnd(0, 1); return { q:`Je fiets is <b>${eur(v)}</b> waard. Je wilt een verzekering <b>${m ? 'met' : 'zonder'} eigen risico</b>. Zoek de premie per maand op in de tabel.${premieTabel()}`, a:PREMIES[i][1 + m], why:`${eur(v)} valt in de rij "${PREMIES[i][0]}". Premie ${m ? 'met' : 'zonder'} eigen risico: ${eur(PREMIES[i][1 + m])}.` }; }
+  if (type === 5){ const L = [['Een zorgverzekering','Verplicht'],['Een WA-verzekering voor een scooter','Verplicht'],['Een WA-verzekering voor een auto','Verplicht'],['Een fietsverzekering','Vrijwillig'],['Een reisverzekering','Vrijwillig'],['Een inboedelverzekering','Vrijwillig']], [t, a] = L[rnd(0, 5)];
+    return { q:`${t}. Is die verplicht of vrijwillig?`, opts:['Verplicht','Vrijwillig'], a, why:'Verplicht zijn de zorgverzekering en de WA-verzekering voor een brommer, scooter of auto. De rest is vrijwillig.' }; }
+  const L = [['Het bedrag dat je betaalt voor een verzekering','Premie'],['Het bewijs dat je een verzekering hebt','Polis'],['Het deel van de schade dat je zelf betaalt','Eigen risico'],['De kans dat je schade hebt','Risico'],['Het bedrijf waar je een verzekering afsluit','Verzekeraar'],['De persoon die een verzekering afsluit','Verzekerde'],['Hierin staat waar je wel of geen recht op hebt','Polisvoorwaarden']], [t, a] = L[rnd(0, 6)];
+  return { q:`${t}. Hoe heet dat?`, opts:shuffle([a, ...shuffle(L.map(x => x[1]).filter(x => x !== a)).slice(0, 2)]), a, why:`${t}: dat is ${a.toLowerCase()}.` };
+};
+
+DAY_DEFS[9] = {
+  title:'Pech gehad?',
+  after:'Level 2 zit erop! Je hebt een friteuse, een partytent en bakjes. Volgende les: checkpoint 2.',
+  savePart: r => clamp((r.flags.saved || 0) / (r.flags.goal || 5), 0, 1),
+  steps: () => [
+    { t:'recap', lead:'Weet je nog van vorige maand? ', items:[
+      { q:'Je leent € 100,00. Je betaalt terug in 6 termijnen van € 18,00. Hoeveel zijn de kosten van de lening?', o:['€ 8,00','€ 108,00','€ 18,00'], a:'€ 8,00', why:'6 × € 18,00 = € 108,00. € 108,00 − € 100,00 = € 8,00.' },
+      { q:'Hoe heet het terugbetalen van geld dat je hebt geleend?', o:['Aflossing','Rente','Budget'], a:'Aflossing', why:'Aflossing: je betaalt het geleende geld terug. Rente is de vergoeding voor de bank.' } ] },
+    { t:'talk', moment:'Week 1 · maandagochtend, bij de fietsenrekken', narr:'Het is lente! De bomen bloeien. Alleen Nadja kijkt boos.', lines:[
+      { who:'nadja', text:'Heb je het gehoord? De fiets van Milan is gestolen. Gewoon hier, bij school!', effect: () => { state.l2 = true; goalBar.show(true); addMoney('bank', MAANDGELD); } },
+      { who:'me', text: () => `Echt? Mijn fiets staat hier ook elke dag. Die is wel € 60,00 waard.${state.dayStart[9] && state.dayStart[9].gemist ? ' Gelukkig heb ik weer zakgeld, en Karin had nog € 20,00 voor me bewaard.' : ''}` },
+      { who:'nadja', text:'En jij moet nog een partytent kopen. Een nieuwe fiets kun je er echt niet bij hebben!' } ] },
+    { t:'teach', word:'Risico', def:'De kans dat je schade hebt.', intro:'Hoe groot is de kans dat jouw fiets wordt gestolen? Ook daar is een woord voor.', ex:'Een fiets bij een druk station: groot risico. Een kast in je slaapkamer: klein risico.' },
+    { t:'teach', word:'Verzekering', def:'Bij een verzekering betaalt de verzekeraar de financiële gevolgen van schade.', intro:'Wil je geen risico lopen? Dan kun je een verzekering afsluiten.', ex:'Wordt je verzekerde fiets gestolen? Dan krijg je geld voor een andere.' },
+    { t:'talk', moment:'Week 1 · dinsdagmiddag, bij Zeker Weten Verzekeringen', narr:'Karin gaat met je mee naar een kantoor vol paraplu\'s.', lines:[
+      { who:'willeke', text:'Welkom! Ik ben Willeke van Zeker Weten Verzekeringen. Vertel, wat wil je verzekeren?' },
+      { who:'me', text:'Mijn fiets. Hij is € 60,00 waard.' },
+      { who:'willeke', text:'Tegen diefstal dus. Verstandig om daarover na te denken! Ik leg je eerst drie woorden uit.' } ] },
+    { t:'teach', who:'willeke', word:'Verzekeraar', def:'Verzekeringsmaatschappij, bedrijf waar je een verzekering kunt afsluiten.', intro:'Dat zijn wij!', ex:'Zeker Weten Verzekeringen is een verzekeraar. Ik werk er.' },
+    { t:'teach', who:'willeke', word:'Verzekerde', def:'Degene die een verzekering afsluit.', intro:'En dat ben jij, als je een verzekering neemt.', ex:'Ezelsbruggetje: verzeker<b>de</b> = <b>de</b> klant = jij.' },
+    { t:'teach', who:'willeke', word:'Premie', def:'Een bedrag dat je als verzekerde betaalt voor een verzekering.', intro:'Een verzekering kost natuurlijk geld.', ex:'De premie betaal je steeds opnieuw, bijvoorbeeld elke maand. Het is dus een vaste last.' },
+    { t:'teach', who:'willeke', word:'Eigen risico', def:'Het deel van de schade dat je zelf moet betalen.', intro:'Je kunt kiezen: met of zonder eigen risico.', ex:'Schade € 60,00 en eigen risico € 15,00? Dan betaal jij € 15,00 en wij de rest. Met eigen risico is je premie lager.' },
+    { t:'q', practice:true, id:'d9_premie', kind:'num', who:'willeke', moment:'Zoek op in de tabel', text:'Jouw fiets is € 60,00 waard. Je kiest voor een verzekering mét eigen risico. Hoeveel is de premie per maand?', answer:4, html: premieTabel,
+      tip: () => 'Zoek eerst de rij: € 60,00 is meer dan € 50,00, maar niet meer dan € 100,00. Kijk dan in de kolom "Met € 15,00 eigen risico".' , hint: r => r.lastVal === 7 ? 'Dat is de premie zonder eigen risico. Kijk een kolom verder.' : r.lastVal === 3 ? 'Dat is de rij t/m € 50,00. Jouw fiets is € 60,00 waard: kijk een rij lager.' : 'Kijk in de rij "t/m € 100" en de kolom "Met € 15,00 eigen risico".', explain:'€ 60,00 valt in de rij "t/m € 100". Met eigen risico betaal je € 4,00 per maand, zonder eigen risico € 7,00.' },
+    { t:'choice', who:'willeke', moment:'Week 1 · dinsdagmiddag, bij Zeker Weten Verzekeringen', text:'Wat kies jij voor je fiets van € 60,00? Karin sluit de verzekering samen met jou af.', options:[
+      { label:'Verzekeren met € 15,00 eigen risico, premie € 4,00 per maand', happy:2, flag:'verzER', reply:{ who:'willeke', text:'Een lage premie, maar bij schade betaal je de eerste € 15,00 zelf. Ik maak het in orde!' } },
+      { label:'Verzekeren zonder eigen risico, premie € 7,00 per maand', happy:2, flag:'verzVol', reply:{ who:'willeke', text:'Dan betaal je bij diefstal helemaal niets zelf. Daarom is de premie hoger. Ik maak het in orde!' } },
+      { label:'Niet verzekeren, dat kost niets', flag:'verzNiet', reply:{ who:'willeke', text:'Dat mag, een fietsverzekering is vrijwillig. Je loopt dan wel zelf het risico. Zet hem goed op slot!' } } ] },
+    { t:'fn', run: () => { const p = premie(run.flags); maakBegroting(`${p ? `Je hebt een nieuwe vaste last: de <b>premie</b> van ${eur(p)}.` : 'Je betaalt geen premie, dus je hebt geen nieuwe vaste last.'} Deze keer doen we het andersom: jij kiest wat je uitgeeft aan eten en leuke dingen. Wat overblijft, gaat naar sparen. Wat je bij eten zet, geef je ook echt uit.`, '', { vast:10, premie:p, rest:true }); } },
+    { t:'month', from:1, to:2, msgs:['Je zet je fiets op slot. En kijkt nog een keer of het slot dicht is.','Je telefoon is afgeschreven: € 10,00.','De narcissen naast de kraam van Cees ruiken naar frituurvet.'] },
+    { t:'fn', run: () => { betaal(r2(10 + premie(run.flags)), ['bank', 'cash', 'spaar']); betaal(run.flags.eten || 5, ['bank', 'cash', 'spaar']); nextStep(); } },
+    { t:'teach', who:'karin', word:'Polis', def:'Een bewijs dat je een verzekering hebt afgesloten.', intro: r => verzekerd(r.flags) ? 'Er is post van Willeke! Kijk, dit is jouw polis.' : 'Er is post van Willeke, voor mij. Kijk, dit is de polis van onze inboedelverzekering. Die verzekert de spullen in ons huis.', ex:'Op de polis staan je gegevens, wat je hebt verzekerd en hoeveel premie je betaalt.' },
+    { t:'teach', who:'karin', word:'Polisvoorwaarden', def:'Omschrijving van alles waar je wel of geen recht op hebt bij een verzekering.', intro:'En hier zit nog een boekje bij, met heel kleine letters.', ex:'Voorbeeld uit het boekje: "Diefstal is alleen verzekerd als de fiets op slot stond." Lees dit dus altijd!' },
+    { t:'choice', who:'cees', moment:'Week 2 · vrijdagpauze', text: () => '<b>NIEUW: DE PATATVERZEKERING VAN CEES!</b> Nooit meer pech met patat. Voor maar € 2,00 ben je verzekerd! <span class="kleinl">Niet verzekerd: patat die valt, patat die koud wordt en patat die wordt opgegeten. Eigen risico: € 2,50.</span>', options:[
+      { label:'Eerst de kleine lettertjes lezen', happy:4, flag:'gelezen', reply:{ who:'cees', text:'Wat doe je nou? Niemand leest de kleine lettertjes! Eh… eigen risico € 2,50, ja. En de patat kost € 2,60. Dan krijg je toch mooi tien cent?' } },
+      { label:'De patatverzekering kopen', cost:2, pay:'auto', happy:-2, flag:'patatverz', reply:{ who:'cees', text:'Verstandig! Oei, daar valt je patat. Jammer! Patat die valt, is niet verzekerd. Dat staat hier, in de kleine lettertjes.' } },
+      { label:'Nee, dank je', happy:2, flag:'geenpatat', reply:{ who:'cees', text:'Dan niet. Maar kom niet huilen als er een meeuw langsvliegt!' } } ] },
+    { t:'say', who:'neef', text:'Er zijn twee soorten verzekeringen. Sommige zijn <b>verplicht</b>: de zorgverzekering, en de WA-verzekering voor een brommer, scooter of auto. WA betaalt de schade die jij bij een ander maakt. Alle andere verzekeringen zijn <b>vrijwillig</b>: die mag je zelf kiezen.', note:{ word:'Verplichte en vrijwillige verzekeringen', def:'Verplicht: zorgverzekering en WA-verzekering voor een brommer, scooter of auto (schade die je bij een ander maakt). Vrijwillig: bijvoorbeeld een fiets-, reis- of inboedelverzekering (spullen in huis).' } },
+    { t:'sort', key:'d9_plicht', title:'Verplicht of vrijwillig?', who:'willeke', seconds:60, left:'Verplicht', right:'Vrijwillig',
+      intro:'Minigame! Moet je deze verzekering hebben, of mag je zelf kiezen? Je hebt 60 seconden.',
+      after:'Verplicht: de zorgverzekering en de WA-verzekering voor een brommer, scooter of auto. Al het andere is vrijwillig.',
+      items:[ {t:'Zorgverzekering',side:'l',e:'🏥'},{t:'WA-verzekering voor een scooter',side:'l',e:'🛵'},{t:'WA-verzekering voor een auto',side:'l',e:'🚗'},{t:'WA-verzekering voor een brommer',side:'l',e:'🏍️'},{t:'Verzekering voor de dokter en het ziekenhuis',side:'l',e:'🩺'},
+              {t:'Fietsverzekering',side:'r',e:'🚲'},{t:'Reisverzekering',side:'r',e:'🧳'},{t:'Inboedelverzekering',side:'r',e:'🛋️'},{t:'Telefoonverzekering',side:'r',e:'📱'},{t:'Bruiloftsverzekering',side:'r',e:'💒'},{t:'Patatverzekering van Cees',side:'r',e:'🍟'} ] },
+    { t:'month', from:2, to:3, msgs:['Je fietst met Nadja langs de sloot. Eendjes!','Je zet je fiets op slot bij school.','Maandagmiddag. Je loopt naar het fietsenrek en…'] },
+    { t:'talk', moment:'Week 3 · maandagmiddag, bij de fietsenrekken', narr:'Er ligt alleen nog een doorgeknipt slot.', lines:[
+      { who:'me', text:'Mijn fiets! Hij is WEG! En hij stond gewoon op slot!', effect: () => addHappy(-8) },
+      { who:'nadja', text:'O nee! Eerst Milan en nu jij. Dit kan toch niet waar zijn!' },
+      { who:'karin', text:'Wat vervelend, zeg. We doen meteen aangifte bij de politie. En dan kijken we wat dit gaat kosten.' } ] },
+    { t:'choice', if: r => verzekerd(r.flags), who:'willeke', moment:'Week 3 · dinsdagmiddag, bij Zeker Weten Verzekeringen', text:'Wat een pech! Gelukkig ben je verzekerd. Vul dit schadeformulier maar in. Hoeveel was je fiets waard?', options:[
+      { label:'€ 60,00 invullen, dat was hij waard', happy:4, flag:'eerlijk', reply:{ who:'willeke', text:'Dank je. Dat klopt precies met je polis. Ik regel het meteen!' } },
+      { label:'€ 120,00 invullen, dat merkt toch niemand', happy:-6, flag:'gelogen', reply:{ who:'willeke', text:'Hm. Op je polis staat € 60,00. Weet je dat dit verzekeringsfraude is? Dat is strafbaar! Ik geef je één kans om het goed in te vullen: € 60,00.' } } ] },
+    { t:'say', if: r => !verzekerd(r.flags), who:'karin', moment:'Week 3 · dinsdagmiddag, thuis', text:'Je was niet verzekerd. Dan betaalt de verzekeraar niets. Dat risico nam je zelf. Reken voor de zekerheid eens uit wat je had gekregen mét een verzekering.' },
+    { t:'q', practice:true, id:'d9_uitkering', kind:'num', moment:'Reken mee', text:'Een fiets van € 60,00 is gestolen. Het eigen risico is € 15,00. Hoeveel betaalt de verzekeraar?', answer:45,
+      tip:'Het eigen risico betaal je zelf. De verzekeraar betaalt de rest van de schade.', hint: r => r.lastVal === 15 ? 'Dat is het deel dat je zelf betaalt. Hoeveel blijft er over voor de verzekeraar?' : r.lastVal === 60 ? 'Haal het eigen risico er nog af.' : 'Reken: schade − eigen risico.', explain:'€ 60,00 − € 15,00 = € 45,00. Het eigen risico van € 15,00 betaalt de verzekerde zelf.' },
+    { t:'fn', who:'karin', moment:'Week 3 · woensdagmiddag', run: andereFiets },
+    { t:'say', who:'neef', text: r => `Wat kostte de pech? Kijk goed naar het verschil. ${r.flags.verzNiet ? 'Jij was niet verzekerd en betaalde € 60,00.' : r.flags.verzER ? 'Jij betaalde € 15,00 eigen risico en € 4,00 premie: samen € 19,00.' : 'Jij betaalde alleen de premie van € 7,00.'}`, html: r => pechTabel(run.flags, true), note:{ word:'Wat betaalt de verzekeraar?', def:'Schadevergoeding = schade − eigen risico. Voorbeeld: schade € 60,00, eigen risico € 15,00. De verzekeraar betaalt € 45,00.' } },
+    { t:'honderd' },
+    { t:'q', practice:true, id:'d9_honderd', kind:'num', who:'willeke', moment:'Reken mee', text:'Er kwam € 400,00 premie binnen. De verzekeraar betaalde 5 keer € 45,00 schade. Hoeveel blijft er over?', answer:175,
+      tip:'Reken eerst uit hoeveel de verzekeraar betaalt: 5 × € 45,00. Haal dat van € 400,00 af.', hint: r => r.lastVal === 225 ? 'Dat is de schade die is betaald. Hoeveel blijft er over van € 400,00?' : 'Doe eerst 5 × € 45,00 = € 225,00.', explain:'5 × € 45,00 = € 225,00. € 400,00 − € 225,00 = € 175,00. Daarvan betaalt de verzekeraar zijn kantoor en mijn loon. Wat dan nog overblijft, is winst.' },
+    { t:'say', who:'neef', text: r => `Maar wat als je fiets <b>niet</b> gestolen was? ${r.flags.verzNiet ? 'Dan was jij het goedkoopst uit: je betaalde geen premie.' : `Dan had jij ${eur(premie(r.flags))} premie betaald en niets teruggekregen.`} Dat weet je alleen nooit van tevoren. Een verzekering is dus niet om geld te verdienen. Je koopt er zekerheid mee.`, html: () => pechTabel(run.flags, false) },
+    { t:'choice', who:'nadja', moment:'Week 3 · vrijdagpauze', text:'Nu wil ik mijn telefoon ook verzekeren! Dat kost € 12,00 per maand. Een nieuw scherm kost € 100,00. Wat vind jij?', options:[
+      { label:'Niet doen. Spaar liever zelf voor een nieuw scherm', happy:4, flag:'raadgoed', reply:{ who:'nadja', text:'Even rekenen: 12 × € 12,00 is € 144,00 per jaar. Dat is méér dan een nieuw scherm! Goed dat ik het vroeg.' } },
+      { label:'Doen! Alles verzekeren is altijd beter', flag:'raadfout', reply:{ who:'neef', text:'Reken even mee: 12 × € 12,00 = € 144,00 per jaar. Een nieuw scherm kost € 100,00. Dan kan Nadja dat bedrag beter zelf sparen.' } } ] },
+    { t:'say', who:'neef', text:'Onthoud: verzeker vooral schade die je <b>zelf niet kunt betalen</b>. Brand in je huis kost misschien wel een ton. Een kapot scherm of een nieuwe pen kun je zelf betalen.', note:{ word:'Wanneer verzeker je iets?', def:'Kijk naar het risico (de kans op schade) én naar het bedrag. Verzeker vooral schade die je zelf niet kunt betalen, zoals brand in je huis. Kleine schade betaal je beter zelf.' } },
+    { t:'month', from:3, to:4, msgs:['Je nieuwe oude fiets piept. Maar hij rijdt!','De buurman heeft een laatste klusje.','Nadja haalt alvast een zak aardappelen.'] },
+    { t:'choice', who:'me', moment:'Week 4 · woensdagmiddag', text:'De buurman wil zijn terras laten schoonmaken voor € 10,00. Maar het is eindelijk warm, en iedereen gaat naar het park!', options:[
+      { label:'Het terras schoonmaken', gain:10, gainTo:'bank', happy:-2, flag:'klus', reply:{ who:'me', text:'Zestig tegels en één boze kikker. Maar ik heb € 10,00 extra!' } },
+      { label:'Naar het park, met een ijsje', cost:3, pay:'auto', happy:10, flag:'park', reply:{ who:'nadja', text:'Eerste ijsje van het jaar! Dat smaakt altijd het lekkerst.' } },
+      { label:'Thuis je kraam tekenen', happy:3, flag:'teken', reply:{ who:'karin', text:'Wat mooi! Een kraam met een friet als vlag. Die hang ik op de koelkast.' } } ] },
+    { t:'fn', if: () => state.schuld > 0, who:'karin', moment:'Week 4 · donderdagavond', run: klaarMetKarin },
+    { t:'polis', key:'d9_polis' },
+    { t:'fn', who:'me', moment:'Week 4 · zaterdagochtend', run: pakketKeuze },
+    { t:'fn', if: r => r.flags.ceestent, who:'nadja', moment:'Week 4 · zaterdagochtend', run: () => { koopPakket(); const L = run.flags.opa; STEP.say({ t:'say', who:'nadja', moment:'Week 4 · zaterdagochtend', text:`Niet doen! Daar regent het gewoon doorheen. Koop een nieuwe van € 35,00. ${L ? `Mijn opa wil je wel helpen: hij leent je ${eur(L)}, zonder rente.` : 'Je hebt er zelf genoeg voor gespaard!'}` }); } },
+    { t:'say', who:'nadja', moment:'Week 4 · zaterdagmiddag', rij:true, text:'De tent staat, de friteuse is warm. Daar gaat de eerste friet… <i>Pssssssj!</i> Dit is de lekkerste patat van het hele dorp! En kijk eens achter je. Er staat een RIJ!' },
+    { t:'talk', moment:'Week 4 · zaterdagmiddag', lines:[
+      { who:'cees', text:'Een tent. Een friteuse. Een rij. Grmbl. Je hebt het echt gedaan…' },
+      { who:'cees', text: () => { const s = duelStand(); return s.ik >= s.cees ? `En in de duels won je ook nog, met ${s.ik} – ${s.cees}. Ook nog beter in spelletjes? Hmpf!` : `De spelletjes win ik, met ${s.cees} – ${s.ik}! Maar die weddenschap… die heb jij gewonnen.`; } },
+      { who:'nadja', text:'Afspraak is afspraak, Cees. Waar blijft het bord?' },
+      { who:'cees', text:'Ja ja, ik hang hem al op…', effect: () => { state.bord = true; scene.mood('sip'); addHappy(8); } } ] },
+    { t:'say', who:'cees', moment:'Aan de kraam van Cees', text:'Zo. Tevreden? En nu wil ik er nooit meer iets over horen.', html: () => `<div class="bord"><span>${esc(voornaam()).toUpperCase()}</span>KAN BETER SPAREN<br>DAN CEES</div>` },
+    { t:'say', who:'neef', text: r => { const s = r2(waarde() - r.startTotal + (r.flags.pech || 0)); r.flags.saved = s; return `Knap gedaan! Je wilde deze maand ${eur(r.flags.goal)} sparen. ${s >= r.flags.goal ? `Dat is gelukt: het werd ${eur(s)}.` : `Het werd ${eur(Math.max(0, s))}.`}${r.flags.pech ? ` De pech met je fiets van ${eur(r.flags.pech)} telt daar niet in mee.` : ''} En je startpakket is compleet!${state.schuld || state.opa ? ` Je moet nog wel ${eur(r2((state.schuld || 0) + (state.opa || 0)))} terugbetalen.` : ''}`; } },
+    { t:'say', who:'neef', moment:'Een eerlijke rekensom', text:'Een échte kraam is nog iets anders. Een kraam kost al snel € 900,00. Een vergunning € 150,00. En de eerste aardappelen, olie en saus € 200,00. Samen € 1.250,00! Met € 32,50 zakgeld per maand ben je dan meer dan 38 maanden bezig. Dat is ruim 3 jaar…' },
+    { t:'talk', moment:'Week 4 · zaterdagavond', lines:[
+      { who:'me', text:'Ruim 3 jaar?! Dan moet ik zelf geld gaan verdienen. Maar hoe?' },
+      { who:'nadja', text:'Eh… kijk eens wat Cees net onder dat bord heeft gehangen.' } ] },
+    { t:'say', who:'cees', moment:'Aan de kraam van Cees', text:'Wat sta je te kijken? Het is druk. En jij schijnt goed te zijn met geld…', html: () => '<div class="briefje">MEDEWERKER GEZOCHT<small>Vraag naar Cees</small></div>', btn:'Dat wordt level 3!', effect: r => { r.brief = true; } },
+    { t:'say', who:'neef', text:'Maar eerst: tijd voor de vragen! Vijf stuks, en fout betekent nog één kans.', btn:'Start de vragen' },
+    { t:'q', nr:1, id:'d9_premievraag', text:'Wat is premie?', answer:'a', options:[ { v:'a', l:'Het bedrag dat je betaalt voor een verzekering' }, { v:'b', l:'Het geld dat je krijgt als je schade hebt' }, { v:'c', l:'Het bewijs dat je een verzekering hebt' }, { v:'d', l:'De vergoeding die je krijgt voor je spaargeld' } ],
+      hint:'Bij de verzekering met eigen risico was dit € 4,00 per maand.', explain:'Premie is het bedrag dat je als verzekerde betaalt voor een verzekering.' },
+    { t:'q', nr:2, id:'d9_wie', text:'Jij verzekert je fiets bij Zeker Weten Verzekeringen. Wie is de verzekeraar en wie is de verzekerde?', answer:'a', options:[ { v:'a', l:'Zeker Weten is de verzekeraar, jij bent de verzekerde' }, { v:'b', l:'Jij bent de verzekeraar, Zeker Weten is de verzekerde' }, { v:'c', l:'Je fiets is de verzekerde, jij bent de verzekeraar' }, { v:'d', l:'De politie is de verzekeraar, jij bent de verzekerde' } ],
+      hint:'De verzekeraar is het bedrijf.', explain:'De verzekeraar is het bedrijf. De verzekerde is degene die de verzekering afsluit: jij.' },
+    { t:'q', nr:3, id:'d9_voorwaarden', text:'Je hebt schade. Waar lees je of die schade wel of niet verzekerd is?', answer:'a', options:[ { v:'a', l:'In de polisvoorwaarden' }, { v:'b', l:'Op je bankrekening' }, { v:'c', l:'In je begroting' }, { v:'d', l:'In de premietabel' } ],
+      hint:'Denk aan het boekje met de kleine letters.', explain:'In de polisvoorwaarden staat waar je wel of geen recht op hebt.' },
+    { t:'q', nr:4, id:'d9_kiezen', text:'Welk risico kun je het best verzekeren, en waarom?', answer:'a', options:[ { v:'a', l:'Brand in je huis, want die schade kun je zelf niet betalen' }, { v:'b', l:'Je pen verliezen, want dat gebeurt vaak' }, { v:'c', l:'Een kapot telefoonscherm, want een verzekering is altijd goedkoper' }, { v:'d', l:'Niets, want een verzekeraar betaalt toch nooit' } ],
+      hint:'Welke schade is het grootst?', explain:'De kans op brand is klein, maar de schade is heel groot. Zo\'n bedrag kun je zelf niet betalen. Daarom verzeker je dat.' },
+    { t:'q', nr:5, id:'d9_schade', kind:'num', text:'Rekenen! De nieuwe fiets van Milan was € 240,00 waard. Hij is gestolen. Zijn eigen risico is € 50,00. Hoeveel krijgt hij van de verzekeraar?', answer:190,
+      tip:'Het eigen risico betaalt Milan zelf. De rest krijgt hij van de verzekeraar.', hint: r => r.lastVal === 50 ? 'Dat betaalt Milan zelf. Hoeveel krijgt hij van de verzekeraar?' : 'Reken: schade − eigen risico.', explain:'€ 240,00 − € 50,00 = € 190,00.' },
+    { t:'trainer', kind:'dag9', intro:'Goed gedaan, level 2 zit erop! In de rekentrainer oefen je met premies, eigen risico en de premietabel. Elke 5 goede sommen is 1 extra ster.' }
+  ]
+};
+const L2_KORT = {
+  6: f => `In maand 1 ging je een weddenschap aan met Cees: over vier maanden zou jij een eigen friteuse hebben. Je maakte een ${B('Begroting', 'begroting')} en leerde wat ${B('Vaste lasten', 'vaste lasten')} zijn. ${f.stempel ? 'Toch kocht je de stempelkaart van Cees voor € 25,00.' : 'De stempelkaart van Cees kocht je niet.'}`,
+  7: f => `In maand 2 opende je een spaarrekening bij Herman. Over je spaargeld krijg je ${B('Rente (bij sparen)', 'rente')}. ${f.taart ? 'Voor de verjaardag van Nadja bakte je zelf een taart.' : 'Voor haar verjaardag gaf je Nadja oorbellen.'}`,
+  8: f => `In maand 3 kocht je de friteuse. ${f.lening ? `Karin leende je ${eur(f.lening)}, zonder rente.` : 'Je betaalde hem helemaal zelf.'} De lening van Cees was veel te duur: de ${B('Kosten van een lening', 'kosten')} waren 25%. Karin leende zelf geld bij de bank, voor een wasmachine.`
+};
+STORY_DEFAULT[9] = { goal:13.5, saved:23.5, verzER:1, gelezen:1, eerlijk:1, pech:15, raadgoed:1, klus:1, opaleen:1, opa:20, eten:5 };
+STORY[9] = (f, n) => {
+  const pv = [6, 7, 8].map(d => { const st = state.days[d]; return L2_KORT[d]((st && st.flags) || STORY_DEFAULT[d]); });
+  return { title:'Het verhaal van level 2', unit:'level',
+    html:'<p><i>Level 2 zit erop! Dit is jouw verhaal van de afgelopen vier maanden.</i></p>' + panels([
+      { who:['cees'], props:'📋🎟️', html:`<p>${pv[0]}</p>` },
+      { who:['herman'], props:'🏦🎂', html:`<p>${pv[1]}</p>` },
+      { who:['karin'], props:'🍟🧺', html:`<p>${pv[2]}</p>` },
+      { who:['willeke'], props:'🚲📄', html:`<p>In maand 4 ging je naar Willeke van Zeker Weten Verzekeringen. ${f.verzNiet ? `Je wilde je fiets niet verzekeren. Dat kostte geen ${B('Premie', 'premie')}, maar je liep wel zelf het ${B('Risico', 'risico')}.` : f.verzVol ? `Je sloot een ${B('Verzekering', 'verzekering')} af zonder eigen risico. De ${B('Premie', 'premie')} was € 7,00 per maand.` : `Je sloot een ${B('Verzekering', 'verzekering')} af met een ${B('Eigen risico', 'eigen risico')} van € 15,00. De ${B('Premie', 'premie')} was € 4,00 per maand.`}</p>` },
+      { who:['me'], props:'🔓😱', html:`<p>In week 3 werd je fiets gestolen, terwijl hij op slot stond. ${f.verzNiet ? 'Je moest de andere fiets van € 60,00 helemaal zelf betalen.' : f.verzVol ? 'De verzekeraar betaalde de hele € 60,00.' : 'De verzekeraar betaalde € 45,00. Jij betaalde € 15,00.'}${f.gelogen ? ' Op het formulier vulde je eerst een te hoog bedrag in. Willeke zag het meteen: dat is fraude.' : ''}</p>` },
+      { who:['nadja'], props:'⛺🍟', html:`<p>Op de laatste zaterdag kocht je een partytent, bakjes en sausflessen. ${f.opa ? `De opa van Nadja leende je ${eur(f.opa)}.` : 'Je betaalde alles van je eigen spaargeld.'} Je bakte je eerste patat, en er stond meteen een rij!</p>` },
+      { who:['cees', 'neef'], props:'🪧💼', html:'<p>Cees verloor de weddenschap. Hij hing een bord op: jij kunt beter sparen dan hij. Maar een échte kraam kost € 1.250,00. Met alleen zakgeld duurt dat ruim 3 jaar. Toen hing Cees er een briefje onder: "Medewerker gezocht."</p>' } ]),
+    qs:[
+      { q:'Hoeveel van de andere fiets betaalde jij zelf?', o:['€ 60,00','€ 15,00','Niets'], a: f.verzNiet ? '€ 60,00' : f.verzVol ? 'Niets' : '€ 15,00' },
+      { q:'Waarom kun je een echte kraam niet van je zakgeld kopen?', o:['Dat duurt ruim 3 jaar','Dat mag niet van Karin','Cees wil het niet'], a:'Dat duurt ruim 3 jaar' } ] };
+};
+
 // ===================== LEREN VOOR HET CHECKPOINT =====================
-const BLZ = { 1:'10–15', 2:'16–21', 3:'22–27', 4:'28–33', 6:'44–49', 7:'50–53', 8:'54–59' };
+const BLZ = { 1:'10–15', 2:'16–21', 3:'22–27', 4:'28–33', 6:'44–49', 7:'50–53', 8:'54–59', 9:'60–65' };
 const blzTxt = n => `Op bladzijde ${BLZ[n]} van je boek kun je hier meer over lezen.`;
 function studyItems(days){
   const out = [], seen = {};
@@ -2668,7 +2921,7 @@ function studyPanel(){
 function studyStories(){
   const ds = study.days;
   $('studyBody').innerHTML = ds.map(d => { const sd = state.days[d]; const st = sd && sd.flags ? STORY[d](sd.flags, sd.flags._n || null) : sd && sd.story ? { html: sd.story } : STORY[d](STORY_DEFAULT[d], null);
-    return storyCard(st, d === 4 ? 'Het verhaal van level 1' : d >= 6 ? 'Maand ' + (d - 5) : 'Week ' + d, sd && (sd.flags || sd.story) ? '' : 'Je hebt deze ' + (d >= 6 ? 'maand' : 'dag') + ' nog niet gespeeld. Zo had je ' + (d >= 6 ? 'maand' : 'week') + ' eruit kunnen zien:'); }).join('');
+    return storyCard(st, d === 4 ? 'Het verhaal van level 1' : d === 9 ? 'Het verhaal van level 2' : d >= 6 ? 'Maand ' + (d - 5) : 'Week ' + d, sd && (sd.flags || sd.story) ? '' : 'Je hebt deze ' + (d >= 6 ? 'maand' : 'dag') + ' nog niet gespeeld. Zo had je ' + (d >= 6 ? 'maand' : 'week') + ' eruit kunnen zien:'); }).join('');
 }
 function studyList(){
   const it = study.items;
