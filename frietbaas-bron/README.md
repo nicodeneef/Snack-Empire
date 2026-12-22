@@ -7,7 +7,11 @@ Bron van `../frietbaas.html` (economie klas 2, Gemini College Lekkerkerk).
 - `build.py` – bouwt `../frietbaas.html`. De Supabase anon-sleutel staat ook in het gepubliceerde spel; hier via `ANON` of `anon.txt` (niet in de repo).
 - `rekentrainer.template.html` + `build_rekentrainer.py` – de Frietbaas Rekentrainer (`../frietbaas-rekentrainer.html`); stijl wordt overgenomen uit de hoofdtemplate. Opslag: spelsleutel `klas2_reken`, zichtbaar in het begeleiderspaneel (kolom Rekentrainer).
 - `test/` – Playwright-tests (Chrome): `final.py <seed>` speelt level 1 helemaal door; `schermafdrukken_vergelijken.py` voor voor/na-vergelijking; `dag6.py <seed> <breedte> [map]` speelt level 2, maand 1 (les 6) door; `menu_en_paneel.py <map>` controleert menu en begeleiderspaneel met een nagemaakte database.
-- `lesbrieven/`, `noodopdrachten/` – scripts die de pdf's maken.
+- `test/` level 2: `dag6.py` t/m `dag9.py`, `checkpoint2.py`, `menu_en_paneel.py`; Rekentrainer: `rekentrainer_sommen.js` (narekenen), `rekentrainer_spelen.py`, `rekentrainer_open.py`, `paneel_rekentrainer.py`.
+- `testversie/bouw.py` – maakt de testversies voor de docent (privé-artifact, zonder databasesleutel).
+- `lesbrieven/level2.py <map>` + `lesbrieven/level2/*.md`, `noodopdrachten/mk.py <map>` (level 1), `noodopdrachten/level2.py <map>` en `noodopdrachten/uitleg.py` – maken de pdf's.
+- `sql/README.md` – uitgevoerde databasewijzigingen.
+- `anon.txt` ontbreekt na het clonen. Haal de (openbare) sleutel uit het gepubliceerde spel: `grep -oP 'SUPABASE_ANON_KEY = "\K[^"]+' ../frietbaas.html > anon.txt`.
 
 Bewust NIET in deze map: leerlingenlijst, inlogcodes, pincodes, begeleiderssleutels, proefcodes.
 Ontwerpkeuzes: projectnotitie `claude/klas2-ontwerpkeuzes.md`.

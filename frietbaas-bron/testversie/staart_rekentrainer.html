@@ -1,0 +1,16 @@
+
+// TESTVERSIE: direct in de proefmodus, met een blok om een level te kiezen
+sb = null;
+function proefStart(){ session = { student:{ id:null, name:'Proefspeler', class:'—' }, pin:null, trial:true }; return start(); }
+const home0 = home;
+home = function(){ home0();
+  const d = document.createElement('div'); d.className = 'card'; d.style.background = '#FFF6D6';
+  d.innerHTML = '<b>Alleen in deze testversie: direct naar een stap</b>' + TOPICS.filter(x => x.h === 2).map(x => `<div class="row" style="margin-top:8px"><span style="min-width:190px;font-weight:800">${x.em} ${x.name}</span>${[1, 2, 3].map(l => `<button class="btn ghost small" data-tl="${x.id}|${l}">Stap ${l}</button>`).join('')}</div>`).join('');
+  app().prepend(d);
+  d.querySelectorAll('[data-tl]').forEach(b => b.onclick = () => { const [id, l] = b.dataset.tl.split('|'); state.t[id].lv = +l; state.t[id].s = 0; practice(id); });
+};
+showLogin = proefStart;
+proefStart();
+</script>
+</body>
+</html>
