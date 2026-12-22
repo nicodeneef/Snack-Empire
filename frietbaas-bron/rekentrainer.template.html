@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frietbaas Rekentrainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+__STYLE__
+/* rekentrainer */
+main{max-width:860px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:10px}
+.tile2{background:#fff;border:3px solid var(--donker);border-bottom-width:7px;border-radius:18px;padding:14px 16px;text-align:left;display:flex;gap:12px;align-items:center;color:var(--donker)}
+.tile2:active{transform:translateY(2px);border-bottom-width:5px}
+.tile2 .em{font-size:34px;line-height:1}
+.tile2 .tt{font-family:'Lilita One',sans-serif;font-size:21px}
+.tile2 .ts{font-size:14px;color:var(--midden);font-weight:700}
+.tile2.mix{background:var(--geel)}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;border:2.5px solid var(--donker);vertical-align:middle;flex:0 0 16px}
+.dot.g{background:var(--knop)}.dot.o{background:var(--geel)}.dot.x{background:#CFD8D2}
+.streak{display:flex;gap:6px;align-items:center}
+.streak i{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--donker);background:#fff;display:inline-block}
+.streak i.on{background:var(--knop)}
+.qbox{font-size:20px;font-weight:700;margin:8px 0 6px}
+.qbox table{border-collapse:collapse;margin:8px 0;font-size:18px}
+.qbox td,.qbox th{border:2px solid var(--mint);padding:6px 12px;text-align:right}
+.qbox th{background:var(--mint);text-align:left}
+.qbox .rij{font-variant-numeric:tabular-nums}
+.fld{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.fld label{font-weight:800;min-width:150px;margin:0}
+.fld input{max-width:240px;margin:0;font-size:20px;font-weight:800}
+.fld .ok{color:var(--knop);font-weight:900}.fld .no{color:var(--rood);font-weight:900}
+.eurbtn{border:3px solid var(--donker);border-radius:10px;background:var(--geel);font-weight:900;padding:4px 12px}
+.mcopts{display:grid;gap:10px;margin:10px 0}
+.mcopts .opt{text-align:left;background:#fff;padding:12px 16px;font-weight:800}
+.mcopts .opt.sel{background:var(--mint)}
+.mcopts .opt.right{background:#C9EFD5;border-color:var(--knop)}
+.mcopts .opt.wrong{background:#FBD3D3;border-color:var(--rood)}
+.uitleg{background:var(--bg);border:3px solid var(--donker);border-radius:16px;padding:12px 16px;margin-top:12px}
+.uitleg h3{margin:0 0 6px;font-size:18px}
+.fb{font-family:'Lilita One',sans-serif;font-size:26px;margin-top:10px}
+.fb.good{color:var(--knop)}.fb.bad{color:var(--rood)}
+.lvl{display:inline-block;background:var(--donker);color:var(--geel);font-family:'Lilita One',sans-serif;border-radius:10px;padding:2px 10px;font-size:15px}
+.reken-note{font-size:15px;color:var(--midden);font-weight:700}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.stats .tile{flex:1;min-width:120px}
+@media (max-width:560px){#top .logo{display:block!important;font-size:18px}#top #hudMe:not(.hidden){display:flex!important}#top{cursor:default}.fld label{min-width:0;width:100%}}
+</style>
+</head>
+<body>
+<div id="top">
+  <div class="logo">Frietbaas <span>Rekentrainer</span></div>
+  <div class="hud me hidden" id="hudMe" style="margin-left:auto"><div><div class="hud-lab" id="hudKlas"></div><div class="hud-val" id="who"></div></div></div>
+</div>
+<main><div id="app"></div></main>
+<footer>Frietbaas Rekentrainer · economie klas 2 · Gemini College Lekkerkerk</footer>
+
+<script>
+// ===================== INSTELLINGEN =====================
+const SUPABASE_URL = "https://tbrxvnlbfrliwohugtjs.supabase.co";
+const SUPABASE_ANON_KEY = "__ANON__";
+const SAVE_KEY = 'klas2_reken';
+const LOCAL_KEY = 'frietbaas_reken_proef';
+const TRIAL_H = ['638f757740e1fb4f49084f12c2b523ab82c3b6f74cf1568b0ebad9506b21f6eb','93a5cf44680374a1aaa6647d36ef1ef235a66dabbf762dba161713ff8e302e1d'];
+const STREAK = 5;
+let sb = null;
+try { if (window.supabase) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch(e) { console.error(e); }
+
+// ===================== HULPFUNCTIES =====================
+const $ = id => document.getElementById(id);
+const app = () => $('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2 = v => Math.round(v * 100) / 100;
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const eur = v => (v < -0.004 ? '− ' : '') + '€\u00a0' + Math.abs(v).toLocaleString('nl-NL', {minimumFractionDigits:2, maximumFractionDigits:2});
+const eur0 = v => '€\u00a0' + Math.round(v).toLocaleString('nl-NL');
+const dec = (v, d) => v.toLocaleString('nl-NL', {minimumFractionDigits:d, maximumFractionDigits:d});
+const numNL = v => String(v).replace('.', ',');
+async function sha256hex(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+
+function numWords(n){
+  const u = ['nul','een','twee','drie','vier','vijf','zes','zeven','acht','negen','tien','elf','twaalf','dertien','veertien','vijftien','zestien','zeventien','achttien','negentien'];
+  const t = ['','','twintig','dertig','veertig','vijftig','zestig','zeventig','tachtig','negentig'];
+  if (n < 20) return u[n];
+  const e = n % 10, tt = t[Math.floor(n / 10)];
+  if (!e) return tt;
+  return u[e] + (u[e].endsWith('e') ? 'ën' : 'en') + tt;
+}
+function numW(n){ // 0..999
+  if (n < 100) return numWords(n);
+  const h = Math.floor(n / 100), r = n % 100;
+  return (h === 1 ? 'honderd' : numWords(h) + 'honderd') + (r ? numWords(r) : '');
+}
+
+// Getal lezen zoals een leerling het typt: "€ 1.234,50", "1234,5", "12.5"
+function parseNum(s){
+  let t = String(s || '').replace(/[€\s\u00a0]/g, '').replace(/^\+/, '');
+  if (!t) return NaN;
+  if (t.includes(',')){ t = t.replace(/\./g, '').replace(',', '.'); }
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+  if (!/^-?\d+(\.\d+)?$/.test(t)) return NaN;
+  return parseFloat(t);
+}
+// Notatie met euroteken precies goed?
+function fmtOk(s, canon){
+  const n = x => String(x || '').replace(/[\s\u00a0]/g, '');
+  const a = n(s), c = n(canon);
+  return a === c || (!c.includes(',') && a === c + ',00');
+}
+
+// ===================== VERHOUDINGSTABEL =====================
+function vE(v){ let t = (Math.round(v * 10000) / 10000).toFixed(4); while (t.endsWith('0') && t.split('.')[1].length > 2) t = t.slice(0, -1); return '€ ' + t.replace('.', ','); }
+function vtab(p, tot, hideIdx){
+  const route = [{ pct:100 }, { pct:1, op:'÷ 100' }, { pct:p, op:'× ' + numNL(p) }].map(c => ({ ...c, v: tot * c.pct / 100 }));
+  const W = 120, L = 46, n = route.length, w = L + n * W + 10, H = 230, yM = 115;
+  const cx = i => L + i * W + W / 2;
+  let g = '';
+  route.forEach((c, i) => {
+    g += `<line x1="${L + i * W}" y1="${yM - 45}" x2="${L + i * W}" y2="${yM + 45}" class="vl"/>`;
+    g += `<text x="${cx(i)}" y="${yM - 14}" class="vt">${numNL(c.pct)}%</text>`;
+    g += `<text x="${cx(i)}" y="${yM + 34}" class="vt">${hideIdx && hideIdx.includes(i) ? '?' : vE(c.v)}</text>`;
+    if (i){
+      const a = cx(i - 1) + 14, b = cx(i) - 14, m = (a + b) / 2;
+      g += `<path d="M${a} ${yM - 50} Q${m} ${yM - 92} ${b} ${yM - 50}" class="va"/><text x="${m}" y="${yM - 80}" class="vo">${c.op}</text>`;
+      g += `<path d="M${a} ${yM + 50} Q${m} ${yM + 92} ${b} ${yM + 50}" class="va"/><text x="${m}" y="${yM + 102}" class="vo">${c.op}</text>`;
+    }
+  });
+  g += `<line x1="${L - 36}" y1="${yM}" x2="${w - 6}" y2="${yM}" class="vl"/>`;
+  g += `<text x="${L - 22}" y="${yM - 14}" class="vlab">%</text><text x="${L - 22}" y="${yM + 34}" class="vlab">€</text>`;
+  const alt = `Verhoudingstabel: 100% = ${vE(tot)}, ÷ 100 → 1% = ${hideIdx && hideIdx.includes(1) ? '?' : vE(tot / 100)}, × ${numNL(p)} → ${numNL(p)}% = ${hideIdx && hideIdx.includes(2) ? '?' : vE(tot * p / 100)}`;
+  return `<svg class="vtab" viewBox="0 0 ${w} ${H}" width="${w}" style="max-width:100%;height:auto" role="img" aria-label="${esc(alt)}">${g}</svg>`;
+}
+
+// ===================== ONDERWERPEN =====================
+const TOPICS = [
+  { id:'noteren',   name:'Geldbedrag noteren', em:'✍️', max:2, blz:34 },
+  { id:'afronden',  name:'Afronden op 5 cent', em:'🪙', max:2, blz:34 },
+  { id:'saldo',     name:'Nieuw saldo',        em:'💳', max:2, blz:34 },
+  { id:'procenten', name:'Procenten',          em:'%',  max:3, blz:35 },
+  { id:'gemiddelde',name:'Gemiddelde',         em:'📊', max:2, blz:35 }
+];
+const T = id => TOPICS.find(t => t.id === id);
+const NAMEN = ['Saadia','Tonnie','Milan','Noor','Daan','Lotte','Yusuf','Sem','Fenna','Bilal','Iris','Mats'];
+
+const GEN = {
+  noteren(lv){
+    if (lv === 1){
+      const kind = rnd(1, 5);
+      if (kind === 1){ // 23,3 euro
+        const e = rnd(2, 95), d = rnd(1, 9);
+        return { q:`Noteer dit bedrag op de juiste manier, met het euroteken:<br><b>${e},${d} euro</b>`,
+          fields:[{ kind:'fmt', label:'Bedrag', canon:`€ ${e},${d}0`, eur:true }],
+          uitleg:`Je schrijft eerst het euroteken, dan het bedrag. Achter de komma staan <b>altijd twee cijfers</b> voor de centen. Dus ${e},${d} euro = <b>€ ${e},${d}0</b>.` };
+      }
+      if (kind === 2){ // 17,50,-
+        const e = rnd(2, 95), c = pick(['50','25','75','95','45']);
+        return { q:`Iemand schreef: <b>${e},${c},-</b><br>Noteer dit bedrag op de juiste manier, met het euroteken.`,
+          fields:[{ kind:'fmt', label:'Bedrag', canon:`€ ${e},${c}`, eur:true }],
+          uitleg:`Een streepje (,-) gebruik je alleen bij hele euro's, en dan schrijf je in de economieles liever ,00. Hier zijn er al centen, dus het streepje hoort er niet bij: <b>€ ${e},${c}</b>.` };
+      }
+      if (kind === 3){ // € 253690
+        const v = pick([rnd(1000, 9999), rnd(10000, 99999), rnd(100000, 999999), rnd(1, 9) * 1000000 + rnd(0, 9) * 100000]);
+        return { q:`Noteer dit bedrag op de juiste manier, met punten tussen de duizendtallen:<br><b>€ ${v}</b>`,
+          fields:[{ kind:'fmt', label:'Bedrag', canon:eur0(v), eur:true }],
+          uitleg:`Tel van rechts naar links groepjes van drie cijfers en zet er een punt tussen. Zo lees je het bedrag makkelijker: <b>${eur0(v)}</b>.` };
+      }
+      if (kind === 4){ // woorden -> cijfers
+        const h = rnd(1, 9) * 100, y = pick([10, 20, 25, 30, 40, 50, 60, 75, 80, 90]);
+        const vorm = rnd(0, 1);
+        const woord = vorm ? `${numW(h)} euro ${numWords(y)}` : `${numW(h + y)} euro`;
+        const ans = vorm ? h + y / 100 : h + y;
+        return { q:`Schrijf dit bedrag in cijfers:<br><b>${woord}</b>`,
+          fields:[{ kind:'money', label:'Bedrag', ans, eur:true }],
+          uitleg:`Wat vóór het woord "euro" staat, zijn hele euro's. Wat erna komt, zijn centen. ${vorm ? `${numW(h)} euro ${numWords(y)} = <b>${eur(ans)}</b>.` : `Hier staat alles vóór het woord euro: ${numW(h + y)} euro = <b>${eur(ans)}</b>.`}` };
+      }
+      let e, c; do { e = rnd(11, 199); c = rnd(11, 99); } while (e === c || e % 100 === c);
+      const goed = `${numW(e)} euro ${numWords(c)}`;
+      return { q:`Hoe spreek je dit bedrag uit, met het woord "euro"?<br><b>${eur(e + c / 100)}</b>`,
+        fields:[{ kind:'mc', label:'', ans:goed, opts:shuffle([goed, `${numW(e)}${numWords(c)} euro`, `${numWords(c)} euro ${numW(e)}`]) }],
+        uitleg:`Eerst de hele euro's, dan het woord euro, dan de centen: <b>${goed}</b>.` };
+    }
+    // level 2: grote bedragen
+    const m = rnd(2, 48), d = rnd(100, 999), r = rnd(100, 999), v = m * 1000000 + d * 1000 + r;
+    const kind = rnd(1, 3);
+    if (kind === 3){
+      const mm = rnd(1, 9), hd = pick([100, 200, 250, 500, 750]);
+      const val = mm * 1000000 + hd * 1000;
+      return { q:`Schrijf dit bedrag in cijfers, met punten tussen de duizendtallen:<br><b>${numWords(mm)} miljoen ${numW(hd)}duizend euro</b>`,
+        fields:[{ kind:'fmt', label:'Bedrag', canon:eur0(val), eur:true }],
+        uitleg:`Een miljoen heeft zes nullen. ${numWords(mm)} miljoen = € ${mm}.000.000, ${numW(hd)}duizend = € ${hd}.000. Samen: <b>${eur0(val)}</b>.` };
+    }
+    const woord = kind === 1 ? 'miljoen' : 'duizend', ans = kind === 1 ? m : d;
+    return { q:`Kijk naar dit bedrag: <b>${eur0(v)}</b><br>Welk getal zeg je vlak vóór het woord <b>"${woord}"</b>?`,
+      fields:[{ kind:'num', label:'Getal', ans }],
+      uitleg:`De punten verdelen het bedrag in groepjes van drie. Het groepje links van de tweede punt van rechts is de miljoenen, het groepje daarna de duizenden. ${eur0(v)}: <b>${m}</b> miljoen, <b>${d}</b> duizend, ${r}.` };
+  },
+
+  afronden(lv){
+    const rond = v => Math.round(Math.round(v * 100) / 5) * 5 / 100;
+    const regel = `<table style="font-size:16px"><tr><th>Laatste cijfer</th><th>Afronden naar</th></tr><tr><td>1 of 2</td><td>0 (omlaag)</td></tr><tr><td>3, 4, 6 of 7</td><td>5</td></tr><tr><td>8 of 9</td><td>0 (omhoog)</td></tr></table>`;
+    if (lv === 1){
+      let v; do { v = rnd(100, 9999) / 100; } while (Math.round(v * 100) % 5 === 0);
+      return { q:`Bij de kassa wordt een contant bedrag afgerond op een veelvoud van 5 cent.<br>Hoe rond je <b>${eur(v)}</b> af?`,
+        fields:[{ kind:'money', label:'Afgerond', ans:rond(v), eur:true }],
+        uitleg:`Kijk naar het laatste cijfer van ${eur(v)}.${regel}Dus ${eur(v)} → <b>${eur(rond(v))}</b>.` };
+    }
+    let a, b, c, s;
+    do { a = rnd(100, 9999) / 100; b = rnd(100, 9999) / 100; c = rnd(100, 4999) / 100; s = r2(a + b + c); } while (Math.round(s * 100) % 5 === 0);
+    return { q:`Tel deze bedragen op. Rond daarna het eindbedrag af op een veelvoud van 5 cent.<div class="rij" style="margin:8px 0 0 10px">${eur(a)}<br>${eur(b)}<br><u>${eur(c)} +</u></div>`,
+      fields:[{ kind:'money', label:'Samen', ans:s, eur:true }, { kind:'money', label:'Afgerond', ans:rond(s), eur:true }],
+      uitleg:`${eur(a)} + ${eur(b)} + ${eur(c)} = <b>${eur(s)}</b>.${regel}Afgerond: <b>${eur(rond(s))}</b>.` };
+  },
+
+  saldo(lv){
+    if (lv === 1){
+      const oud = rnd(1000, 30000) / 100, ont = rnd(500, 12000) / 100, uit = rnd(300, Math.min(15000, Math.floor((oud + ont) * 100) - 100)) / 100;
+      const nw = r2(oud + ont - uit);
+      return { q:`Bereken het nieuwe saldo.<table><tr><th>Oud saldo</th><th>Ontvangsten</th><th>Uitgaven</th><th>Nieuw saldo</th></tr><tr><td>${eur(oud)}</td><td>${eur(ont)}</td><td>${eur(uit)}</td><td>?</td></tr></table>`,
+        fields:[{ kind:'money', label:'Nieuw saldo', ans:nw, eur:true }],
+        uitleg:`Nieuw saldo = oud saldo + ontvangsten − uitgaven<br>${eur(oud)} + ${eur(ont)} − ${eur(uit)} = <b>${eur(nw)}</b>` };
+    }
+    const nm = pick(NAMEN);
+    let oud, k1, k2, a, b, c, loon, bet, nw;
+    do {
+    oud = rnd(5000, 25000) / 100;
+    k1 = pick([['kleding', 2995, 7995], ['een spelletje', 1499, 3999], ['sportschoenen', 3995, 8995]]); k2 = pick([['schoolspullen', 450, 1850], ['een cadeautje', 599, 1999], ['een boek', 799, 2299]]);
+    a = rnd(k1[1], k1[2]) / 100; b = rnd(k2[1], k2[2]) / 100; c = rnd(250, 695) / 100; loon = rnd(1200, 4800) / 100;
+    bet = r2(a + b + c); nw = r2(oud + loon - bet);
+    } while (nw < 5);
+    return { q:`Het saldo op de bankrekening van ${nm} is ${eur(oud)}. Die dag koopt ${nm} ${k1[0]} voor ${eur(a)} en ${k2[0]} voor ${eur(b)}. Ook koopt ${nm} een broodje voor ${eur(c)}. Alles betaalt ${nm} met de bankpas. Het loon van ${eur(loon)} wordt op de rekening bijgeschreven.`,
+      fields:[{ kind:'money', label:'Ontvangsten', ans:loon, eur:true }, { kind:'money', label:'Betalingen samen', ans:bet, eur:true }, { kind:'money', label:'Nieuw saldo', ans:nw, eur:true }],
+      uitleg:`Ontvangsten: het loon = <b>${eur(loon)}</b><br>Betalingen: ${eur(a)} + ${eur(b)} + ${eur(c)} = <b>${eur(bet)}</b><br>Nieuw saldo = ${eur(oud)} + ${eur(loon)} − ${eur(bet)} = <b>${eur(nw)}</b>` };
+  },
+
+  procenten(lv){
+    if (lv === 1){
+      const p = pick([5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 8, 12, 3]), tot = pick([rnd(4, 60) * 5, rnd(20, 300), rnd(100, 900) / 10]);
+      const een = tot / 100, ans = r2(tot * p / 100);
+      return { q:`Bereken <b>${p}% van ${eur(tot)}</b> met de verhoudingstabel. Rond zo nodig af op hele centen.${vtab(p, tot, [1, 2])}`,
+        fields:[{ kind:'num', label:'1% =', ans:een, tol:0.0006, eur:true }, { kind:'money', label:`${p}% =`, ans, tol:0.006, eur:true }],
+        uitleg:`Begin bij 100% = ${eur(tot)}. Deel door 100, dan heb je 1%. Keer ${p}, dan heb je ${p}%.${vtab(p, tot)}${p}% van ${eur(tot)} = <b>${eur(ans)}</b>` };
+    }
+    if (lv === 2){
+      const p = pick([2.6, 16.6, 12.5, 1.5, 13.3, 7.5, 4.2, 22.5, 3.5, 9.6]), tot = pick([rnd(15, 250), rnd(10, 60) * 5]);
+      const ans = r2(tot * p / 100);
+      return { q:`Bereken <b>${numNL(p)}% van ${eur(tot)}</b>. Rond je antwoord af op hele centen.<br><span class="reken-note">Gebruik de verhoudingstabel: 100% → 1% → ${numNL(p)}%.</span>`,
+        fields:[{ kind:'money', label:`${numNL(p)}% =`, ans, tol:0.006, eur:true }],
+        uitleg:`Ook met een komma in het percentage werkt de verhoudingstabel hetzelfde.${vtab(p, tot)}${numNL(p)}% van ${eur(tot)} = ${vE(tot * p / 100)} ≈ <b>${eur(ans)}</b>` };
+    }
+    const nm = pick(NAMEN), tot = pick([rnd(30, 120), rnd(8, 30) * 5]), p = pick([85, 60, 75, 40, 90, 35, 65, 80, 15, 25]);
+    const uit = r2(tot * p / 100), over = r2(tot - uit);
+    return { q:`${nm} verdient in een maand ${eur(tot)} en geeft daarvan <b>${p}%</b> uit.`,
+      fields:[{ kind:'money', label:'Uitgegeven', ans:uit, tol:0.006, eur:true }, { kind:'money', label:`${nm} houdt over`, ans:over, tol:0.006, eur:true }],
+      uitleg:`${vtab(p, tot)}${nm} geeft ${eur(uit)} uit. Over: ${eur(tot)} − ${eur(uit)} = <b>${eur(over)}</b>.<br><span class="reken-note">Slim: ${nm} houdt ${100 - p}% over, dat is ook ${eur(over)}.</span>` };
+  },
+
+  gemiddelde(lv){
+    if (lv === 1){
+      const nm = pick(NAMEN), n = pick([3, 4, 4, 5]);
+      const w = Array.from({ length:n }, () => rnd(4000, 11000) / 100), tot = r2(w.reduce((a, b) => a + b, 0)), gem = r2(tot / n);
+      return { q:`${nm} geeft ${n} weken lang geld uit aan boodschappen: ${w.slice(0, -1).map(eur).join(', ')} en ${eur(w[w.length - 1])}.<br>Hoeveel geeft ${nm} <b>gemiddeld per week</b> uit? Rond af op hele centen.`,
+        fields:[{ kind:'money', label:'Totaal', ans:tot, eur:true }, { kind:'money', label:'Gemiddeld per week', ans:gem, tol:0.006, eur:true }],
+        uitleg:`Gemiddelde = totaal ÷ aantal<br>Totaal: ${w.map(eur).join(' + ')} = ${eur(tot)}<br>${eur(tot)} ÷ ${n} = <b>${eur(gem)}</b>` };
+    }
+    const vak = pick(['Economie', 'Engels', 'Nederlands', 'Wiskunde', 'Biologie']);
+    const c = Array.from({ length:rnd(4, 6) }, () => pick([4, 4.5, 5, 5.5, 6, 6.2, 6.5, 6.8, 7, 7.3, 7.5, 8, 8.4, 8.5, 9]));
+    const dub = rnd(0, c.length - 1);
+    const som = c.reduce((a, b) => a + b, 0) + c[dub], n = c.length + 1, gem = Math.round(som / n * 10) / 10;
+    return { q:`Je cijfers voor ${vak}. Eén cijfer telt <b>twee keer</b> mee.<br><b>${c.map((x, i) => numNL(x) + (i === dub ? ' (2×)' : '')).join(' – ')}</b><br>Bereken je gemiddelde cijfer. Rond af op één cijfer achter de komma.`,
+      fields:[{ kind:'num', label:'Gemiddelde', ans:gem, tol:0.051 }],
+      uitleg:`Een cijfer dat twee keer telt, tel je twee keer op, en het telt ook twee keer mee bij het aantal.<br>Totaal: ${[...c, c[dub]].map(numNL).join(' + ')} = ${numNL(Math.round(som * 10) / 10)}<br>Aantal: ${c.length} + 1 = ${n}<br>${numNL(Math.round(som * 10) / 10)} ÷ ${n} = <b>${numNL(gem)}</b>` };
+  }
+};
+
+// ===================== OPSLAG =====================
+let session = null, state = null, saveTimer = null;
+function freshState(){ const t = {}; TOPICS.forEach(x => t[x.id] = { n:0, g:0, s:0, lv:1, m:false }); return { v:1, t, n:0, g:0, last:null }; }
+function fixState(s){ const f = freshState(); if (!s || !s.t) return f; TOPICS.forEach(x => { s.t[x.id] = { ...f.t[x.id], ...(s.t[x.id] || {}) }; }); return { ...f, ...s }; }
+async function loadState(){
+  if (session.trial){ try { return fixState(JSON.parse(localStorage.getItem(LOCAL_KEY))); } catch(e){ return freshState(); } }
+  try { const { data, error } = await sb.rpc('game_load', { p_student_id: session.student.id, p_pin: session.pin, p_game: SAVE_KEY }); if (error) throw error; return fixState(data); }
+  catch(e){ console.error(e); return freshState(); }
+}
+function saveSoon(){ clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 600); }
+async function saveNow(){
+  clearTimeout(saveTimer);
+  if (!session || !state) return;
+  if (session.trial){ try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); } catch(e){} return; }
+  try { const { error } = await sb.rpc('game_save', { p_student_id: session.student.id, p_pin: session.pin, p_game: SAVE_KEY, p_state: state, p_net_result: 0, p_quiz_correct: state.g, p_quiz_total: state.n, p_finished: false }); if (error) throw error; }
+  catch(e){ console.error(e); }
+}
+window.addEventListener('beforeunload', () => { if (saveTimer) saveNow(); });
+
+// ===================== INLOGGEN =====================
+function showLogin(){
+  session = null; state = null; $('hudMe').classList.add('hidden');
+  app().innerHTML = `
+  <div class="card">
+    <h1>Frietbaas <span class="a">Rekentrainer</span></h1>
+    <p class="sub">Extra rekenen bij economie. Log in met de code en pincode van je inlogkaartje, dezelfde als bij Van Zakgeld tot Frietbaas.</p>
+    <label for="lCode">Inlogcode</label>
+    <input type="text" id="lCode" autocomplete="username" placeholder="bijv. 2A07" maxlength="8">
+    <label for="lPin">Pincode</label>
+    <input type="password" id="lPin" inputmode="numeric" autocomplete="current-password" maxlength="4" placeholder="4 cijfers">
+    <div class="row"><button class="btn" id="lGo">Inloggen</button></div>
+    <div class="msg" id="lMsg" role="status"></div>
+  </div>`;
+  $('lPin').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  $('lGo').onclick = doLogin;
+}
+async function doLogin(){
+  const code = $('lCode').value.trim().toUpperCase(), pin = $('lPin').value.trim();
+  const m = $('lMsg');
+  if (!code || !/^\d{4}$/.test(pin)){ m.className = 'msg bad'; m.textContent = 'Vul je inlogcode en je pincode van 4 cijfers in.'; return; }
+  try { if (TRIAL_H.includes(await sha256hex('frietbaas-proef|' + code + '|' + pin))){ session = { student:{ id:null, name:'Proefspeler', class:'—' }, pin:null, trial:true }; return start(); } } catch(e){}
+  if (!sb){ m.className = 'msg bad'; m.textContent = 'Er is geen verbinding met de database. Probeer het straks opnieuw.'; return; }
+  m.className = 'msg info'; m.textContent = 'Bezig met inloggen…';
+  try {
+    const { data, error } = await sb.rpc('klas2_login', { p_code: code, p_pin: pin });
+    if (error) throw error;
+    const st = Array.isArray(data) ? data[0] : data;
+    session = { student:{ id:st.id, name:st.name, class:st.class }, pin, trial:false };
+    start();
+  } catch(e){
+    const t = String(e && (e.message || e.details) || e);
+    m.className = 'msg bad';
+    m.textContent = t.includes('wrong_login') ? 'Deze inlogcode en pincode horen niet bij elkaar. Kijk goed op je kaartje.' : 'Inloggen lukt nu niet. Vraag je begeleider om hulp.';
+  }
+}
+async function start(){
+  state = await loadState();
+  $('hudMe').classList.remove('hidden');
+  $('who').textContent = session.trial ? 'Proefspeler' : session.student.name.split(' ')[0];
+  $('hudKlas').textContent = session.trial ? 'Proefmodus' : 'Klas ' + session.student.class;
+  home();
+}
+
+// ===================== STARTSCHERM =====================
+const dotCls = t => t.m ? 'g' : t.n ? 'o' : 'x';
+function home(){
+  window.scrollTo(0, 0);
+  const pct = state.n ? Math.round(100 * state.g / state.n) : 0, groen = TOPICS.filter(x => state.t[x.id].m).length;
+  app().innerHTML = `<div class="card">
+    <h2>Wat ga je oefenen?</h2>
+    <p class="reken-note">🧮 Je mag je rekenmachine gebruiken. Elk onderwerp hoort bij de rekenpagina van hoofdstuk 1 in je boek (blz. 34–35).</p>
+    <div class="stats"><div class="tile"><div class="l">Sommen</div><div class="v">${state.n}</div></div><div class="tile"><div class="l">Goed</div><div class="v">${pct}%</div></div><div class="tile"><div class="l">Groen</div><div class="v">${groen} / ${TOPICS.length}</div></div></div>
+    <div class="tiles">${TOPICS.map(x => { const t = state.t[x.id]; return `<button class="tile2" data-t="${x.id}"><span class="em">${x.em}</span><span style="flex:1"><span class="tt">${x.name}</span><br><span class="ts">Level ${t.lv} van ${x.max} · ${t.n ? `${t.g} van ${t.n} goed` : 'nog niet geoefend'}</span></span><span class="dot ${dotCls(t)}" title="${t.m ? 'beheerst' : t.n ? 'bezig' : 'nog niet gedaan'}"></span></button>`; }).join('')}
+      <button class="tile2 mix" data-t="mix"><span class="em">🎲</span><span style="flex:1"><span class="tt">Mix</span><br><span class="ts">Sommen door elkaar</span></span></button></div>
+    <p class="small" style="margin-top:14px"><span class="dot g"></span> groen = ${STREAK} keer achter elkaar goed. Dan ga je een level hoger. &nbsp; <span class="dot o"></span> bezig &nbsp; <span class="dot x"></span> nog niet gedaan</p>
+  </div>
+  <div class="row"><button class="btn ghost small" id="out">Uitloggen</button></div>`;
+  app().querySelectorAll('[data-t]').forEach(b => b.onclick = () => practice(b.dataset.t));
+  $('out').onclick = async () => { await saveNow(); showLogin(); };
+}
+
+// ===================== OEFENEN =====================
+let cur = null;
+function practice(mode){
+  const id = mode === 'mix' ? pick(TOPICS).id : mode;
+  const t = state.t[id], q = GEN[id](t.lv);
+  cur = { mode, id, q, done:false, mcSel:null };
+  window.scrollTo(0, 0);
+  const top = T(id);
+  app().innerHTML = `<div class="card">
+    <div class="row" style="justify-content:space-between;align-items:center;margin:0">
+      <div><span class="tt" style="font-family:'Lilita One',sans-serif;font-size:22px">${top.em} ${top.name}</span> <span class="lvl">Level ${t.lv}</span>${mode === 'mix' ? ' <span class="lvl" style="background:var(--geel);color:var(--donker)">Mix</span>' : ''}</div>
+      <div class="streak" title="Goed op rij">${Array.from({ length:STREAK }, (_, i) => `<i class="${i < Math.min(t.s, STREAK) ? 'on' : ''}"></i>`).join('')}</div>
+    </div>
+    <div class="qbox">${q.q}</div>
+    <div id="flds">${q.fields.map((f, i) => f.kind === 'mc'
+      ? `<div class="mcopts">${f.opts.map((o, j) => `<button class="opt" data-mc="${j}">${esc(o)}</button>`).join('')}</div>`
+      : `<div class="fld"><label for="f${i}">${esc(f.label)}</label><input id="f${i}" type="text" inputmode="decimal" autocomplete="off" placeholder="${f.eur ? '€ …' : '…'}">${f.eur && f.kind === 'fmt' ? `<button class="eurbtn" data-eur="${i}" type="button" aria-label="Euroteken invoegen">€</button>` : ''}<span id="r${i}"></span></div>`).join('')}</div>
+    <div class="row"><button class="btn" id="chk">Controleer</button><button class="btn ghost small" id="home">Terug naar overzicht</button></div>
+    <div id="fb"></div>
+    <p class="reken-note" style="margin-top:12px">📖 Op bladzijde ${top.blz} van je boek kun je hier meer over lezen.</p>
+  </div>`;
+  app().querySelectorAll('[data-eur]').forEach(b => b.onclick = () => { const inp = $('f' + b.dataset.eur); if (!inp.value.includes('€')) inp.value = '€ ' + inp.value.trim(); inp.focus(); });
+  app().querySelectorAll('[data-mc]').forEach(b => b.onclick = () => { if (cur.done) return; app().querySelectorAll('[data-mc]').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); cur.mcSel = +b.dataset.mc; });
+  app().querySelectorAll('.fld input').forEach((inp, i, all) => inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ if (i < all.length - 1) all[i + 1].focus(); else check(); } }));
+  $('chk').onclick = () => cur.done ? practice(cur.mode) : check();
+  $('home').onclick = () => { saveNow(); home(); };
+  const first = app().querySelector('.fld input'); if (first && !matchMedia('(max-width:560px)').matches) first.focus();
+}
+function check(){
+  const q = cur.q; let allOk = true, empty = false;
+  q.fields.forEach((f, i) => {
+    if (f.kind === 'mc'){ if (cur.mcSel === null){ empty = true; return; } return; }
+    if (!$('f' + i).value.trim()) empty = true;
+  });
+  if (empty){ $('fb').innerHTML = `<div class="msg info">Vul eerst alles in.</div>`; return; }
+  q.fields.forEach((f, i) => {
+    let ok;
+    if (f.kind === 'mc'){
+      ok = f.opts[cur.mcSel] === f.ans;
+      app().querySelectorAll('[data-mc]').forEach((b, j) => { b.disabled = true; if (f.opts[j] === f.ans) b.classList.add('right'); else if (j === cur.mcSel) b.classList.add('wrong'); });
+    } else {
+      const v = $('f' + i).value;
+      if (f.kind === 'fmt') ok = fmtOk(v, f.canon);
+      else { const x = parseNum(v); ok = !isNaN(x) && Math.abs(x - f.ans) <= (f.tol ?? 0.005); }
+      $('f' + i).disabled = true;
+      const want = f.kind === 'fmt' ? f.canon : f.kind === 'num' && !f.eur ? numNL(f.ans) : f.tol && f.tol < 0.005 ? vE(f.ans) : eur(f.ans);
+      $('r' + i).innerHTML = ok ? '<span class="ok">✔ goed</span>' : `<span class="no">✘ moet zijn: ${esc(want)}</span>`;
+    }
+    if (!ok) allOk = false;
+  });
+  const t = state.t[cur.id], top = T(cur.id);
+  t.n++; state.n++; let extra = '';
+  if (allOk){
+    t.g++; state.g++; t.s++;
+    if (t.s >= STREAK){
+      if (!t.m){ t.m = true; extra = `<div class="msg good">🟢 ${STREAK} keer achter elkaar goed: <b>${top.name}</b> is groen!</div>`; }
+      if (t.lv < top.max){ t.lv++; t.s = 0; extra += `<div class="msg good">⬆️ Je gaat naar <b>level ${t.lv}</b>. De sommen worden nu iets moeilijker.</div>`; }
+      else if (t.s === STREAK) extra += `<div class="msg good">🏆 Je zit op het hoogste level. Blijf oefenen of kies een ander onderwerp.</div>`;
+    }
+  } else t.s = 0;
+  t.last = state.last = new Date().toISOString();
+  saveSoon();
+  cur.done = true;
+  $('chk').textContent = 'Volgende som';
+  $('fb').innerHTML = `<div class="fb ${allOk ? 'good' : 'bad'}">${allOk ? pick(['Goed zo!', 'Helemaal goed!', 'Top!', 'Knap gedaan!']) : 'Bijna! Kijk hoe het moet:'}</div>${extra}
+    ${allOk ? `<details class="uitleg"><summary><b>Bekijk de uitwerking</b></summary>${q.uitleg}</details>` : `<div class="uitleg"><h3>Zo reken je het uit</h3>${q.uitleg}</div>`}`;
+  app().querySelectorAll('.streak i').forEach((el, i) => el.classList.toggle('on', i < Math.min(t.s, STREAK)));
+  $('chk').focus();
+}
+
+showLogin();
+</script>
+</body>
+</html>

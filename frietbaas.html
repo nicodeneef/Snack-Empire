@@ -2246,6 +2246,14 @@ function showTeacherLogin(){
     teacherPanel(teacher.classes[0]);
   };
 }
+function rekenCell(r){
+  if (!r || !r.n) return '<span class="small">nog niet gedaan</span>';
+  const T = [['noteren','noteren'],['afronden','afronden'],['saldo','saldo'],['procenten','procenten'],['gemiddelde','gemiddelde']];
+  const dots = T.map(([k, nm]) => { const t = (r.t || {})[k] || {}; const c = t.m ? '#22B45E' : t.n ? '#F2C230' : '#CFD8D2'; return `<span title="${nm}: ${t.n ? `${t.g || 0} van ${t.n} goed, level ${t.lv || 1}` : 'nog niet gedaan'}" style="display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid #14301F;background:${c};margin-right:3px;vertical-align:middle"></span>`; }).join('');
+  const d = r.last ? new Date(r.last) : null;
+  const when = d ? d.toLocaleDateString('nl-NL', { day:'numeric', month:'short' }) + ' ' + d.toLocaleTimeString('nl-NL', { hour:'2-digit', minute:'2-digit' }) : '';
+  return `<b>${r.n}</b> <span class="small">sommen · ${Math.round(100 * (r.g || 0) / r.n)}% goed</span><br>${dots}<br><span class="small">${when}</span>`;
+}
 async function teacherPanel(cls){
   app().innerHTML = `<div class="card"><h2>Laden…</h2></div>`;
   try {
@@ -2255,7 +2263,7 @@ async function teacherPanel(cls){
     if (ov.error) throw ov.error; if (un.error) throw un.error;
     const open = new Set((un.data || []).map(x => x.klas2_list_unlocks || x));
     const byStudent = {};
-    (ov.data || []).forEach(r => { byStudent[r.student_id] = byStudent[r.student_id] || { name:r.name, code:r.login_code, id:r.student_id, state:null }; if (r.game === SAVE_KEY) byStudent[r.student_id].state = r.state; });
+    (ov.data || []).forEach(r => { byStudent[r.student_id] = byStudent[r.student_id] || { name:r.name, code:r.login_code, id:r.student_id, state:null }; if (r.game === SAVE_KEY) byStudent[r.student_id].state = r.state; if (r.game === 'klas2_reken') byStudent[r.student_id].reken = r.state; });
     const rows = Object.values(byStudent).sort((a, b) => a.code.localeCompare(b.code));
     const dayCell = (st, n) => { const d = st && st.days && st.days[n]; return d && d.done ? `${'★'.repeat(d.bestStars || 0) || '–'} <span class="small">(${d.bestScore})</span>` : '<span class="small">—</span>'; };
     app().innerHTML = `<div class="card"><h2>Klas ${esc(cls)}</h2>
@@ -2267,8 +2275,8 @@ async function teacherPanel(cls){
       <p class="small">Standaard uit. Aan = leerlingen zien in hun menu de top 10 van de klas (voornaam + eerste letter achternaam, sterren en punten) en hun eigen plek.</p>
       <div class="row"><button class="btn small" id="cpGrade">✏️ Checkpoint 1 nakijken en vrijgeven</button></div></div>
       <div class="card"><h2>Voortgang (${rows.length} leerlingen)</h2>
-      <table><tr><th>Code</th><th>Naam</th>${DAYS.slice(0, 4).map(d => `<th>Dag ${d.n}</th>`).join('')}<th>Oefencheckpoint</th><th>Checkpoint 1</th><th></th></tr>
-      ${rows.map(s => `<tr><td>${esc(s.code)}</td><td>${esc(s.name)}</td>${[1, 2, 3, 4].map(n => `<td>${dayCell(s.state, n)}</td>`).join('')}<td>${s.state && s.state.study && s.state.study.proefBest != null ? s.state.study.proefBest + ' / 10' : '<span class="small">—</span>'}</td><td>${s.state && s.state.cp && s.state.cp[1] ? (s.state.cp[1].done ? (() => { const g = cpGrade(s.state.cp[1], null); return `${g.k}/15 · ${g.r}/5`; })() : '<span class="small">bezig</span>') : '<span class="small">—</span>'}</td><td><button class="btn ghost small" data-pin="${s.id}" data-n="${esc(s.name)}">Nieuwe pincode</button></td></tr>`).join('')}
+      <table><tr><th>Code</th><th>Naam</th>${DAYS.slice(0, 4).map(d => `<th>Dag ${d.n}</th>`).join('')}<th>Oefencheckpoint</th><th>Checkpoint 1</th><th>Rekentrainer</th><th></th></tr>
+      ${rows.map(s => `<tr><td>${esc(s.code)}</td><td>${esc(s.name)}</td>${[1, 2, 3, 4].map(n => `<td>${dayCell(s.state, n)}</td>`).join('')}<td>${s.state && s.state.study && s.state.study.proefBest != null ? s.state.study.proefBest + ' / 10' : '<span class="small">—</span>'}</td><td>${s.state && s.state.cp && s.state.cp[1] ? (s.state.cp[1].done ? (() => { const g = cpGrade(s.state.cp[1], null); return `${g.k}/15 · ${g.r}/5`; })() : '<span class="small">bezig</span>') : '<span class="small">—</span>'}</td><td>${rekenCell(s.reken)}</td><td><button class="btn ghost small" data-pin="${s.id}" data-n="${esc(s.name)}">Nieuwe pincode</button></td></tr>`).join('')}
       </table></div>
       <div class="row"><button class="btn ghost small" onclick="teacherPanel('${esc(cls)}')">Vernieuwen</button><button class="btn ghost small" onclick="teacher=null;startTrial()">🎮 Spel uitproberen (proefmodus)</button><button class="btn ghost small" onclick="teacher=null;showLogin()">Uitloggen</button></div>`;
     app().querySelectorAll('[data-c]').forEach(b => b.onclick = () => teacherPanel(b.dataset.c));

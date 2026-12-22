@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frietbaas Rekentrainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+:root{
+  --donker:#14301F; --midden:#367A47; --icoon:#4E9A5C; --knop:#22B45E; --knop2:#4CC274;
+  --limoen:#A6D93B; --mint:#D9EFC9; --bg:#F1F9E8; --wit:#FAFDF6; --geel:#F2C230; --rood:#E3171F;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--donker);font-family:Nunito,system-ui,sans-serif;font-size:18px;line-height:1.45}
+button{font-family:inherit;font-size:1rem;cursor:pointer}
+.hidden{display:none!important}
+#top{position:sticky;top:0;z-index:5;background:var(--donker);color:var(--wit);display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px 18px}
+#top .logo{font-family:Bungee,sans-serif;font-size:20px;color:var(--limoen);letter-spacing:.01em}
+#top .logo span{color:var(--geel)}
+#top .who{font-weight:700;font-size:15px;opacity:.9}
+#meters{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.meter{background:rgba(255,255,255,.1);border-radius:999px;padding:4px 12px;font-weight:800;font-size:15px;white-space:nowrap}
+.meter b{color:var(--geel)}
+.meter.blij b{color:var(--limoen)}
+main{max-width:860px;margin:0 auto;padding:22px 16px 60px}
+.card{background:var(--wit);border:2px solid var(--mint);border-radius:18px;padding:22px 24px;margin-bottom:16px}
+h1{font-family:Bungee,sans-serif;font-weight:400;font-size:34px;line-height:1.1;margin:0 0 10px;color:var(--donker)}
+h1 .a{color:var(--knop)}
+h2{font-size:24px;margin:0 0 10px;font-weight:900}
+.sub{color:var(--midden);font-weight:700}
+.btn{background:var(--knop);color:var(--donker);border:0;border-radius:12px;padding:12px 20px;font-weight:900;min-height:48px}
+.btn:hover{background:var(--knop2)}
+.btn.ghost{background:transparent;border:2px solid var(--midden);color:var(--donker)}
+.btn.ghost:hover{background:var(--mint)}
+.btn.small{min-height:36px;padding:6px 12px;font-size:15px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+label{display:block;font-weight:800;margin:12px 0 4px}
+input[type=text],input[type=password],input[type=number],select{font-family:inherit;font-size:20px;padding:10px 12px;border:2px solid var(--mint);border-radius:10px;width:100%;max-width:320px;background:#fff;color:var(--donker)}
+input:focus,select:focus{outline:3px solid var(--limoen);border-color:var(--knop)}
+.msg{margin-top:10px;font-weight:700}
+.msg.bad{color:var(--rood)} .msg.info{color:var(--midden)}
+/* dialoog */
+.speaker{display:flex;gap:16px;align-items:flex-start}
+.face{width:96px;height:96px;border-radius:50%;flex:0 0 96px;background:var(--mint);border:5px solid var(--c,var(--icoon));overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.face img{width:100%;height:100%;object-fit:cover}
+.face.me{font-size:0}
+.bubble{flex:1;min-width:0}
+.bubble .name{font-weight:900;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--midden)}
+.bubble .text{font-size:20px;margin-top:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.read{background:transparent;border:2px solid var(--mint);border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px;color:var(--midden)}
+.read:hover{background:var(--mint)}
+.moment{display:inline-block;background:var(--geel);color:var(--donker);font-weight:900;border-radius:999px;padding:3px 12px;font-size:14px;margin-bottom:10px}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;background:#fff;border:2px solid var(--mint);border-radius:14px;padding:12px 16px;font-weight:800;color:var(--donker);min-height:56px}
+.opt:hover:not(:disabled){border-color:var(--knop);background:var(--bg)}
+.opt .price{white-space:nowrap;color:var(--midden)}
+.opt:disabled{opacity:.5;cursor:not-allowed}
+.opt.goed{border-color:var(--knop);background:#E6F7EC}
+.opt.fout{border-color:var(--rood);background:#FDECEC}
+.term{border:3px dashed var(--limoen);border-radius:16px;padding:16px 18px;background:#fff;position:relative}
+.term .star{position:absolute;top:-14px;right:14px;background:var(--rood);color:#fff;font-family:Bungee,sans-serif;font-size:14px;padding:3px 10px;border-radius:8px;transform:rotate(4deg)}
+.term .word{font-family:Bungee,sans-serif;font-size:24px;color:var(--knop)}
+.term .def{font-size:19px;margin-top:4px;font-weight:700}
+.term .ex{margin-top:8px;color:var(--midden)}
+.fb{margin-top:14px;border-radius:12px;padding:12px 16px;font-weight:700}
+.fb.goed{background:#E6F7EC;border:2px solid var(--knop)}
+.fb.fout{background:#FDECEC;border:2px solid var(--rood)}
+.fb .head{font-weight:900}
+.tip{margin-top:10px;background:#FFF7DA;border:2px solid var(--geel);border-radius:12px;padding:10px 14px;font-weight:700}
+.progress{height:8px;background:var(--mint);border-radius:999px;overflow:hidden;margin-bottom:14px}
+.progress i{display:block;height:100%;background:var(--knop);width:0}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:12px}
+.day{background:#fff;border:2px solid var(--mint);border-radius:14px;padding:14px;text-align:left;min-height:110px;color:var(--donker)}
+.day:hover:not(:disabled){border-color:var(--knop)}
+.day:disabled{opacity:.55;cursor:not-allowed}
+.day .n{font-family:Bungee,sans-serif;color:var(--knop);font-size:18px}
+.day .t{font-weight:800;margin-top:4px}
+.day .s{color:var(--midden);font-size:15px;margin-top:6px}
+.stars{color:var(--geel);font-size:28px;letter-spacing:4px;text-shadow:0 1px 0 var(--donker)}
+.avatars{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-top:12px}
+.av{background:#fff;border:3px solid var(--mint);border-radius:16px;padding:8px}
+.av.sel{border-color:var(--knop);background:var(--bg)}
+.board{background:#3B2A1A;color:#FFE9A8;border:6px solid #2A1C10;border-radius:12px;padding:14px 18px;font-family:Bungee,sans-serif;margin-top:12px}
+.board div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed rgba(255,233,168,.3)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--mint);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-weight:900;background:var(--bg)}
+.toggle{display:inline-flex;align-items:center;gap:6px;margin:4px 12px 4px 0;font-weight:800}
+.small{font-size:14px;color:var(--midden)}
+
+.clockwrap{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.week{display:flex;gap:6px;margin:8px 0 14px}
+.week span{flex:1;text-align:center;font-weight:900;padding:6px 0;border-radius:8px;background:var(--mint);color:var(--midden);font-size:14px;transition:background .4s,color .4s}
+.week span.past{background:var(--icoon);color:var(--wit)}
+.week span.now{background:var(--geel);color:var(--donker)}
+.ticker{font-weight:800;color:var(--midden);min-height:54px;font-size:18px}
+.ticker div{animation:fadein .5s}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.game{background:#fff;border:3px solid var(--knop);border-radius:18px;padding:18px;text-align:center}
+.game .item{font-size:30px;font-weight:900;margin:18px 0;min-height:44px}
+.game .bins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.game .bin{min-height:80px;font-size:20px;font-weight:900;border-radius:14px;border:3px solid var(--midden);background:var(--bg);color:var(--donker)}
+.game .bin:hover{background:var(--mint)}
+.game .bar{height:10px;background:var(--mint);border-radius:999px;overflow:hidden}
+.game .bar i{display:block;height:100%;background:var(--geel);width:100%;transition:width 1s linear}
+.game .stat{display:flex;justify-content:space-between;font-weight:900;margin-bottom:8px}
+.flash-good{animation:fg .35s} .flash-bad{animation:fb .35s}
+@keyframes fg{0%{background:#C8F0D6}100%{background:#fff}} @keyframes fb{0%{background:#F9C9C9}100%{background:#fff}}
+.waiting{opacity:.55}
+footer{text-align:center;color:var(--midden);font-size:13px;padding:20px}
+@media (max-width:560px){h1{font-size:26px}.face{width:72px;height:72px;flex-basis:72px}.bubble .text{font-size:18px}}
+
+/* ============ GAME-STIJL ============ */
+html,body{min-height:100%}
+html,body{background:#E4F4D6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M0 40L40 0' stroke='%23D2EBBE' stroke-width='10'/%3E%3C/svg%3E")}
+h1,h2,.logo,.term .word,.day .n,.moment,.btn,.hud-val,.banner,.tile .v{font-family:'Lilita One',Nunito,sans-serif;font-weight:400;letter-spacing:.01em}
+h1{font-size:40px} h2{font-size:28px}
+.card{border:3px solid var(--donker);border-radius:22px;box-shadow:0 7px 0 rgba(20,48,31,.18);background:#fff}
+.btn{font-size:20px;border-radius:16px;border:3px solid var(--donker);border-bottom-width:7px;padding:10px 22px;transition:transform .08s}
+.btn:active:not(:disabled){transform:translateY(3px);border-bottom-width:4px}
+.btn.ghost{background:#fff;border-color:var(--donker);color:var(--donker)}
+.btn.small{font-size:16px;border-bottom-width:5px;color:var(--donker)}
+.opt{border:3px solid var(--donker);border-bottom-width:6px;border-radius:16px;font-size:18px}
+.opt:active:not(:disabled){transform:translateY(2px);border-bottom-width:4px}
+.moment{font-size:16px;padding:5px 14px;border:3px solid var(--donker);border-radius:12px;transform:rotate(-2deg)}
+/* HUD */
+#top{background:var(--donker);padding:8px 14px;gap:10px;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+#top .logo{font-family:'Lilita One',sans-serif;font-size:24px;color:var(--limoen);text-shadow:0 3px 0 rgba(0,0,0,.35)}
+#top .logo span{color:var(--geel)}
+.hud{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.15);border-radius:16px;padding:4px 12px 4px 6px;color:#fff;position:relative}
+.hud .ic{width:34px;height:34px;flex:0 0 34px;display:flex;align-items:center;justify-content:center}
+.hud-lab{font-size:11px;font-weight:800;opacity:.75;text-transform:uppercase;letter-spacing:.06em;line-height:1}
+.hud-val{font-size:22px;line-height:1.05;color:var(--geel)}
+.hud.me .hud-val{color:#fff;font-size:18px}
+.hud .hav{border:0;padding:0;background:transparent;width:38px;height:38px;border-radius:50%;overflow:hidden;background:var(--mint)}
+.hmeter{width:90px;height:12px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:3px}
+.hmeter i{display:block;height:100%;background:linear-gradient(90deg,#E3171F,#F2C230 45%,#A6D93B 75%,#22B45E);width:50%;transition:width .6s}
+.pop{position:absolute;right:6px;top:-4px;font-family:'Lilita One',sans-serif;font-size:20px;pointer-events:none;animation:popup 1.3s ease-out forwards;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+.pop.plus{color:var(--limoen)} .pop.min{color:#FF6B6B}
+@keyframes popup{0%{opacity:0;transform:translateY(8px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-28px) scale(1)}}
+.bump{animation:bump .4s}
+@keyframes bump{50%{transform:scale(1.25)}}
+#meters{gap:8px}
+/* scene */
+#scene{display:block;width:100%;height:170px;border:3px solid var(--donker);border-radius:22px;box-shadow:0 7px 0 rgba(20,48,31,.18);margin-bottom:16px;image-rendering:pixelated;background:#9BD3F0}
+/* speaker */
+.face{width:112px;height:112px;flex:0 0 112px;border-width:6px;box-shadow:0 5px 0 rgba(20,48,31,.2)}
+.nametag{display:inline-block;background:var(--c,var(--knop));color:#fff;font-family:'Lilita One',sans-serif;font-size:17px;padding:3px 12px;border-radius:10px;border:3px solid var(--donker);text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.bubble .text{position:relative;background:var(--bg);border:3px solid var(--donker);border-radius:18px;padding:12px 16px;margin-top:8px;font-weight:700}
+.bubble .text:before{content:'';position:absolute;left:-14px;top:18px;border:10px solid transparent;border-right-color:var(--donker)}
+.bubble .text:after{content:'';position:absolute;left:-9px;top:20px;border:8px solid transparent;border-right-color:var(--bg)}
+.term{border:3px solid var(--donker);background:#FFFBEA;box-shadow:0 6px 0 rgba(20,48,31,.15)}
+.term .word{font-size:30px;color:var(--knop);text-shadow:0 2px 0 var(--donker)}
+.term .star{font-family:'Lilita One',sans-serif;font-size:16px;border:3px solid var(--donker)}
+.progress{height:14px;border:3px solid var(--donker);background:#fff}
+.progress i{background:repeating-linear-gradient(45deg,var(--knop) 0 10px,var(--knop2) 10px 20px)}
+/* menu */
+.banner{display:inline-block;background:var(--donker);color:var(--geel);font-size:26px;padding:8px 20px;border-radius:14px;transform:rotate(-1.5deg);box-shadow:0 5px 0 rgba(0,0,0,.2);margin-bottom:12px}
+.banner small{color:var(--limoen);font-size:18px;margin-left:8px}
+.profile{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.profile .big{width:96px;height:96px;border-radius:24px;border:4px solid var(--donker);background:var(--mint);overflow:hidden}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;flex:1;min-width:260px}
+.tile{background:var(--bg);border:3px solid var(--donker);border-radius:16px;padding:8px 12px;text-align:center}
+.tile .l{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--midden)}
+.tile .v{font-size:28px;color:var(--donker)}
+.days{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.day{position:relative;border:3px solid var(--donker);border-bottom-width:8px;border-radius:20px;min-height:170px;padding:14px;background:#fff;text-align:center;transition:transform .1s}
+.day:hover:not(:disabled){transform:translateY(-3px) rotate(-1deg)}
+.day.done{background:#EAF8E2}
+.day.next{background:#FFF6D6;animation:wiggle 2.2s infinite}
+@keyframes wiggle{0%,90%,100%{transform:none}93%{transform:rotate(-2deg)}96%{transform:rotate(2deg)}}
+.day .n{display:inline-block;background:var(--knop);color:#fff;border:3px solid var(--donker);border-radius:50%;width:52px;height:52px;line-height:46px;font-size:26px;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.day.cp .n{background:var(--rood)}
+.day .t{font-size:16px;margin-top:8px}
+.day .lock{font-size:30px;margin-top:6px}
+.day .stars{font-size:26px}
+/* dagrapport */
+.report-head{background:var(--donker);color:#fff;border-radius:22px;border:3px solid var(--donker);padding:22px;text-align:center;box-shadow:0 7px 0 rgba(20,48,31,.18);margin-bottom:16px;position:relative;overflow:hidden}
+.report-head:before{content:'';position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg, rgba(166,217,59,.12) 0 10deg, transparent 10deg 20deg);animation:spin 30s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.report-head > *{position:relative}
+.report-head h1{color:var(--geel);font-size:46px;text-shadow:0 4px 0 rgba(0,0,0,.35);margin:6px 0}
+.bigstars{display:flex;justify-content:center;gap:10px;margin:10px 0}
+.bigstars span{font-size:70px;line-height:1;color:#355;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35));transform:scale(0);animation:starpop .5s forwards}
+.bigstars span.on{color:var(--geel)}
+@keyframes starpop{60%{transform:scale(1.3) rotate(10deg)}100%{transform:scale(1)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--limoen);border:3px solid var(--donker);border-radius:999px;padding:4px 14px;font-weight:900}
+
+
+/* spiekbriefje */
+.npanel{position:fixed;top:96px;width:250px;max-height:calc(100vh - 116px);overflow:auto;background:#FFFBEA;border:3px solid var(--donker);border-radius:20px;box-shadow:0 7px 0 rgba(20,48,31,.18);padding:12px;z-index:4}
+#notesL{left:14px} #notesR{right:14px;background:#EEF8FF}
+.npanel h3{font-family:'Lilita One',sans-serif;font-weight:400;font-size:21px;margin:0 0 2px}
+.npanel .nsub{font-size:13px;color:var(--midden);font-weight:800;margin-bottom:6px}
+.ncard{background:#fff;border:2px solid var(--donker);border-radius:12px;padding:7px 10px;margin-top:7px}
+.ncard b{font-family:'Lilita One',sans-serif;font-weight:400;font-size:17px;color:var(--knop)}
+#notesR .ncard b{color:#1B6FB5}
+.ncard div{font-size:14px;font-weight:700;line-height:1.33}
+.ncard.new{box-shadow:0 0 0 4px var(--limoen);animation:slidein .5s}
+@keyframes slidein{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.npanel details{margin-top:8px} .npanel summary{font-weight:900;cursor:pointer;color:var(--midden)}
+#notesBtn{position:fixed;right:16px;bottom:16px;z-index:6;display:none}
+.nclose{display:none}
+@media (min-width:1280px){ body.notes-on main{max-width:calc(100vw - 560px)} }
+@media (max-width:1279px){
+  .npanel{display:none;top:auto;bottom:80px;right:12px;left:12px;width:auto;max-height:42vh}
+  #notesL{bottom:calc(42vh + 92px)}
+  body.notes-open .npanel{display:block}
+  #notesBtn.avail{display:inline-block}
+  .nclose{display:inline-block}
+}
+.npanel.off, #notesBtn.off{display:none!important}
+
+
+.game .item .ic{font-size:64px;line-height:1.1;margin-bottom:6px;filter:drop-shadow(0 3px 0 rgba(20,48,31,.15))}
+.game .item.icin .ic{animation:icPop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes icPop{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
+
+table.cmp{border-collapse:collapse;width:100%;font-size:15px}table.cmp th,table.cmp td{padding:8px 10px;border-bottom:2px solid var(--mint);text-align:left}table.cmp th{background:var(--mint);font-family:'Lilita One',sans-serif;font-weight:400}
+.study-cta{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#FFF6D6,var(--wit));border-color:var(--geel)}
+.leerlijst h3{margin:18px 0 4px;color:var(--donker)}.ll-k{font-weight:900;color:var(--midden);margin:8px 0 2px;font-size:14px;text-transform:uppercase;letter-spacing:.04em}.ll{padding:5px 0;border-bottom:1px dashed var(--mint);line-height:1.45}
+.flash{margin:16px auto;max-width:560px;min-height:200px;border:4px solid var(--donker);border-radius:18px;background:var(--wit);box-shadow:0 6px 0 var(--donker);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}
+.flash .fw{font-family:'Lilita One',sans-serif;font-size:32px;color:var(--donker)}.flash .fd{font-size:19px;font-weight:700;line-height:1.45}
+@media print{header,#hud,.hud,#scene,canvas,.npanel,#notesBtn,.noprint,footer{display:none!important}body,html{background:#fff!important}main{max-width:none!important}.card{box-shadow:none!important;border:none!important}}
+
+.vtab{display:block;margin:10px auto}.vtab .vl{stroke:var(--donker);stroke-width:4;stroke-linecap:round}.vtab .va{fill:none;stroke:var(--knop);stroke-width:3}
+.vtab .vt{font:800 22px Nunito,sans-serif;fill:var(--donker);text-anchor:middle}.vtab .vo{font:800 18px Nunito,sans-serif;fill:var(--midden);text-anchor:middle}.vtab .vlab{font:400 24px 'Lilita One',sans-serif;fill:var(--geel);text-anchor:middle;stroke:var(--donker);stroke-width:.6}
+.vwrap{display:flex;justify-content:center}
+
+.spanel{background:#FFFBEA;border:3px solid var(--donker);border-radius:20px;box-shadow:0 7px 0 rgba(20,48,31,.18);padding:12px;margin:0 0 16px}
+.spanel h3{font-family:'Lilita One',sans-serif;font-weight:400;font-size:21px;margin:0 0 2px}.spanel .nsub{font-size:13px;color:var(--midden);font-weight:800;margin-bottom:6px}
+.srow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #E8D9A0}.srow .si{font-size:24px;line-height:1}.srow .st{font-weight:900;font-size:14px;color:var(--midden)}.srow .sv{font-weight:800}
+@media (min-width:1280px){ .spanel{position:fixed;right:14px;top:96px;width:250px;margin:0;z-index:4} body.study-on main{max-width:calc(100vw - 560px)} }
+
+.story-text p{font-size:18px;line-height:1.65;margin:0 0 12px}.story .bg{color:var(--midden);border-bottom:2px dotted var(--knop);cursor:pointer}.story .bg:hover{background:var(--mint)}
+.story-text .bg{color:var(--midden);border-bottom:2px dotted var(--knop);cursor:pointer}
+
+.avmaker{display:flex;gap:20px;flex-wrap:wrap;margin-top:14px}.avprev{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--mint);border:4px solid var(--donker);border-radius:20px;padding:14px;height:fit-content}
+.avopts{flex:1;min-width:260px}.avl{font-weight:900;color:var(--midden);font-size:14px;margin:10px 0 4px}.avrow{display:flex;flex-wrap:wrap;gap:8px}.avrow .btn.small{margin:0}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid var(--donker);cursor:pointer;box-shadow:0 3px 0 var(--donker)}.sw.sel{outline:4px solid var(--geel);outline-offset:2px}
+
+.spanel2{display:flex;gap:16px;align-items:center;background:var(--wit);border:3px solid var(--donker);border-radius:18px;padding:12px 16px;margin:0 0 14px;box-shadow:0 5px 0 rgba(20,48,31,.15)}
+.spanel2.rev{flex-direction:row-reverse;background:#F6FBF0}.spanel2 .pp{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:110px}
+.spanel2 .pfs{display:flex}.spanel2 .pfs .face{width:84px;height:84px;flex:0 0 84px;margin:0 -6px}.spanel2 .pfs .face svg{width:76px;height:76px}
+.spanel2 .pp{flex:0 0 auto}.spanel2 .ptext{flex:1}.spanel2 .props{font-size:30px;letter-spacing:4px;line-height:1}.spanel2 .ptext p{margin:0}
+@media (max-width:640px){.spanel2,.spanel2.rev{flex-direction:column}}
+
+.cps{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px dashed var(--mint);font-weight:800}.cps .btn{margin:0 0 0 6px}
+.opt.sel{border-color:var(--donker);background:var(--mint);box-shadow:0 0 0 3px var(--knop) inset}
+.cprev{border:2px solid var(--mint);border-radius:14px;padding:10px 14px;margin:8px 0}.cprev.ok{border-color:var(--knop)}.cprev.nok{border-color:var(--rood)}
+.bar{height:10px;background:var(--mint);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--knop)}
+
+.rk{display:flex;gap:10px;align-items:center;padding:6px 10px;border-bottom:1px dashed var(--mint);font-weight:800}.rk.me{background:#FFF6D6;border-radius:10px}
+.rk .rp{width:26px;height:26px;border-radius:50%;background:var(--mint);display:inline-flex;align-items:center;justify-content:center;font-size:14px}.rk:nth-child(1) .rp{background:var(--geel)}.rk:nth-child(2) .rp{background:#D7DDE0}.rk:nth-child(3) .rp{background:#E8B48A}
+.rk .rn{flex:1}.rk .rs{color:#B8860B}
+/* telefoon: compacte scorebalk, portret boven de tekst, lagere scène */
+@media (max-width:560px){
+  #top{padding:6px 8px;gap:6px;flex-wrap:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #top .logo,#top #hudMe{display:none}
+  #top.open{flex-wrap:wrap}
+  #top.open .logo{display:block;font-size:20px}
+  #top.open #hudMe:not(.hidden){display:flex}
+  #meters{margin-left:0!important;flex-wrap:nowrap!important;gap:4px;width:100%;justify-content:space-between;align-items:center}
+  #top.open #meters{flex-wrap:wrap!important;justify-content:flex-start}
+  #meters::after{flex:0 0 auto;content:'▾';color:#fff;opacity:.7;font-size:15px;padding:0 2px}
+  #top.open #meters::after{content:'▴'}
+  #top:not(.open) .hud{padding:2px 7px 2px 2px;gap:3px;border-radius:12px;min-width:0}
+  #top:not(.open) .hud .ic{width:24px;height:24px;flex-basis:24px;font-size:20px!important}
+  #top:not(.open) .hud .ic svg{width:22px;height:22px}
+  #top:not(.open) .hud-lab{display:none}
+  #top:not(.open) #hHappy .hud-lab{display:block;font-size:0;opacity:1}
+  #top:not(.open) #mHappy{font-size:18px;font-family:'Lilita One',sans-serif;color:var(--geel);letter-spacing:0}
+  #top:not(.open) .hmeter{display:none}
+  #top:not(.open) .hud-val{font-size:17px;white-space:nowrap}
+  #top:not(.open) #mHappy{font-size:17px}
+  #scene{height:100px;border-radius:14px;margin-bottom:10px}
+  .speaker{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center}
+  .speaker .bubble{display:contents}
+  .speaker .face{width:54px;height:54px;flex-basis:54px;border-width:4px;box-shadow:0 3px 0 rgba(20,48,31,.2)}
+  .speaker .face svg{width:100%;height:100%}
+  .speaker .nametag{justify-self:start}
+  .speaker .bubble .text{grid-column:1/-1;margin-top:0}
+  .speaker .bubble .row{grid-column:1/-1;margin-top:0!important}
+  .bubble .text:before,.bubble .text:after{display:none}
+}
+
+/* rekentrainer */
+main{max-width:860px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:10px}
+.tile2{background:#fff;border:3px solid var(--donker);border-bottom-width:7px;border-radius:18px;padding:14px 16px;text-align:left;display:flex;gap:12px;align-items:center;color:var(--donker)}
+.tile2:active{transform:translateY(2px);border-bottom-width:5px}
+.tile2 .em{font-size:34px;line-height:1}
+.tile2 .tt{font-family:'Lilita One',sans-serif;font-size:21px}
+.tile2 .ts{font-size:14px;color:var(--midden);font-weight:700}
+.tile2.mix{background:var(--geel)}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;border:2.5px solid var(--donker);vertical-align:middle;flex:0 0 16px}
+.dot.g{background:var(--knop)}.dot.o{background:var(--geel)}.dot.x{background:#CFD8D2}
+.streak{display:flex;gap:6px;align-items:center}
+.streak i{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--donker);background:#fff;display:inline-block}
+.streak i.on{background:var(--knop)}
+.qbox{font-size:20px;font-weight:700;margin:8px 0 6px}
+.qbox table{border-collapse:collapse;margin:8px 0;font-size:18px}
+.qbox td,.qbox th{border:2px solid var(--mint);padding:6px 12px;text-align:right}
+.qbox th{background:var(--mint);text-align:left}
+.qbox .rij{font-variant-numeric:tabular-nums}
+.fld{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.fld label{font-weight:800;min-width:150px;margin:0}
+.fld input{max-width:240px;margin:0;font-size:20px;font-weight:800}
+.fld .ok{color:var(--knop);font-weight:900}.fld .no{color:var(--rood);font-weight:900}
+.eurbtn{border:3px solid var(--donker);border-radius:10px;background:var(--geel);font-weight:900;padding:4px 12px}
+.mcopts{display:grid;gap:10px;margin:10px 0}
+.mcopts .opt{text-align:left;background:#fff;padding:12px 16px;font-weight:800}
+.mcopts .opt.sel{background:var(--mint)}
+.mcopts .opt.right{background:#C9EFD5;border-color:var(--knop)}
+.mcopts .opt.wrong{background:#FBD3D3;border-color:var(--rood)}
+.uitleg{background:var(--bg);border:3px solid var(--donker);border-radius:16px;padding:12px 16px;margin-top:12px}
+.uitleg h3{margin:0 0 6px;font-size:18px}
+.fb{font-family:'Lilita One',sans-serif;font-size:26px;margin-top:10px}
+.fb.good{color:var(--knop)}.fb.bad{color:var(--rood)}
+.lvl{display:inline-block;background:var(--donker);color:var(--geel);font-family:'Lilita One',sans-serif;border-radius:10px;padding:2px 10px;font-size:15px}
+.reken-note{font-size:15px;color:var(--midden);font-weight:700}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.stats .tile{flex:1;min-width:120px}
+@media (max-width:560px){#top .logo{display:block!important;font-size:18px}#top #hudMe:not(.hidden){display:flex!important}#top{cursor:default}.fld label{min-width:0;width:100%}}
+</style>
+</head>
+<body>
+<div id="top">
+  <div class="logo">Frietbaas <span>Rekentrainer</span></div>
+  <div class="hud me hidden" id="hudMe" style="margin-left:auto"><div><div class="hud-lab" id="hudKlas"></div><div class="hud-val" id="who"></div></div></div>
+</div>
+<main><div id="app"></div></main>
+<footer>Frietbaas Rekentrainer · economie klas 2 · Gemini College Lekkerkerk</footer>
+
+<script>
+// ===================== INSTELLINGEN =====================
+const SUPABASE_URL = "https://tbrxvnlbfrliwohugtjs.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRicnh2bmxiZnJsaXdvaHVndGpzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc2NDkzODYsImV4cCI6MjEwMzIyNTM4Nn0.M-yT3EXe_30zNfOtM6UXFW0ExcZHScwPXUzqy6YEnhc";
+const SAVE_KEY = 'klas2_reken';
+const LOCAL_KEY = 'frietbaas_reken_proef';
+const TRIAL_H = ['638f757740e1fb4f49084f12c2b523ab82c3b6f74cf1568b0ebad9506b21f6eb','93a5cf44680374a1aaa6647d36ef1ef235a66dabbf762dba161713ff8e302e1d'];
+const STREAK = 5;
+let sb = null;
+try { if (window.supabase) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch(e) { console.error(e); }
+
+// ===================== HULPFUNCTIES =====================
+const $ = id => document.getElementById(id);
+const app = () => $('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2 = v => Math.round(v * 100) / 100;
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const eur = v => (v < -0.004 ? '− ' : '') + '€\u00a0' + Math.abs(v).toLocaleString('nl-NL', {minimumFractionDigits:2, maximumFractionDigits:2});
+const eur0 = v => '€\u00a0' + Math.round(v).toLocaleString('nl-NL');
+const dec = (v, d) => v.toLocaleString('nl-NL', {minimumFractionDigits:d, maximumFractionDigits:d});
+const numNL = v => String(v).replace('.', ',');
+async function sha256hex(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+
+function numWords(n){
+  const u = ['nul','een','twee','drie','vier','vijf','zes','zeven','acht','negen','tien','elf','twaalf','dertien','veertien','vijftien','zestien','zeventien','achttien','negentien'];
+  const t = ['','','twintig','dertig','veertig','vijftig','zestig','zeventig','tachtig','negentig'];
+  if (n < 20) return u[n];
+  const e = n % 10, tt = t[Math.floor(n / 10)];
+  if (!e) return tt;
+  return u[e] + (u[e].endsWith('e') ? 'ën' : 'en') + tt;
+}
+function numW(n){ // 0..999
+  if (n < 100) return numWords(n);
+  const h = Math.floor(n / 100), r = n % 100;
+  return (h === 1 ? 'honderd' : numWords(h) + 'honderd') + (r ? numWords(r) : '');
+}
+
+// Getal lezen zoals een leerling het typt: "€ 1.234,50", "1234,5", "12.5"
+function parseNum(s){
+  let t = String(s || '').replace(/[€\s\u00a0]/g, '').replace(/^\+/, '');
+  if (!t) return NaN;
+  if (t.includes(',')){ t = t.replace(/\./g, '').replace(',', '.'); }
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+  if (!/^-?\d+(\.\d+)?$/.test(t)) return NaN;
+  return parseFloat(t);
+}
+// Notatie met euroteken precies goed?
+function fmtOk(s, canon){
+  const n = x => String(x || '').replace(/[\s\u00a0]/g, '');
+  const a = n(s), c = n(canon);
+  return a === c || (!c.includes(',') && a === c + ',00');
+}
+
+// ===================== VERHOUDINGSTABEL =====================
+function vE(v){ let t = (Math.round(v * 10000) / 10000).toFixed(4); while (t.endsWith('0') && t.split('.')[1].length > 2) t = t.slice(0, -1); return '€ ' + t.replace('.', ','); }
+function vtab(p, tot, hideIdx){
+  const route = [{ pct:100 }, { pct:1, op:'÷ 100' }, { pct:p, op:'× ' + numNL(p) }].map(c => ({ ...c, v: tot * c.pct / 100 }));
+  const W = 120, L = 46, n = route.length, w = L + n * W + 10, H = 230, yM = 115;
+  const cx = i => L + i * W + W / 2;
+  let g = '';
+  route.forEach((c, i) => {
+    g += `<line x1="${L + i * W}" y1="${yM - 45}" x2="${L + i * W}" y2="${yM + 45}" class="vl"/>`;
+    g += `<text x="${cx(i)}" y="${yM - 14}" class="vt">${numNL(c.pct)}%</text>`;
+    g += `<text x="${cx(i)}" y="${yM + 34}" class="vt">${hideIdx && hideIdx.includes(i) ? '?' : vE(c.v)}</text>`;
+    if (i){
+      const a = cx(i - 1) + 14, b = cx(i) - 14, m = (a + b) / 2;
+      g += `<path d="M${a} ${yM - 50} Q${m} ${yM - 92} ${b} ${yM - 50}" class="va"/><text x="${m}" y="${yM - 80}" class="vo">${c.op}</text>`;
+      g += `<path d="M${a} ${yM + 50} Q${m} ${yM + 92} ${b} ${yM + 50}" class="va"/><text x="${m}" y="${yM + 102}" class="vo">${c.op}</text>`;
+    }
+  });
+  g += `<line x1="${L - 36}" y1="${yM}" x2="${w - 6}" y2="${yM}" class="vl"/>`;
+  g += `<text x="${L - 22}" y="${yM - 14}" class="vlab">%</text><text x="${L - 22}" y="${yM + 34}" class="vlab">€</text>`;
+  const alt = `Verhoudingstabel: 100% = ${vE(tot)}, ÷ 100 → 1% = ${hideIdx && hideIdx.includes(1) ? '?' : vE(tot / 100)}, × ${numNL(p)} → ${numNL(p)}% = ${hideIdx && hideIdx.includes(2) ? '?' : vE(tot * p / 100)}`;
+  return `<svg class="vtab" viewBox="0 0 ${w} ${H}" width="${w}" style="max-width:100%;height:auto" role="img" aria-label="${esc(alt)}">${g}</svg>`;
+}
+
+// ===================== ONDERWERPEN =====================
+const TOPICS = [
+  { id:'noteren',   name:'Geldbedrag noteren', em:'✍️', max:2, blz:34 },
+  { id:'afronden',  name:'Afronden op 5 cent', em:'🪙', max:2, blz:34 },
+  { id:'saldo',     name:'Nieuw saldo',        em:'💳', max:2, blz:34 },
+  { id:'procenten', name:'Procenten',          em:'%',  max:3, blz:35 },
+  { id:'gemiddelde',name:'Gemiddelde',         em:'📊', max:2, blz:35 }
+];
+const T = id => TOPICS.find(t => t.id === id);
+const NAMEN = ['Saadia','Tonnie','Milan','Noor','Daan','Lotte','Yusuf','Sem','Fenna','Bilal','Iris','Mats'];
+
+const GEN = {
+  noteren(lv){
+    if (lv === 1){
+      const kind = rnd(1, 5);
+      if (kind === 1){ // 23,3 euro
+        const e = rnd(2, 95), d = rnd(1, 9);
+        return { q:`Noteer dit bedrag op de juiste manier, met het euroteken:<br><b>${e},${d} euro</b>`,
+          fields:[{ kind:'fmt', label:'Bedrag', canon:`€ ${e},${d}0`, eur:true }],
+          uitleg:`Je schrijft eerst het euroteken, dan het bedrag. Achter de komma staan <b>altijd twee cijfers</b> voor de centen. Dus ${e},${d} euro = <b>€ ${e},${d}0</b>.` };
+      }
+      if (kind === 2){ // 17,50,-
+        const e = rnd(2, 95), c = pick(['50','25','75','95','45']);
+        return { q:`Iemand schreef: <b>${e},${c},-</b><br>Noteer dit bedrag op de juiste manier, met het euroteken.`,
+          fields:[{ kind:'fmt', label:'Bedrag', canon:`€ ${e},${c}`, eur:true }],
+          uitleg:`Een streepje (,-) gebruik je alleen bij hele euro's, en dan schrijf je in de economieles liever ,00. Hier zijn er al centen, dus het streepje hoort er niet bij: <b>€ ${e},${c}</b>.` };
+      }
+      if (kind === 3){ // € 253690
+        const v = pick([rnd(1000, 9999), rnd(10000, 99999), rnd(100000, 999999), rnd(1, 9) * 1000000 + rnd(0, 9) * 100000]);
+        return { q:`Noteer dit bedrag op de juiste manier, met punten tussen de duizendtallen:<br><b>€ ${v}</b>`,
+          fields:[{ kind:'fmt', label:'Bedrag', canon:eur0(v), eur:true }],
+          uitleg:`Tel van rechts naar links groepjes van drie cijfers en zet er een punt tussen. Zo lees je het bedrag makkelijker: <b>${eur0(v)}</b>.` };
+      }
+      if (kind === 4){ // woorden -> cijfers
+        const h = rnd(1, 9) * 100, y = pick([10, 20, 25, 30, 40, 50, 60, 75, 80, 90]);
+        const vorm = rnd(0, 1);
+        const woord = vorm ? `${numW(h)} euro ${numWords(y)}` : `${numW(h + y)} euro`;
+        const ans = vorm ? h + y / 100 : h + y;
+        return { q:`Schrijf dit bedrag in cijfers:<br><b>${woord}</b>`,
+          fields:[{ kind:'money', label:'Bedrag', ans, eur:true }],
+          uitleg:`Wat vóór het woord "euro" staat, zijn hele euro's. Wat erna komt, zijn centen. ${vorm ? `${numW(h)} euro ${numWords(y)} = <b>${eur(ans)}</b>.` : `Hier staat alles vóór het woord euro: ${numW(h + y)} euro = <b>${eur(ans)}</b>.`}` };
+      }
+      let e, c; do { e = rnd(11, 199); c = rnd(11, 99); } while (e === c || e % 100 === c);
+      const goed = `${numW(e)} euro ${numWords(c)}`;
+      return { q:`Hoe spreek je dit bedrag uit, met het woord "euro"?<br><b>${eur(e + c / 100)}</b>`,
+        fields:[{ kind:'mc', label:'', ans:goed, opts:shuffle([goed, `${numW(e)}${numWords(c)} euro`, `${numWords(c)} euro ${numW(e)}`]) }],
+        uitleg:`Eerst de hele euro's, dan het woord euro, dan de centen: <b>${goed}</b>.` };
+    }
+    // level 2: grote bedragen
+    const m = rnd(2, 48), d = rnd(100, 999), r = rnd(100, 999), v = m * 1000000 + d * 1000 + r;
+    const kind = rnd(1, 3);
+    if (kind === 3){
+      const mm = rnd(1, 9), hd = pick([100, 200, 250, 500, 750]);
+      const val = mm * 1000000 + hd * 1000;
+      return { q:`Schrijf dit bedrag in cijfers, met punten tussen de duizendtallen:<br><b>${numWords(mm)} miljoen ${numW(hd)}duizend euro</b>`,
+        fields:[{ kind:'fmt', label:'Bedrag', canon:eur0(val), eur:true }],
+        uitleg:`Een miljoen heeft zes nullen. ${numWords(mm)} miljoen = € ${mm}.000.000, ${numW(hd)}duizend = € ${hd}.000. Samen: <b>${eur0(val)}</b>.` };
+    }
+    const woord = kind === 1 ? 'miljoen' : 'duizend', ans = kind === 1 ? m : d;
+    return { q:`Kijk naar dit bedrag: <b>${eur0(v)}</b><br>Welk getal zeg je vlak vóór het woord <b>"${woord}"</b>?`,
+      fields:[{ kind:'num', label:'Getal', ans }],
+      uitleg:`De punten verdelen het bedrag in groepjes van drie. Het groepje links van de tweede punt van rechts is de miljoenen, het groepje daarna de duizenden. ${eur0(v)}: <b>${m}</b> miljoen, <b>${d}</b> duizend, ${r}.` };
+  },
+
+  afronden(lv){
+    const rond = v => Math.round(Math.round(v * 100) / 5) * 5 / 100;
+    const regel = `<table style="font-size:16px"><tr><th>Laatste cijfer</th><th>Afronden naar</th></tr><tr><td>1 of 2</td><td>0 (omlaag)</td></tr><tr><td>3, 4, 6 of 7</td><td>5</td></tr><tr><td>8 of 9</td><td>0 (omhoog)</td></tr></table>`;
+    if (lv === 1){
+      let v; do { v = rnd(100, 9999) / 100; } while (Math.round(v * 100) % 5 === 0);
+      return { q:`Bij de kassa wordt een contant bedrag afgerond op een veelvoud van 5 cent.<br>Hoe rond je <b>${eur(v)}</b> af?`,
+        fields:[{ kind:'money', label:'Afgerond', ans:rond(v), eur:true }],
+        uitleg:`Kijk naar het laatste cijfer van ${eur(v)}.${regel}Dus ${eur(v)} → <b>${eur(rond(v))}</b>.` };
+    }
+    let a, b, c, s;
+    do { a = rnd(100, 9999) / 100; b = rnd(100, 9999) / 100; c = rnd(100, 4999) / 100; s = r2(a + b + c); } while (Math.round(s * 100) % 5 === 0);
+    return { q:`Tel deze bedragen op. Rond daarna het eindbedrag af op een veelvoud van 5 cent.<div class="rij" style="margin:8px 0 0 10px">${eur(a)}<br>${eur(b)}<br><u>${eur(c)} +</u></div>`,
+      fields:[{ kind:'money', label:'Samen', ans:s, eur:true }, { kind:'money', label:'Afgerond', ans:rond(s), eur:true }],
+      uitleg:`${eur(a)} + ${eur(b)} + ${eur(c)} = <b>${eur(s)}</b>.${regel}Afgerond: <b>${eur(rond(s))}</b>.` };
+  },
+
+  saldo(lv){
+    if (lv === 1){
+      const oud = rnd(1000, 30000) / 100, ont = rnd(500, 12000) / 100, uit = rnd(300, Math.min(15000, Math.floor((oud + ont) * 100) - 100)) / 100;
+      const nw = r2(oud + ont - uit);
+      return { q:`Bereken het nieuwe saldo.<table><tr><th>Oud saldo</th><th>Ontvangsten</th><th>Uitgaven</th><th>Nieuw saldo</th></tr><tr><td>${eur(oud)}</td><td>${eur(ont)}</td><td>${eur(uit)}</td><td>?</td></tr></table>`,
+        fields:[{ kind:'money', label:'Nieuw saldo', ans:nw, eur:true }],
+        uitleg:`Nieuw saldo = oud saldo + ontvangsten − uitgaven<br>${eur(oud)} + ${eur(ont)} − ${eur(uit)} = <b>${eur(nw)}</b>` };
+    }
+    const nm = pick(NAMEN);
+    let oud, k1, k2, a, b, c, loon, bet, nw;
+    do {
+    oud = rnd(5000, 25000) / 100;
+    k1 = pick([['kleding', 2995, 7995], ['een spelletje', 1499, 3999], ['sportschoenen', 3995, 8995]]); k2 = pick([['schoolspullen', 450, 1850], ['een cadeautje', 599, 1999], ['een boek', 799, 2299]]);
+    a = rnd(k1[1], k1[2]) / 100; b = rnd(k2[1], k2[2]) / 100; c = rnd(250, 695) / 100; loon = rnd(1200, 4800) / 100;
+    bet = r2(a + b + c); nw = r2(oud + loon - bet);
+    } while (nw < 5);
+    return { q:`Het saldo op de bankrekening van ${nm} is ${eur(oud)}. Die dag koopt ${nm} ${k1[0]} voor ${eur(a)} en ${k2[0]} voor ${eur(b)}. Ook koopt ${nm} een broodje voor ${eur(c)}. Alles betaalt ${nm} met de bankpas. Het loon van ${eur(loon)} wordt op de rekening bijgeschreven.`,
+      fields:[{ kind:'money', label:'Ontvangsten', ans:loon, eur:true }, { kind:'money', label:'Betalingen samen', ans:bet, eur:true }, { kind:'money', label:'Nieuw saldo', ans:nw, eur:true }],
+      uitleg:`Ontvangsten: het loon = <b>${eur(loon)}</b><br>Betalingen: ${eur(a)} + ${eur(b)} + ${eur(c)} = <b>${eur(bet)}</b><br>Nieuw saldo = ${eur(oud)} + ${eur(loon)} − ${eur(bet)} = <b>${eur(nw)}</b>` };
+  },
+
+  procenten(lv){
+    if (lv === 1){
+      const p = pick([5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 8, 12, 3]), tot = pick([rnd(4, 60) * 5, rnd(20, 300), rnd(100, 900) / 10]);
+      const een = tot / 100, ans = r2(tot * p / 100);
+      return { q:`Bereken <b>${p}% van ${eur(tot)}</b> met de verhoudingstabel. Rond zo nodig af op hele centen.${vtab(p, tot, [1, 2])}`,
+        fields:[{ kind:'num', label:'1% =', ans:een, tol:0.0006, eur:true }, { kind:'money', label:`${p}% =`, ans, tol:0.006, eur:true }],
+        uitleg:`Begin bij 100% = ${eur(tot)}. Deel door 100, dan heb je 1%. Keer ${p}, dan heb je ${p}%.${vtab(p, tot)}${p}% van ${eur(tot)} = <b>${eur(ans)}</b>` };
+    }
+    if (lv === 2){
+      const p = pick([2.6, 16.6, 12.5, 1.5, 13.3, 7.5, 4.2, 22.5, 3.5, 9.6]), tot = pick([rnd(15, 250), rnd(10, 60) * 5]);
+      const ans = r2(tot * p / 100);
+      return { q:`Bereken <b>${numNL(p)}% van ${eur(tot)}</b>. Rond je antwoord af op hele centen.<br><span class="reken-note">Gebruik de verhoudingstabel: 100% → 1% → ${numNL(p)}%.</span>`,
+        fields:[{ kind:'money', label:`${numNL(p)}% =`, ans, tol:0.006, eur:true }],
+        uitleg:`Ook met een komma in het percentage werkt de verhoudingstabel hetzelfde.${vtab(p, tot)}${numNL(p)}% van ${eur(tot)} = ${vE(tot * p / 100)} ≈ <b>${eur(ans)}</b>` };
+    }
+    const nm = pick(NAMEN), tot = pick([rnd(30, 120), rnd(8, 30) * 5]), p = pick([85, 60, 75, 40, 90, 35, 65, 80, 15, 25]);
+    const uit = r2(tot * p / 100), over = r2(tot - uit);
+    return { q:`${nm} verdient in een maand ${eur(tot)} en geeft daarvan <b>${p}%</b> uit.`,
+      fields:[{ kind:'money', label:'Uitgegeven', ans:uit, tol:0.006, eur:true }, { kind:'money', label:`${nm} houdt over`, ans:over, tol:0.006, eur:true }],
+      uitleg:`${vtab(p, tot)}${nm} geeft ${eur(uit)} uit. Over: ${eur(tot)} − ${eur(uit)} = <b>${eur(over)}</b>.<br><span class="reken-note">Slim: ${nm} houdt ${100 - p}% over, dat is ook ${eur(over)}.</span>` };
+  },
+
+  gemiddelde(lv){
+    if (lv === 1){
+      const nm = pick(NAMEN), n = pick([3, 4, 4, 5]);
+      const w = Array.from({ length:n }, () => rnd(4000, 11000) / 100), tot = r2(w.reduce((a, b) => a + b, 0)), gem = r2(tot / n);
+      return { q:`${nm} geeft ${n} weken lang geld uit aan boodschappen: ${w.slice(0, -1).map(eur).join(', ')} en ${eur(w[w.length - 1])}.<br>Hoeveel geeft ${nm} <b>gemiddeld per week</b> uit? Rond af op hele centen.`,
+        fields:[{ kind:'money', label:'Totaal', ans:tot, eur:true }, { kind:'money', label:'Gemiddeld per week', ans:gem, tol:0.006, eur:true }],
+        uitleg:`Gemiddelde = totaal ÷ aantal<br>Totaal: ${w.map(eur).join(' + ')} = ${eur(tot)}<br>${eur(tot)} ÷ ${n} = <b>${eur(gem)}</b>` };
+    }
+    const vak = pick(['Economie', 'Engels', 'Nederlands', 'Wiskunde', 'Biologie']);
+    const c = Array.from({ length:rnd(4, 6) }, () => pick([4, 4.5, 5, 5.5, 6, 6.2, 6.5, 6.8, 7, 7.3, 7.5, 8, 8.4, 8.5, 9]));
+    const dub = rnd(0, c.length - 1);
+    const som = c.reduce((a, b) => a + b, 0) + c[dub], n = c.length + 1, gem = Math.round(som / n * 10) / 10;
+    return { q:`Je cijfers voor ${vak}. Eén cijfer telt <b>twee keer</b> mee.<br><b>${c.map((x, i) => numNL(x) + (i === dub ? ' (2×)' : '')).join(' – ')}</b><br>Bereken je gemiddelde cijfer. Rond af op één cijfer achter de komma.`,
+      fields:[{ kind:'num', label:'Gemiddelde', ans:gem, tol:0.051 }],
+      uitleg:`Een cijfer dat twee keer telt, tel je twee keer op, en het telt ook twee keer mee bij het aantal.<br>Totaal: ${[...c, c[dub]].map(numNL).join(' + ')} = ${numNL(Math.round(som * 10) / 10)}<br>Aantal: ${c.length} + 1 = ${n}<br>${numNL(Math.round(som * 10) / 10)} ÷ ${n} = <b>${numNL(gem)}</b>` };
+  }
+};
+
+// ===================== OPSLAG =====================
+let session = null, state = null, saveTimer = null;
+function freshState(){ const t = {}; TOPICS.forEach(x => t[x.id] = { n:0, g:0, s:0, lv:1, m:false }); return { v:1, t, n:0, g:0, last:null }; }
+function fixState(s){ const f = freshState(); if (!s || !s.t) return f; TOPICS.forEach(x => { s.t[x.id] = { ...f.t[x.id], ...(s.t[x.id] || {}) }; }); return { ...f, ...s }; }
+async function loadState(){
+  if (session.trial){ try { return fixState(JSON.parse(localStorage.getItem(LOCAL_KEY))); } catch(e){ return freshState(); } }
+  try { const { data, error } = await sb.rpc('game_load', { p_student_id: session.student.id, p_pin: session.pin, p_game: SAVE_KEY }); if (error) throw error; return fixState(data); }
+  catch(e){ console.error(e); return freshState(); }
+}
+function saveSoon(){ clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 600); }
+async function saveNow(){
+  clearTimeout(saveTimer);
+  if (!session || !state) return;
+  if (session.trial){ try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); } catch(e){} return; }
+  try { const { error } = await sb.rpc('game_save', { p_student_id: session.student.id, p_pin: session.pin, p_game: SAVE_KEY, p_state: state, p_net_result: 0, p_quiz_correct: state.g, p_quiz_total: state.n, p_finished: false }); if (error) throw error; }
+  catch(e){ console.error(e); }
+}
+window.addEventListener('beforeunload', () => { if (saveTimer) saveNow(); });
+
+// ===================== INLOGGEN =====================
+function showLogin(){
+  session = null; state = null; $('hudMe').classList.add('hidden');
+  app().innerHTML = `
+  <div class="card">
+    <h1>Frietbaas <span class="a">Rekentrainer</span></h1>
+    <p class="sub">Extra rekenen bij economie. Log in met de code en pincode van je inlogkaartje, dezelfde als bij Van Zakgeld tot Frietbaas.</p>
+    <label for="lCode">Inlogcode</label>
+    <input type="text" id="lCode" autocomplete="username" placeholder="bijv. 2A07" maxlength="8">
+    <label for="lPin">Pincode</label>
+    <input type="password" id="lPin" inputmode="numeric" autocomplete="current-password" maxlength="4" placeholder="4 cijfers">
+    <div class="row"><button class="btn" id="lGo">Inloggen</button></div>
+    <div class="msg" id="lMsg" role="status"></div>
+  </div>`;
+  $('lPin').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  $('lGo').onclick = doLogin;
+}
+async function doLogin(){
+  const code = $('lCode').value.trim().toUpperCase(), pin = $('lPin').value.trim();
+  const m = $('lMsg');
+  if (!code || !/^\d{4}$/.test(pin)){ m.className = 'msg bad'; m.textContent = 'Vul je inlogcode en je pincode van 4 cijfers in.'; return; }
+  try { if (TRIAL_H.includes(await sha256hex('frietbaas-proef|' + code + '|' + pin))){ session = { student:{ id:null, name:'Proefspeler', class:'—' }, pin:null, trial:true }; return start(); } } catch(e){}
+  if (!sb){ m.className = 'msg bad'; m.textContent = 'Er is geen verbinding met de database. Probeer het straks opnieuw.'; return; }
+  m.className = 'msg info'; m.textContent = 'Bezig met inloggen…';
+  try {
+    const { data, error } = await sb.rpc('klas2_login', { p_code: code, p_pin: pin });
+    if (error) throw error;
+    const st = Array.isArray(data) ? data[0] : data;
+    session = { student:{ id:st.id, name:st.name, class:st.class }, pin, trial:false };
+    start();
+  } catch(e){
+    const t = String(e && (e.message || e.details) || e);
+    m.className = 'msg bad';
+    m.textContent = t.includes('wrong_login') ? 'Deze inlogcode en pincode horen niet bij elkaar. Kijk goed op je kaartje.' : 'Inloggen lukt nu niet. Vraag je begeleider om hulp.';
+  }
+}
+async function start(){
+  state = await loadState();
+  $('hudMe').classList.remove('hidden');
+  $('who').textContent = session.trial ? 'Proefspeler' : session.student.name.split(' ')[0];
+  $('hudKlas').textContent = session.trial ? 'Proefmodus' : 'Klas ' + session.student.class;
+  home();
+}
+
+// ===================== STARTSCHERM =====================
+const dotCls = t => t.m ? 'g' : t.n ? 'o' : 'x';
+function home(){
+  window.scrollTo(0, 0);
+  const pct = state.n ? Math.round(100 * state.g / state.n) : 0, groen = TOPICS.filter(x => state.t[x.id].m).length;
+  app().innerHTML = `<div class="card">
+    <h2>Wat ga je oefenen?</h2>
+    <p class="reken-note">🧮 Je mag je rekenmachine gebruiken. Elk onderwerp hoort bij de rekenpagina van hoofdstuk 1 in je boek (blz. 34–35).</p>
+    <div class="stats"><div class="tile"><div class="l">Sommen</div><div class="v">${state.n}</div></div><div class="tile"><div class="l">Goed</div><div class="v">${pct}%</div></div><div class="tile"><div class="l">Groen</div><div class="v">${groen} / ${TOPICS.length}</div></div></div>
+    <div class="tiles">${TOPICS.map(x => { const t = state.t[x.id]; return `<button class="tile2" data-t="${x.id}"><span class="em">${x.em}</span><span style="flex:1"><span class="tt">${x.name}</span><br><span class="ts">Level ${t.lv} van ${x.max} · ${t.n ? `${t.g} van ${t.n} goed` : 'nog niet geoefend'}</span></span><span class="dot ${dotCls(t)}" title="${t.m ? 'beheerst' : t.n ? 'bezig' : 'nog niet gedaan'}"></span></button>`; }).join('')}
+      <button class="tile2 mix" data-t="mix"><span class="em">🎲</span><span style="flex:1"><span class="tt">Mix</span><br><span class="ts">Sommen door elkaar</span></span></button></div>
+    <p class="small" style="margin-top:14px"><span class="dot g"></span> groen = ${STREAK} keer achter elkaar goed. Dan ga je een level hoger. &nbsp; <span class="dot o"></span> bezig &nbsp; <span class="dot x"></span> nog niet gedaan</p>
+  </div>
+  <div class="row"><button class="btn ghost small" id="out">Uitloggen</button></div>`;
+  app().querySelectorAll('[data-t]').forEach(b => b.onclick = () => practice(b.dataset.t));
+  $('out').onclick = async () => { await saveNow(); showLogin(); };
+}
+
+// ===================== OEFENEN =====================
+let cur = null;
+function practice(mode){
+  const id = mode === 'mix' ? pick(TOPICS).id : mode;
+  const t = state.t[id], q = GEN[id](t.lv);
+  cur = { mode, id, q, done:false, mcSel:null };
+  window.scrollTo(0, 0);
+  const top = T(id);
+  app().innerHTML = `<div class="card">
+    <div class="row" style="justify-content:space-between;align-items:center;margin:0">
+      <div><span class="tt" style="font-family:'Lilita One',sans-serif;font-size:22px">${top.em} ${top.name}</span> <span class="lvl">Level ${t.lv}</span>${mode === 'mix' ? ' <span class="lvl" style="background:var(--geel);color:var(--donker)">Mix</span>' : ''}</div>
+      <div class="streak" title="Goed op rij">${Array.from({ length:STREAK }, (_, i) => `<i class="${i < Math.min(t.s, STREAK) ? 'on' : ''}"></i>`).join('')}</div>
+    </div>
+    <div class="qbox">${q.q}</div>
+    <div id="flds">${q.fields.map((f, i) => f.kind === 'mc'
+      ? `<div class="mcopts">${f.opts.map((o, j) => `<button class="opt" data-mc="${j}">${esc(o)}</button>`).join('')}</div>`
+      : `<div class="fld"><label for="f${i}">${esc(f.label)}</label><input id="f${i}" type="text" inputmode="decimal" autocomplete="off" placeholder="${f.eur ? '€ …' : '…'}">${f.eur && f.kind === 'fmt' ? `<button class="eurbtn" data-eur="${i}" type="button" aria-label="Euroteken invoegen">€</button>` : ''}<span id="r${i}"></span></div>`).join('')}</div>
+    <div class="row"><button class="btn" id="chk">Controleer</button><button class="btn ghost small" id="home">Terug naar overzicht</button></div>
+    <div id="fb"></div>
+    <p class="reken-note" style="margin-top:12px">📖 Op bladzijde ${top.blz} van je boek kun je hier meer over lezen.</p>
+  </div>`;
+  app().querySelectorAll('[data-eur]').forEach(b => b.onclick = () => { const inp = $('f' + b.dataset.eur); if (!inp.value.includes('€')) inp.value = '€ ' + inp.value.trim(); inp.focus(); });
+  app().querySelectorAll('[data-mc]').forEach(b => b.onclick = () => { if (cur.done) return; app().querySelectorAll('[data-mc]').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); cur.mcSel = +b.dataset.mc; });
+  app().querySelectorAll('.fld input').forEach((inp, i, all) => inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ if (i < all.length - 1) all[i + 1].focus(); else check(); } }));
+  $('chk').onclick = () => cur.done ? practice(cur.mode) : check();
+  $('home').onclick = () => { saveNow(); home(); };
+  const first = app().querySelector('.fld input'); if (first && !matchMedia('(max-width:560px)').matches) first.focus();
+}
+function check(){
+  const q = cur.q; let allOk = true, empty = false;
+  q.fields.forEach((f, i) => {
+    if (f.kind === 'mc'){ if (cur.mcSel === null){ empty = true; return; } return; }
+    if (!$('f' + i).value.trim()) empty = true;
+  });
+  if (empty){ $('fb').innerHTML = `<div class="msg info">Vul eerst alles in.</div>`; return; }
+  q.fields.forEach((f, i) => {
+    let ok;
+    if (f.kind === 'mc'){
+      ok = f.opts[cur.mcSel] === f.ans;
+      app().querySelectorAll('[data-mc]').forEach((b, j) => { b.disabled = true; if (f.opts[j] === f.ans) b.classList.add('right'); else if (j === cur.mcSel) b.classList.add('wrong'); });
+    } else {
+      const v = $('f' + i).value;
+      if (f.kind === 'fmt') ok = fmtOk(v, f.canon);
+      else { const x = parseNum(v); ok = !isNaN(x) && Math.abs(x - f.ans) <= (f.tol ?? 0.005); }
+      $('f' + i).disabled = true;
+      const want = f.kind === 'fmt' ? f.canon : f.kind === 'num' && !f.eur ? numNL(f.ans) : f.tol && f.tol < 0.005 ? vE(f.ans) : eur(f.ans);
+      $('r' + i).innerHTML = ok ? '<span class="ok">✔ goed</span>' : `<span class="no">✘ moet zijn: ${esc(want)}</span>`;
+    }
+    if (!ok) allOk = false;
+  });
+  const t = state.t[cur.id], top = T(cur.id);
+  t.n++; state.n++; let extra = '';
+  if (allOk){
+    t.g++; state.g++; t.s++;
+    if (t.s >= STREAK){
+      if (!t.m){ t.m = true; extra = `<div class="msg good">🟢 ${STREAK} keer achter elkaar goed: <b>${top.name}</b> is groen!</div>`; }
+      if (t.lv < top.max){ t.lv++; t.s = 0; extra += `<div class="msg good">⬆️ Je gaat naar <b>level ${t.lv}</b>. De sommen worden nu iets moeilijker.</div>`; }
+      else if (t.s === STREAK) extra += `<div class="msg good">🏆 Je zit op het hoogste level. Blijf oefenen of kies een ander onderwerp.</div>`;
+    }
+  } else t.s = 0;
+  t.last = state.last = new Date().toISOString();
+  saveSoon();
+  cur.done = true;
+  $('chk').textContent = 'Volgende som';
+  $('fb').innerHTML = `<div class="fb ${allOk ? 'good' : 'bad'}">${allOk ? pick(['Goed zo!', 'Helemaal goed!', 'Top!', 'Knap gedaan!']) : 'Bijna! Kijk hoe het moet:'}</div>${extra}
+    ${allOk ? `<details class="uitleg"><summary><b>Bekijk de uitwerking</b></summary>${q.uitleg}</details>` : `<div class="uitleg"><h3>Zo reken je het uit</h3>${q.uitleg}</div>`}`;
+  app().querySelectorAll('.streak i').forEach((el, i) => el.classList.toggle('on', i < Math.min(t.s, STREAK)));
+  $('chk').focus();
+}
+
+showLogin();
+</script>
+</body>
+</html>
