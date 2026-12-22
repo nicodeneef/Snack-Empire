@@ -88,6 +88,7 @@ async def main():
             elif await pg.query_selector('#nIn'): await pg.fill('#nIn','3,45')
             elif await pg.query_selector('#oIn'): await pg.fill('#oIn','Giraal geld, want geld op de bank.')
             await pg.click('#nx'); await pg.clock.run_for(200)
+            if await pg.query_selector('#askJa'): await pg.click('#askJa'); await pg.clock.run_for(200)
         await pg.clock.run_for(800); t2=await pg.inner_text('#app')
         print('CP', 'ingeleverd' in t2, bool(BAD.search(t2)))
         await pg.evaluate("study=null; openStudy()"); await pg.clock.run_for(1500)
