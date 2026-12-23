@@ -1,7 +1,7 @@
 """Bouwt de testversies voor de docent (privé-artifact): zonder databasesleutel, lettertypes ingebakken, start in de proefmodus.
-Gebruik: python3 testversie/bouw.py <uitvoermap> [staart_spel_level2.html]
+Gebruik: python3 testversie/bouw.py <uitvoermap> [staart_spel_level3.html]
 Maakt <uitvoermap>/spel/index.html en <uitvoermap>/rekentrainer/index.html. Eerst build.py en build_rekentrainer.py draaien.
-Voor een nieuw level: maak een eigen staart (kopie van staart_spel_level2.html) die de vorige lessen als gespeeld invult."""
+Voor een nieuw level: maak een eigen staart (kopie van staart_spel_level3.html) die de vorige lessen als gespeeld invult."""
 import os, re, sys
 H = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(H, '..', '..'); O = sys.argv[1]
 lees = lambda *p: open(os.path.join(*p), encoding='utf-8').read()
@@ -12,5 +12,5 @@ def maak(bron, staart, titel, zoek, opslag, map_):
     s = re.sub(r'const SUPABASE_ANON_KEY = "[^"]+"', 'const SUPABASE_ANON_KEY = ""', s).replace(*opslag)
     assert 'eyJhbGci' not in s, 'databasesleutel zit er nog in'
     os.makedirs(os.path.join(O, map_), exist_ok=True); open(os.path.join(O, map_, 'index.html'), 'w', encoding='utf-8').write(s); print(map_, len(s))
-maak('frietbaas.html', sys.argv[2] if len(sys.argv) > 2 else 'staart_spel_level2.html', 'Frietbaas – testversie', 'Testversie van het economiespel Van Zakgeld tot Frietbaas', ("'frietbaas_proef_'", "'frietbaas_testles6_'"), 'spel')
+maak('frietbaas.html', sys.argv[2] if len(sys.argv) > 2 else 'staart_spel_level3.html', 'Frietbaas – testversie level 3', 'Testversie van het economiespel Van Zakgeld tot Frietbaas, level 3 (les 11 en 12). Je solliciteert bij Cees Patat, leest je loonstrook verdeelt het werk op een drukke braderie en helpt de Arbeidsinspectie. Educatieve browsergame in groene cartoonstijl met een pixelschoolplein.', ("'frietbaas_proef_'", "'frietbaas_testles6_'"), 'spel')
 maak('frietbaas-rekentrainer.html', 'staart_rekentrainer.html', 'Frietbaas Rekentrainer – testversie', 'Testversie van de Frietbaas Rekentrainer', ("'frietbaas_reken_proef'", "'frietbaas_reken_test'"), 'rekentrainer')

@@ -17,3 +17,5 @@ Bewust NIET in deze map: leerlingenlijst, inlogcodes, pincodes, begeleiderssleut
 Ontwerpkeuzes: projectnotitie `claude/klas2-ontwerpkeuzes.md`.
 
 Level 2: in de code zijn de lessen dag 6 t/m 10; leerlingen zien "Maand 1 t/m 4" en "Checkpoint 2". Dagen met `soon:true` in `DAYS` zijn nog niet gebouwd.
+
+Level 3: lessen dag 11 t/m 15 ("Level 3 · Maand 1 t/m 4" en "Checkpoint 3"). Dag 11 en 12 zijn gebouwd; tests: `dag11.py` en `dag12.py <seed> <breedte> [map]`. De testversie voor level 3 gebruikt `testversie/staart_spel_level3.html`.
