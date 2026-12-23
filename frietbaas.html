@@ -319,6 +319,10 @@ main:has([data-pin]){max-width:1180px}
 .btn:disabled{color:var(--donker)}
 @media (max-width:560px){#top:not(.open) #hSpaar:not(.hidden)~#hStars{display:none}.bins.drie{grid-template-columns:1fr!important}.bins.drie .bin{min-height:56px}.kaarten{grid-template-columns:1fr 1fr}.game{padding:12px}.mw{padding:6px 2px;font-size:14px}.mdots i{width:6px;height:6px;}.kt{align-items:flex-start;flex-direction:column}.kt .btn{margin:0 6px 0 0;padding:6px 8px;font-size:14px}.talk .prev .face{width:40px;height:40px;flex-basis:40px}#goal{margin:-4px 0 10px}.day.soon{display:none}.bgr{flex-wrap:wrap}.bgr:has(.stp)>span:first-child{flex:1 0 100%}.bgr:has(.stp) .stp{margin-left:auto}.gb{height:26px}}
 /* level 3 */
+.formul{position:relative;display:flex;gap:16px;align-items:center;text-align:left;background:#fff;border:3px solid var(--donker);border-radius:10px;padding:16px;margin:12px 0;min-height:150px}.formul p{margin:4px 0 0;font-size:19px;font-weight:700}.formul b{font-family:'Lilita One',sans-serif;font-weight:400;font-size:22px}.formul .pe{font-size:64px;line-height:1}.formul .face{width:80px;height:80px;flex:0 0 80px;border-width:5px}.formul .face svg{width:100%;height:100%}#stp{text-align:right;min-height:54px;padding-top:6px}.stempel{display:inline-block;font-family:'Lilita One',sans-serif;font-size:24px;color:#1C8C46;border:5px solid #1C8C46;border-radius:10px;padding:4px 12px;transform:rotate(-9deg);background:rgba(255,255,255,.88);animation:icPop .25s}.stempel.nee{color:#C8201F;border-color:#C8201F}
+.voorw{display:grid;gap:3px;text-align:left;background:#FFF6D6;border:3px solid var(--donker);border-radius:14px;padding:10px 14px;margin:12px 0;font-weight:700;font-size:17px}
+.gbord{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-width:600px;margin:8px auto 12px}.vk{min-height:66px;border:3px solid var(--donker);border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;text-align:center}.vk i{font-style:normal;font-size:24px;line-height:1.1}.vk em{font:900 18px Nunito,sans-serif;opacity:.55}.vk small{font:800 13px/1.1 Nunito,sans-serif}.vk.st{background:#FFE58A}.vk.pl{background:#D9F5E1}.vk.mi{background:#FBDCDC}.vk.nu{outline:4px solid #F2A81D}.vk.af{background:#A9E3BD;outline:none}.pion{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;transition:left .28s,top .28s;z-index:3;pointer-events:none}.pion .face{width:46px;height:46px;border-width:4px;margin:0}.dobbel{font-size:72px;line-height:1;animation:icPop .3s}.stv{text-align:left}
+@media (max-width:560px){.gbord{gap:4px}.vk{min-height:56px;border-width:2px}.vk small{font-size:11px}.vk i{font-size:19px}.pion,.pion .face{width:38px;height:38px}.pion{margin:-19px 0 0 -19px}.formul{padding:12px;gap:10px}.formul .pe{font-size:46px}.formul .face{width:58px;height:58px;flex-basis:58px}.stempel{font-size:20px;white-space:nowrap}.formul p{font-size:17px}.voorw{font-size:15px;padding:8px 10px}}
 .ez{color:#D3121A;font-weight:900;font-size:1.15em;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px}
 .contract{max-width:430px;margin:16px auto 6px;background:#fff;border:3px solid var(--donker);border-radius:6px;box-shadow:5px 5px 0 rgba(20,48,31,.18);padding:12px 16px;transform:rotate(-1deg);font-weight:700}.contract>b{display:block;font-family:'Lilita One',sans-serif;font-weight:400;font-size:20px;border-bottom:3px solid var(--donker);padding-bottom:6px;margin-bottom:6px}.contract>b span{font:700 14px Nunito,sans-serif;float:right;padding-top:5px}.contract>div{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:8px}.contract>div.hier{background:#FFE58A;outline:3px solid #F2A81D}
 .zoeksvg{display:block;width:100%;height:auto;border:3px solid var(--donker);border-radius:16px;margin:8px 0}.plek{cursor:pointer}.plek:focus{outline:none}.plek:hover circle,.plek:focus circle{stroke:var(--knop);stroke-width:7}.plek.nu circle{stroke:#F2A81D;stroke-width:8}.plek.af{cursor:default}.kijk{display:flex;gap:14px;align-items:center;background:var(--bg);border:3px solid var(--donker);border-radius:16px;padding:12px 14px;font-weight:700}.kijk .ke{font-size:44px;line-height:1}.kijk b{font-family:'Lilita One',sans-serif;font-weight:400;font-size:20px}.wetten{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.mint td,.mint th{padding:5px 10px}
@@ -543,7 +547,7 @@ const scene = (() => {
     const l2 = (d >= 6) || (!r && state && state.l2);
     if (d === 6) board = r.weekNr === 1 ? ['STEMPELKAART!', '10 PATAT + 1 GRATIS'] : ['PATAT € 2,60'];
     if (!r && l2) board = ['PATAT € 2,60'];
-    const sz = !l2 ? '' : { 6:'herfst', 7:'winter', 8:'kaal', 9:'lente', 11:'lente', 12:'zomer', 13:'zomer' }[r ? d : Math.max(6, ...Object.keys(state.days).map(Number).filter(n => n >= 6 && n < 15 && n % 5 && state.days[n].done))] || 'herfst';
+    const sz = !l2 ? '' : { 6:'herfst', 7:'winter', 8:'kaal', 9:'lente', 11:'lente', 12:'zomer', 13:'zomer', 14:'herfst' }[r ? d : Math.max(6, ...Object.keys(state.days).map(Number).filter(n => n >= 6 && n < 15 && n % 5 && state.days[n].done))] || 'herfst';
     if (d === 7) board = r.weekNr >= 2 ? ['MEGA-CEES-MENU!', 'NU € 9,50'] : ['PATAT € 2,60'];
     if (d === 8) board = ['GELD NODIG?', 'VRAAG CEES!'];
     if (d === 9) board = r.brief ? ['MEDEWERKER GEZOCHT'] : r.weekNr === 2 ? ['PATATVERZEKERING!', 'MAAR € 2,00'] : ['PATAT € 2,60'];
@@ -551,7 +555,8 @@ const scene = (() => {
     if (d === 11) board = (r.weekNr || 1) < 3 ? ['MEDEWERKER GEZOCHT', 'MOET ALLES KUNNEN'] : ['PATAT € 2,60', 'NU MET INPAKKER!'];
     if (d === 12) board = (r.weekNr || 1) < 3 ? ['PATAT € 2,60', 'BRADERIE: WEEK 4'] : ['BRADERIE!', 'ALLES MOET OP!'];
     if (d === 13) board = r.flags && r.flags.zuil ? ['NIEUW: DE TOEKOMST!', 'BESTEL STRAKS ZELF'] : ['PATAT € 2,60', 'OOK LEKKER IN DE ZON'];
-    return { zon: d === 13, sam: d === 13 && who === 'samira', team: d === 13, jz: who === 'jerryzuil', zuil: r ? (d === 13 && r.flags && r.flags.zuil) : !!(state && state.zuil), vlag: d === 12, crew: d === 12 && !!(step && step.crew), werk: !!(step && step.werk), lijst: d >= 11 || (!r && !!(state && state.l3)), lente: sz === 'lente', tent: !!(state && state.partytent && l2), bord: !!(state && state.bord && l2), rij: !!(step && step.rij) || (!r && !!(state && state.partytent && l2)), l2, herfst: sz === 'herfst', winter: sz === 'winter', kaal: sz === 'kaal', friteuse: !!(state && state.friteuse && l2), meter: !!(state && state.hasSpaar && l2), plek: !!(state && state.l2 && l2), time, who, d, board, rain: d === 3 && time.d === 1, puddles: (d === 3 && time.d === 2) || sz === 'kaal', inspect: d === 4 && time.d >= 6,
+    const kl = !r && l2 && state.days[14] && state.days[14].done, f14 = d === 14 && r.flags || {}; if (d === 14 || kl) board = f14.vast || kl ? ['STORING!', 'NIET BEGREPEN: 1 PATAT'] : ['BESTEL BIJ DE ZUIL', 'PATAT € 2,60'];
+    return { zuil2: d === 14 || kl, vast: !!f14.vast || !!kl, oudkr: !!f14.schuur || !!kl, rijk: !!f14.vast, team14: d === 14 && !f14.schuur, zon: d === 13, sam: d === 13 && who === 'samira', team: d === 13, jz: who === 'jerryzuil', zuil: r ? (d === 13 && r.flags && r.flags.zuil) : !!(state && state.zuil && !kl), vlag: d === 12, crew: d === 12 && !!(step && step.crew), werk: !!(step && step.werk), lijst: d >= 11 || (!r && !!(state && state.l3)), lente: sz === 'lente', tent: !!(state && state.partytent && l2), bord: !!(state && state.bord && l2), rij: !!(step && step.rij) || (!r && !!(state && state.partytent && l2)), l2, herfst: sz === 'herfst', winter: sz === 'winter', kaal: sz === 'kaal', friteuse: !!(state && state.friteuse && l2), meter: !!(state && state.hasSpaar && l2), plek: !!(state && state.l2 && l2), time, who, d, board, rain: d === 3 && time.d === 1, puddles: (d === 3 && time.d === 2) || sz === 'kaal', inspect: d === 4 && time.d >= 6,
       toKraam: who === 'cees' && step && step.t === 'choice' && !step.stay };
   }
   function skyFor(i){
@@ -581,7 +586,15 @@ const scene = (() => {
     if (i.l2){ // jouw plek
       R(352, 52, 66, 12, i.winter ? '#F7FBFD' : '#6FB04E'); if (!i.winter) for (let x = 354; x < 416; x += 7) R(x, 51, 1, 2, '#4E8E3A');
       if (i.lente) [[355,60,'#F2C230'],[361,56,'#E3171F'],[411,61,'#F7B8CF'],[414,56,'#F2C230'],[357,57,'#fff']].forEach(([a, b, c]) => { R(a, b + 2, 1, 2, '#4E8E3A'); R(a - 1, b, 3, 2, c); });
-      if (i.tent){ // je eigen partytent
+      if (i.oudkr){ // de oude marktkraam van opa
+        R(355, 34, 4, 30, '#6B4A2E'); R(411, 34, 4, 30, '#6B4A2E'); R(359, 38, 52, 20, '#4A2E18');
+        for (let k = 0; k < 6; k++) R(350 + k * 12, 26, 12, 12, k % 2 ? '#F5E3B5' : '#22B45E'); R(350, 37, 72, 2, '#14301F'); R(361, 29, 5, 5, '#C9B48A'); R(397, 31, 4, 4, '#8DB35C');
+        R(355, 11, 60, 13, '#6B4A2E'); R(356, 12, 58, 11, '#8A6238'); const nm = voornaam().toUpperCase(); let fs = 9; cx.font = fs + 'px "Lilita One", sans-serif'; while (cx.measureText(nm).width > 55 && fs > 4){ fs -= .5; cx.font = fs + 'px "Lilita One", sans-serif'; }
+        TXT(nm, 385 - cx.measureText(nm).width / 2, 13 + (9 - fs) / 2, '#fff', fs);
+        R(355, 51, 60, 14, '#8A6238'); for (let k = 0; k < 6; k++) R(355 + k * 10, 51, 1, 14, '#6B4A2E'); R(353, 50, 64, 3, '#A97B4A'); cx.font = '7px "Lilita One", sans-serif'; TXT('BINNENKORT!', 385 - cx.measureText('BINNENKORT!').width / 2, 56, '#fff', 7);
+        R(376, 43, 18, 7, '#9AA3A8'); R(376, 43, 18, 1, '#C9D1D5'); R(379, 45, 3, 2, '#E3171F');
+      }
+      else if (i.tent){ // je eigen partytent
         R(356, 34, 3, 30, '#D9E2DC'); R(411, 34, 3, 30, '#D9E2DC'); R(359, 38, 52, 20, '#5B361C');
         for (let k = 0; k < 6; k++) R(352 + k * 11, 28, 11, 9, k % 2 ? '#fff' : '#22B45E'); R(352, 37, 66, 2, '#14301F');
         R(355, 14, 60, 13, '#14301F'); const nm = voornaam().toUpperCase(); let fs = 9; cx.font = fs + 'px "Lilita One", sans-serif'; while (cx.measureText(nm).width > 55 && fs > 4){ fs -= .5; cx.font = fs + 'px "Lilita One", sans-serif'; }
@@ -618,6 +631,8 @@ const scene = (() => {
     if (i.zon){ R(150, 5, 12, 12, '#F2C230'); R(148, 8, 16, 6, '#F2C230'); R(153, 3, 6, 16, '#F2C230'); }
     if (i.sam) person(KX - 14, 58, { skin:'#E0A77C', hair:'#5A3820', shirt:'#0F5063', style:'krul', extra:'bril' }, 0, { clip:true });
     if (i.zuil){ R(KX + 90, 47, 11, 19, '#14301F'); R(KX + 91, 48, 9, 17, '#7B8FA3'); R(KX + 91, 48, 9, 3, '#93A6B8'); R(KX + 93, 52, 1, 12, '#667A8E'); R(KX + 97, 51, 1, 13, '#667A8E'); }
+    if (i.team14) person(KX + 57, 33, { skin:'#F2C9A0', hair:'#6B3F1F', shirt:'#1B8A9A', style:'stekel', extra:'bril' }, 0);
+    if (i.zuil2){ const rd = i.vast && t % 16 < 9; R(KX + 90, 43, 12, 23, '#14301F'); R(KX + 91, 44, 10, 21, '#E5177B'); R(KX + 92, 46, 8, 11, i.vast ? (rd ? '#E3171F' : '#7A1015') : '#CDEBF7'); if (i.vast){ R(KX + 95, 47, 2, 6, '#fff'); R(KX + 95, 54, 2, 2, '#fff'); } else { R(KX + 93, 48, 3, 3, '#F2C230'); R(KX + 97, 48, 2, 3, '#22B45E'); R(KX + 93, 53, 6, 2, '#1B6FB5'); } }
     if (i.jz) person(KX + 78, 60, { skin:'#F2C9A0', hair:'#C98A4B', shirt:'#1D1B28', style:'kort' }, Math.floor(t / 7), { wave:true });
     if (i.vlag) for (let k = 0; k < 30; k++){ const x = 118 + k * 10, y = 3 + Math.round(Math.sin((k % 10) / 10 * Math.PI) * 4); R(x, y, 10, 1, '#14301F'); R(x + 2, y + 1, 5, 2, ['#E3171F', '#F2C230', '#22B45E', '#1B6FB5'][k % 4]); R(x + 3, y + 3, 3, 2, ['#E3171F', '#F2C230', '#22B45E', '#1B6FB5'][k % 4]); }
     const bt = i.board[Math.floor(t / 40) % i.board.length];
@@ -631,7 +646,7 @@ const scene = (() => {
       const nm = voornaam().toUpperCase(); let fs = 8; const mid = (tx, y, c, z) => { cx.font = z + 'px "Lilita One", sans-serif'; TXT(tx, KX - 40 - cx.measureText(tx).width / 2, y, c, z); }; cx.font = fs + 'px "Lilita One", sans-serif'; while (cx.measureText(nm).width > 57 && fs > 4){ fs -= .5; cx.font = fs + 'px "Lilita One", sans-serif'; }
       mid(nm, 24, '#C8201F', fs); mid('KAN BETER SPAREN', 33, '#14301F', 6); mid('DAN CEES', 39, '#14301F', 6); }
     // kinderen
-    if (i.rij && i.tent){ for (let q = 0; q < 6; q++) person(340 - q * 13, 62, { skin:AV_SKIN[(q * 2 + 1) % 6], hair:AV_HAIRC[(q * 3) % 4], shirt:AV_SHIRT[(q * 5 + 1) % 8], style:['kort','staart','krul','lang'][q % 4] }, Math.floor(t / 9 + q) % 4 === 0 ? 1 : 0); }
+    if ((i.rij || i.rijk) && i.tent){ for (let q = 0; q < 6; q++) person(340 - q * 13, 62, { skin:AV_SKIN[(q * 2 + 1) % 6], hair:AV_HAIRC[(q * 3) % 4], shirt:AV_SHIRT[(q * 5 + 1) % 8], style:['kort','staart','krul','lang'][q % 4] }, Math.floor(t / 9 + q) % 4 === 0 ? 1 : 0); }
     else if (i.rij) for (let q = 0; q < 6; q++) person(156 - q * 13, 60, { skin:AV_SKIN[(q * 2 + 1) % 6], hair:AV_HAIRC[(q * 3) % 4], shirt:AV_SHIRT[(q * 5 + 1) % 8], style:['kort','staart','krul','lang'][q % 4] }, Math.floor(t / 9 + q) % 4 === 0 ? 1 : 0);
     kids.forEach((k, n) => { if (i.rij && !i.tent){ const d = 192 - n * 12 - k.x; if (Math.abs(d) > 1.5) k.x += Math.sign(d) * 1.6; person(k.x, 60, k, Math.abs(d) > 1.5 ? Math.floor(t / 4) : 0); return; } k.x += k.sp * k.dir; if (k.x > W - 10 || k.x < 2) k.dir *= -1; person(k.x, 58 + (n % 2) * 4, k, Math.floor(t / 6 + n)); });
     // Nadja
@@ -838,7 +853,7 @@ const DAYS = [
   { n:11, title:'Je eerste baantje', par:'3.1 Hoe ga jij geld verdienen?' },
   { n:12, title:'Ieder zijn taak', par:'3.2 Wat voor baan wil jij?' },
   { n:13, title:'Mag dat wel, Cees?', par:'3.3 Hoe is het werk geregeld?' },
-  { n:14, title:'De laatste zaterdag', par:'3.4 Wat als er geen werk is?', soon:true },
+  { n:14, title:'De laatste zaterdag', par:'3.4 Wat als er geen werk is?' },
   { n:15, title:'Checkpoint 3', par:'Heb jij level 3 begrepen?', soon:true }
 ];
 const LEVELS = [ { n:1, title:'Klant met zakgeld', van:1, tot:5, max:15 }, { n:2, title:'Sparen voor je kraam', van:6, tot:10, max:12 }, { n:3, title:'Bijbaantje bij Cees', van:11, tot:15, max:12 } ];
@@ -950,7 +965,7 @@ function nextStep(){
     if (hm){ st.h = +hm[1]; st.m = +hm[2]; } else if (m.includes('pauze')){ st.h = 12; st.m = 15; } else if (m.includes('na school')){ st.h = 15; st.m = 30; } else if (m.includes('middag')){ st.h = 14; st.m = 0; } else if (m.includes('avond')){ st.h = 19; st.m = 30; }
     run.sceneTime = st; }
   scene.show(['say','teach','choice','clock','fn','recap','talk','month','argue'].includes(step.t) && (step.t !== 'argue' || run.day > 10));
-  notes.show(['say','teach','choice','clock','fn','sort','change','trainer','talk','month','staaf','servet','cirkel','braderie','rooster','zoek','memory'].includes(step.t) && !step.noNotes); notes.render();
+  notes.show(['say','teach','choice','clock','fn','sort','change','trainer','talk','month','staaf','servet','cirkel','braderie','rooster','zoek','memory','lijn','stempel','bordspel'].includes(step.t) && !step.noNotes); notes.render();
   updateMeters();
   STEP[step.t](step);
 }
@@ -1139,7 +1154,7 @@ function finishDay(){
       <div class="tile"><div class="l">Score</div><div class="v">${score}</div></div>
       ${run.bonus ? `<div class="tile"><div class="l">Extra sterren</div><div class="v" style="color:var(--geel)">${'★'.repeat(run.bonus)}</div></div>` : ''}
     </div>
-    ${(run.games || []).length ? `<h2 style="margin-top:18px">Minigames</h2><div class="tiles">${run.games.map(g => `<div class="tile"><div class="l">${esc({d1_consprod:'Consument of producent', d1_tekoop:'Te koop?', d1_kassa:'Kassa-check', d2_ruilmiddel:'Goed ruilmiddel?', d2_wissel:'Wisselgeld', d2_chartaal:'Chartaal of giraal?', d3_basis:'Basis of overig?', d3_goeddienst:'Goed of dienst?', d3_gebruik:'Gebruik of verbruik?', d4_info:'Betrouwbaar?', d4_deugdelijk:'Deugdelijk?', d4_bond:'Bond of NVWA?', d6_soort:'Welke uitgave?', d6_balans:'Duel: begroting in balans', d7_reden:'Waarom spaar je?', d7_red:'Duel: red je spaargeld', d8_los:'Aflossing of rente?', d8_jager:'Duel: de leningjager', d9_plicht:'Verplicht of vrijwillig?', d9_polis:'Duel: de kleine lettertjes', d11_werk:'Werkgever of werknemer?', d11_vetvlek:'De vetvlek', d12_sector:'In welke sector?', d12_braderie:'De drukke braderie', d13_zoek:'Zoek de overtreding', d13_memory:'Memory (beurten)'}[g.key] || g.key)}</div><div class="v">${g.score}</div></div>`).join('')}</div>` : ''}
+    ${(run.games || []).length ? `<h2 style="margin-top:18px">Minigames</h2><div class="tiles">${run.games.map(g => `<div class="tile"><div class="l">${esc({d1_consprod:'Consument of producent', d1_tekoop:'Te koop?', d1_kassa:'Kassa-check', d2_ruilmiddel:'Goed ruilmiddel?', d2_wissel:'Wisselgeld', d2_chartaal:'Chartaal of giraal?', d3_basis:'Basis of overig?', d3_goeddienst:'Goed of dienst?', d3_gebruik:'Gebruik of verbruik?', d4_info:'Betrouwbaar?', d4_deugdelijk:'Deugdelijk?', d4_bond:'Bond of NVWA?', d6_soort:'Welke uitgave?', d6_balans:'Duel: begroting in balans', d7_reden:'Waarom spaar je?', d7_red:'Duel: red je spaargeld', d8_los:'Aflossing of rente?', d8_jager:'Duel: de leningjager', d9_plicht:'Verplicht of vrijwillig?', d9_polis:'Duel: de kleine lettertjes', d11_werk:'Werkgever of werknemer?', d11_vetvlek:'De vetvlek', d12_sector:'In welke sector?', d12_braderie:'De drukke braderie', d13_zoek:'Zoek de overtreding', d13_memory:'Memory (beurten)', d14_bordspel:'Van ontslag naar werk', d14_stempel:'De stempel (van 6)'}[g.key] || g.key)}</div><div class="v">${g.score}</div></div>`).join('')}</div>` : ''}
     </div>
     <div class="card"><h2>Dit heb je ${d > 5 ? 'deze les' : 'vandaag'} geleerd</h2><div class="chips">${learned}</div>${def.after ? `<p style="font-weight:700;margin-top:14px">${def.after}</p>` : ''}</div>
     <div class="row"><button class="btn" id="go">Naar het menu</button><button class="btn ghost" id="again">${Hoofd(lesNaam(d))} opnieuw spelen</button></div>`;
@@ -2000,8 +2015,10 @@ const voornaam = () => session.trial || !session.student ? 'Proefspeler' : sessi
 const totaal = () => r2(state.cash + state.bank + (state.spaar || 0));
 const isL3 = () => run ? run.day > 10 : !!state.l3; // in level 3 telt alleen je geld, niet meer je spullen
 const waarde = () => r2(totaal() + (isL3() ? 0 : (state.friteuse ? 45 : 0) + (state.partytent ? 55 : 0)) - (state.schuld || 0) - (state.opa || 0));
+// na de schuur van opa (les 14) is er nog maar € 350 nodig
+const opaKraam = () => run ? run.day === 14 && !!run.flags.schuur : !!(state && state.days[14] && state.days[14].done);
 const goalBar = {
-  html(){ const v = Math.max(0, waarde()), D = isL3() ? KRAAM : SPAARDOEL, p = clamp(v / D * 100, 0, 100); return `<div class="gb" role="img" aria-label="Spaardoel: ${eur(v)} van ${eur(D)}"><i style="width:${p}%"></i><span>${isL3() ? '💼' : state.friteuse ? '🍟' : '🐷'} ${eur(v)} van ${eur(D)}${state.schuld || state.opa ? ` · lening ${eur(r2((state.schuld || 0) + (state.opa || 0)))}` : ''}</span></div>`; },
+  html(){ const v = Math.max(0, waarde()), D = isL3() ? (opaKraam() ? OPENING : KRAAM) : SPAARDOEL, p = clamp(v / D * 100, 0, 100); return `<div class="gb" role="img" aria-label="Spaardoel: ${eur(v)} van ${eur(D)}"><i style="width:${p}%"></i><span>${isL3() ? '💼' : state.friteuse ? '🍟' : '🐷'} ${eur(v)} van ${eur(D)}${state.schuld || state.opa ? ` · lening ${eur(r2((state.schuld || 0) + (state.opa || 0)))}` : ''}</span></div>`; },
   update(){ const e = $('goal'); if (e && !e.classList.contains('hidden') && state) e.innerHTML = this.html(); },
   show(v){ const e = $('goal'); if (!e) return; const on = !!(v && state && state.l2 && (!run || run.day >= 6)); e.classList.toggle('hidden', !on); if (on) this.update(); }
 };
@@ -2959,7 +2976,7 @@ function schuldTerug(){
 }
 
 // ===================== WERKNEMER VAN DE MAAND =====================
-const WVM = { 11:'De vetvlek', 12:'De drukke braderie', 13:'Zoek de overtreding' }, WVM_CEES = { 11:'🥸', 12:'🤠', 13:'😎', 14:'👑' };
+const WVM = { 11:'De vetvlek', 12:'De drukke braderie', 13:'Zoek de overtreding', 14:'Van ontslag naar werk' }, WVM_CEES = { 11:'🥸', 12:'🤠', 13:'😎', 14:'👑' };
 const wvmFoto = day => !!(state.wvm && state.wvm[day] >= 60);
 const lijst = (day, klein) => { const ik = wvmFoto(day); return `<div class="lijst ${klein ? 'klein' : ''}"><div class="lt">WERKNEMER VAN DE MAAND</div><div class="lf">${faceHtml(ik ? 'me' : 'cees')}${ik ? '' : `<span class="lg">${WVM_CEES[day] || '🥸'}</span>`}</div><div class="ln">${ik ? esc(voornaam()) : 'Cees Patat'}</div></div>`; };
 function wvmEnd(day, key, pts, again){
@@ -3544,7 +3561,7 @@ DAY_DEFS[13] = {
       { who:'samira', text: () => `Meneer Patat, u betaalt Daan die ${eur(r2(daanTekort() * 40))}. U maakt een nieuw rooster, repareert het snoer en dweilt de vloer. En u krijgt een boete.` },
       { who:'cees', text:'Een boete?! Maar… de brandblusser was toch goed?' },
       { who:'samira', text:'Zeker. Daarom is het er ook maar één.' },
-      { who:'daan', text:'Voortaan verdien ik € 1.000,00 bruto per maand. Eindelijk kan ik mijn huur én mijn boodschappen betalen!' } ] },
+      { who:'daan', text:'Voortaan verdien ik € 1.040,00 bruto per maand. Eindelijk kan ik mijn huur én mijn boodschappen betalen!' } ] },
     { t:'month', from:3, to:4, msgs:['Cees dweilt de vloer. Hij fluit er niet bij.','Er hangt een nieuw rooster. Nadja is om 19.00 uur klaar.','Er stopt een busje bij de kraam. Er staat BESTELZUIL op…'] },
     { t:'talk', moment:'Week 4 · zaterdagmiddag, bij de kraam', lines:[
       { who:'jerryzuil', text:'Hoi! Kennen jullie mij nog? Jerry! Ik heb ooit de patat van Cees getest. Een 5,5 was het.', effect: r => r.flags.zuil = 1 },
@@ -3597,6 +3614,247 @@ STORY[13] = (f, n) => ({
   qs:[
     { q:'Wat controleert Samira?', o:['Of het werk veilig en eerlijk is','Of de patat lekker is','Of het eten veilig is'], a:'Of het werk veilig en eerlijk is' },
     { q:'Waarom moest Cees nog geld aan Daan betalen?', o:['Daan kreeg te weinig loon per uur','Daan had te veel uren vrij','Daan had de zuil gekocht'], a:'Daan kreeg te weinig loon per uur' } ]
+});
+
+// ===================== LIJNDIAGRAM =====================
+// o: {titel, x:[namen], max, stap, lijnen:[{n, v:[], c, dash}]}; open = punten van lijn 0 die de speler zelf zet
+const lijnSvg = (o, open) => { const W = 520, H = 320, L = 50, B = 36, T = 16, RR = 74, y = v => T + (H - B - T) * (1 - v / o.max), x = i => L + 16 + i * (W - L - RR - 16) / (o.x.length - 1); let g = '';
+  for (let k = 0; k <= o.max; k += o.stap) g += `<line x1="${L}" y1="${y(k)}" x2="${W - RR + 14}" y2="${y(k)}" class="${k ? 'gl' : 'ga'}"/><text x="${L - 8}" y="${y(k) + 5}" class="gt" text-anchor="end">${k}</text>`;
+  o.x.forEach((n, i) => g += `<text x="${x(i)}" y="${H - 10}" class="gt" text-anchor="middle">${n}</text>`);
+  o.lijnen.forEach((l, q) => { g += `<polyline points="${l.v.map((v, i) => `${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="${l.c}" stroke-width="5" stroke-linejoin="round" ${l.dash ? 'stroke-dasharray="11 7"' : ''}/>`;
+    l.v.forEach((v, i) => { const z = !q && open && open.includes(i); g += `<circle cx="${x(i)}" cy="${y(v)}" r="${z ? 10 : 6}" fill="${z ? '#F2C230' : l.c}" stroke="#14301F" stroke-width="${z ? 4 : 2}"/>`; });
+    if (l.n) g += `<text x="${W - RR + 18}" y="${y(l.v[l.v.length - 1]) + 5}" class="gw" style="fill:${l.c}">${l.n}</text>`; });
+  return `<svg class="graf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Lijndiagram: ${esc(o.titel)}. ${o.lijnen.map((l, q) => `${l.n || 'Lijn'}: ${l.v.map((v, i) => `${o.x[i]} ${!q && open && open.includes(i) ? 'nog invullen' : v}`).join(', ')}`).join('. ')}">${g}</svg>`; };
+const lijnBlok = o => `<div class="grafk"><b>${o.titel}</b>${lijnSvg(o)}</div>`;
+const ZUILGRAF = { titel:'Bestellingen per dag', x:['ma', 'di', 'wo', 'do', 'vr', 'za'], max:100, stap:10, lijnen:[{ n:'Balie', v:[100, 90, 70, 50, 40, 30], c:'#C8201F', dash:true }, { n:'Zuil', v:[20, 30, 50, 70, 80, 90], c:'#1B6FB5' }] };
+const BEZOEK = { titel:'Aantal werklozen in een dorp', x:['2022', '2023', '2024', '2025', '2026'], max:600, stap:100, lijnen:[{ n:'', v:[500, 400, 400, 300, 200], c:'#1B6FB5' }] };
+STEP.lijn = function(s){
+  const goed = s.g.lijnen[0].v, v = goed.map((w, i) => s.open.includes(i) ? s.begin : w), o = { ...s.g, lijnen:[{ ...s.g.lijnen[0], v }, ...s.g.lijnen.slice(1)] }; let poging = 0;
+  app().innerHTML = `${progressBar()}<div class="card"><div class="moment">${s.moment}</div>${sayHtml(s.who || 'neef', s.tekst)}
+    <div class="grafk"><b>${s.g.titel}</b><div id="gr"></div></div>
+    ${s.open.map(i => `<div class="bgr"><span><b>${s.namen[i]}</b><span class="small">${goed[i]} bestellingen bij de balie</span></span><span class="stp"><button class="btn small" data-i="${i}" data-d="-1" aria-label="${s.namen[i]} lager">−</button><button class="btn small" data-i="${i}" data-d="1" aria-label="${s.namen[i]} hoger">+</button></span></div>`).join('')}
+    <div id="gF"></div><div class="row"><button class="btn" id="klaar">Klaar</button></div></div>`;
+  const teken = k => { $('gr').innerHTML = lijnSvg(o, k ? s.open : null); }; teken(true);
+  app().querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const i = +b.dataset.i; v[i] = clamp(v[i] + (+b.dataset.d) * s.g.stap, 0, s.g.max); $('gF').innerHTML = ''; teken(true); });
+  $('klaar').onclick = () => { const mis = s.open.filter(i => v[i] !== goed[i]); poging++;
+    if (mis.length && poging < 3){ $('gF').innerHTML = `<div class="fb fout"><div class="head">✗ Bijna!</div>${mis.map(i => `Het punt van ${s.namen[i].toLowerCase()} staat te ${v[i] < goed[i] ? 'laag' : 'hoog'}. Zoek ${goed[i]} op de lijn links.`).join('<br>')}</div>`; return; }
+    goed.forEach((w, i) => v[i] = w); teken(false); if (!mis.length) addHappy(3); app().querySelectorAll('[data-d]').forEach(b => b.disabled = true);
+    $('gF').innerHTML = `<div class="fb ${mis.length ? 'fout' : 'goed'}"><div class="head">${mis.length ? 'Zo hoort het:' : '✓ Precies goed!'}</div>${s.uitleg}</div>`;
+    const k = $('klaar'); k.id = 'go'; k.textContent = 'Verder'; k.onclick = nextStep; };
+};
+const jouwContract = `<div class="contract" role="img" aria-label="Jouw contract: opzegtermijn 1 maand"><b>📄 JOUW CONTRACT</b><div><span>Uurloon</span><strong>€ 5,00 bruto</strong></div><div class="hier"><span>Opzegtermijn</span><strong>1 maand</strong></div></div>`;
+
+// ===================== KORT SPEL: DE STEMPEL VAN HET UWV =====================
+const LOKET = () => [
+  { e:'👨🏽', n:'Bas (24)', t:'Hij is ontslagen bij een schoenenwinkel. Hij zoekt nieuw werk en kan morgen beginnen.', w:true, u:'Bas voldoet aan alle vier de voorwaarden.' },
+  { me:true, n:`${esc(voornaam())} (14)`, t:'Je baantje bij Cees stopt. Je zoekt iets nieuws en kunt meteen beginnen.', w:false, u:'Je bent jonger dan 15. Dan tel je nog niet mee.' },
+  { e:'🧕🏽', n:'Fatma (30)', t:'Ze nam ontslag om thuis voor haar vader te zorgen. Ze zoekt nu geen werk.', w:false, u:'Fatma zoekt geen werk. Dan ben je niet werkloos.' },
+  { e:'👩🏼‍🦳', n:'Els (52)', t:'De winkel waar ze werkte, is gestopt. Ze stuurt elke week sollicitaties en heeft alle tijd.', w:true, u:'Els heeft geen baan, zoekt werk en kan meteen beginnen. Ze is ook niet te jong of met pensioen.' },
+  { e:'👨🏻‍🦲', n:'Henk (45)', t:'Hij werkt 24 uur per week in een fabriek. Hij zoekt een leukere baan.', w:false, u:'Henk heeft al een baan. Een deeltijdbaan is ook een baan!' },
+  { e:'👩🏻‍🦰', n:'Kim (28)', t:'Haar contract is afgelopen. Ze zoekt werk, maar gaat eerst een maand op reis.', w:false, u:'Kim kan niet meteen beginnen. Ze is eerst een maand weg.' } ];
+const VOORW = ['Je hebt geen baan.', 'Je bent 15 jaar of ouder en nog niet met pensioen.', 'Je zoekt actief naar werk.', 'Je kunt meteen beginnen.'];
+const voorwHtml = () => `<div class="voorw"><b>Werkloos? Dan moet dit alle vier kloppen:</b>${VOORW.map((x, i) => `<span>${i + 1}. ${x}</span>`).join('')}</div>`;
+STEP.stempel = function(s){
+  app().innerHTML = `${progressBar()}<div class="card"><div class="moment">Minigame</div>${sayHtml('hector', 'Wil jij mijn stempel even overnemen? Zes mensen, zes stempels. Kijk goed naar de vier voorwaarden!')}${voorwHtml()}<div class="row"><button class="btn" id="start">Pak de stempel</button></div></div>`;
+  readDelay('start', 'x '.repeat(24));
+  const play = () => { stopSpeak(); const L = LOKET(); let i = 0, goed = 0;
+    const toon = () => { const p = L[i];
+      app().innerHTML = `<div class="game"><div class="stat"><span>Persoon ${i + 1} van 6</span><span>Goed: ${goed}</span></div>${voorwHtml()}<div class="formul">${p.me ? faceHtml('me') : `<div class="pe">${p.e}</div>`}<div style="flex:1;min-width:0"><b>${p.n}</b><p>${p.t}</p><div id="stp"></div></div></div>
+        <div class="row" id="sB" style="justify-content:center"><button class="btn" data-w="1">Werkloos</button><button class="btn ghost" data-w="0">Niet werkloos</button></div><div id="sF" style="text-align:left"></div></div>`;
+      app().querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const ok = (b.dataset.w === '1') === p.w; if (ok) goed++;
+        app().querySelectorAll('[data-w]').forEach(x => x.disabled = true); $('stp').innerHTML = `<span class="stempel ${p.w ? '' : 'nee'}">${p.w ? 'WERKLOOS' : 'NIET WERKLOOS'}</span>`;
+        $('sF').innerHTML = `<div class="fb ${ok ? 'goed' : 'fout'}"><div class="head">${ok ? '✓ Goed gestempeld!' : '✗ Verkeerde stempel'}</div>${p.u}</div><div class="row" style="justify-content:center"><button class="btn" id="nx">${i < 5 ? 'Volgende!' : 'Klaar'}</button></div>`; $('sB').remove();
+        $('nx').onclick = () => { i++; if (i < 6) toon(); else klaar(); }; $('nx').scrollIntoView({ block:'nearest', behavior:'smooth' }); });
+      window.scrollTo({ top:0 }); };
+    const klaar = () => { const rec = (state.records = state.records || {}); if (goed > (rec[s.key] || 0)) rec[s.key] = goed; if (!(run.games || []).some(g => g.key === s.key)) addHappy(goed >= 4 ? 4 : 1);
+      state.answers.push({ dag:run.day, vraag:s.key, score:goed, t:Date.now() }); const oud = (run.games || []).find(g => g.key === s.key); run.games = (run.games || []).filter(g => g.key !== s.key); run.games.push({ key:s.key, score:Math.max(goed, oud ? oud.score : 0) }); saveNow();
+      app().innerHTML = `<div class="card" style="text-align:center"><div class="moment">De stempel van het UWV</div><h1>${goed} van 6 goed</h1>${sayHtml('hector', goed === 6 ? 'Foutloos! Wil je hier later komen werken? Vanaf je vijftiende, natuurlijk.' : goed >= 4 ? 'Netjes gedaan. Mijn stempel is weer warm!' : 'Kijk nog eens goed naar de vier voorwaarden. Ze moeten alle vier kloppen.')}<div class="row" style="justify-content:center"><button class="btn ghost" id="again">Nog een keer</button><button class="btn" id="go">Verder</button></div></div>`;
+      $('again').onclick = play; $('go').onclick = nextStep; window.scrollTo({ top:0 }); };
+    toon(); };
+  $('start').onclick = play;
+};
+
+// ===================== BORDSPEL: VAN ONTSLAG NAAR WERK =====================
+const BORD_ST = { 5:['📨', 'De ontslagbrief', 'Ontslag'], 10:['📆', 'De laatste maand'], 15:['🏛️', 'Het UWV'], 20:['💶', 'De uitkering'], 24:['🤝', 'Het gesprek'] };
+const BORD_EV = { 2:[2, 'De zuil loopt vast en Cees roept Daan. "Zie je wel dat je me nodig hebt!"'], 4:[-1, 'Daan slaapt slecht en komt te laat.'], 7:[1, 'Nadja bakt pannenkoeken voor haar broer. Hij heeft weer energie!'], 8:[-2, 'Daan is zijn contract kwijt. Het ligt onder zijn bed.'], 12:[2, 'Daan heeft al zijn papieren netjes bij elkaar. Dat gaat snel!'], 13:[-1, 'De bus naar het UWV rijdt voor zijn neus weg.'], 17:[-1, 'Daan mist zijn collega\'s. Hij blijft een dag in bed.'], 18:[1, 'Daan staat weer elke dag op tijd op. Dat ritme doet hem goed.'], 22:[1, 'Karin haalt drie spelfouten uit zijn sollicitatiebrief.'] };
+const bordVragen = () => { const b = [840, 960, 1240, 1360, 1580, 1760][rnd(0, 5)], wie = ['Milan', 'Aya', 'Sem', 'Lotte'][rnd(0, 3)];
+  return { 5:[
+      { q:'Cees heeft geen werk meer voor Daan. Hij stopt het contract. Wat gebeurt er met Daan?', o:['Hij wordt ontslagen', 'Hij neemt zelf ontslag', 'Hij zit in zijn proeftijd'], w:'Cees stopt het contract, niet Daan. Dus Daan wordt ontslagen.' },
+      { q:'Yara vindt een leukere baan. Ze vertelt haar baas dat ze stopt. Wat doet Yara?', o:['Ze neemt zelf ontslag', 'Ze wordt ontslagen', 'Ze vraagt een uitkering aan'], w:'Yara stopt zelf. Dus zij neemt ontslag.' },
+      { q:'Wat eindigt er bij ontslag?', o:['Je arbeidsovereenkomst', 'Je opleiding', 'Je vakantie'], w:'Ontslag is het beëindigen van je arbeidsovereenkomst.' } ],
+    10:[
+      { q:'Daan hoort op 1 oktober dat hij is ontslagen. Zijn opzegtermijn is één maand. Wanneer stopt zijn baan?', o:['Eind oktober', 'Meteen op 1 oktober', 'Eind december'], w:'Eén maand na 1 oktober is eind oktober. Tot die dag werkt hij gewoon door.' },
+      { q:'Krijgt Daan loon in de opzegtermijn?', o:['Ja, zijn gewone loon', 'Nee, hij is al ontslagen', 'Ja, maar de helft'], w:'Zijn baan loopt nog door. Hij werkt, dus hij krijgt gewoon zijn loon.' },
+      { q:'Waarom is een opzegtermijn handig voor Daan?', o:['Hij heeft tijd om ander werk te zoeken', 'Hij hoeft niet meer te werken', 'Hij krijgt extra vakantie'], w:'Hij heeft nog inkomen en kan intussen een nieuwe baan zoeken.' } ],
+    15:[
+      { q:'Wanneer moet Daan zich inschrijven bij het UWV?', o:['Zo snel mogelijk', 'Als zijn geld op is', 'Na een paar weken rust'], w:'Wacht je te lang, dan kun je geld mislopen. Doe het dus meteen.' },
+      { q:'Wat doet het UWV voor Daan?', o:['Helpen met het vinden van een nieuwe baan', 'Zijn oude baan bij Cees teruggeven', 'Zijn huur betalen'], w:'Het UWV bekijkt of je een WW-uitkering krijgt en helpt je aan nieuw werk.' },
+      { q:'Welke uitkering kan Daan bij het UWV aanvragen?', o:['Een WW-uitkering', 'Kinderbijslag', 'Zakgeld'], w:'WW betekent Werkloosheidswet. De WW-uitkering is voor mensen die werkloos zijn.' } ],
+    20:[
+      { n:b * .75, q:`${wie} verdiende <b>${eur(b)}</b> bruto per maand. De eerste twee maanden is de WW-uitkering <b>75%</b>. Hoeveel is dat per maand?`, w:vtab(75, b) },
+      { n:b * .7, q:`Na twee maanden wordt de uitkering van ${wie} <b>70%</b> van het brutoloon van <b>${eur(b)}</b>. Hoeveel is dat per maand?`, w:vtab(70, b) } ],
+    24:[
+      { q:'De supermarkt zoekt iemand voor de kassa. Hoe heet een baan waarvoor iemand gezocht wordt?', o:['Een vacature', 'Een opzegtermijn', 'Een cao'], w:'Een vacature is een baan waarvoor iemand gezocht wordt.' },
+      { q:'De baas zegt: "Je krijgt een contract zonder einddatum." Wat voor baan is dat?', o:['Een vaste baan', 'Een tijdelijke baan', 'Een voltijdbaan'], w:'Geen einddatum, dus een vaste baan. Voltijd gaat over het aantal uren.' },
+      { q:'Daan mag eerst een cursus volgen over de nieuwe kassa\'s. Hoe heet dat?', o:['Scholing', 'Ontslag', 'Arbeidsverdeling'], w:'Een cursus of opleiding volgen voor je werk heet scholing.' } ] }; };
+STEP.bordspel = function(s){
+  app().innerHTML = `${progressBar()}<div class="card"><div class="moment">Werknemer van de maand</div>${sayHtml('daan', 'Ontslagbrief, UWV, uitkering, solliciteren… Dat is een hele weg! Help jij mij naar een nieuwe baan?')}
+    ${lijst(14, true)}<p style="margin-top:14px"><b>Zo werkt het:</b> gooi de dobbelsteen en breng Daan naar het laatste vakje. Bij elk van de vijf stations moet je stoppen. Daar krijg je twee vragen. Elk goed antwoord is 10 punten. Hoog gooien geeft geen extra punten.</p><div class="row"><button class="btn" id="start">Start het bordspel</button></div></div>`;
+  readDelay('start', 'x '.repeat(30));
+  const play = () => { stopSpeak(); const Q = bordVragen(); let pos = 0, pts = 0, bezig = false; const af = new Set();
+    const vak = i => { const rij = Math.floor(i / 5), k = rij % 2 ? 4 - i % 5 : i % 5, st = BORD_ST[i], ev = BORD_EV[i]; return `<div class="vk ${st ? 'st' : ev ? (ev[0] > 0 ? 'pl' : 'mi') : ''}" id="vk${i}" style="grid-row:${rij + 1};grid-column:${k + 1}">${st ? `<i>${st[0]}</i><small>${st[2] || st[1]}</small>` : ev ? `<i>${ev[0] > 0 ? '⏩' : '⏪'}</i>` : i === 0 ? '<i>🏁</i><small>Start</small>' : `<em>${i}</em>`}</div>`; };
+    app().innerHTML = `<div class="game"><div class="stat"><span>Stations: <span id="oS">0</span> van 5</span><span><span id="oP">0</span> punten</span></div><div class="gbord" id="bord">${Array.from({ length:25 }, (_, i) => vak(i)).join('')}<div class="pion" id="pion">${faceHtml('daan')}</div></div><div id="oM" aria-live="polite"></div></div>`;
+    const zet = () => { const v = $('vk' + pos), p = $('pion'); if (!v || !p) return; p.style.left = v.offsetLeft + v.offsetWidth / 2 + 'px'; p.style.top = v.offsetTop + v.offsetHeight / 2 + 'px'; };
+    const loop = (n, klaar) => { if (!$('pion')) return; if (!n){ klaar(); return; } pos = clamp(pos + Math.sign(n), 0, 24); zet(); if (BORD_ST[pos] && !af.has(pos)) n = Math.sign(n); setTimeout(() => loop(n - Math.sign(n), klaar), 330); };
+    const beurt = msg => { bezig = false; $('oM').innerHTML = `${msg || '<p style="font-weight:800">Gooi de dobbelsteen!</p>'}<div class="row" style="justify-content:center"><button class="btn" id="gooi">🎲 Gooi</button></div>`; $('gooi').onclick = gooi; $('gooi').focus({ preventScroll:true }); };
+    const gooi = () => { if (bezig) return; bezig = true; const n = rnd(1, 6); $('oM').innerHTML = `<div class="dobbel" role="img" aria-label="Je gooit ${n}">${['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'][n - 1]}</div><p style="font-weight:800;margin:0">Je gooit ${n}!</p>`; setTimeout(() => loop(n, land), 700); };
+    const land = () => { if (BORD_ST[pos] && !af.has(pos)) return station(pos); const e = BORD_EV[pos]; if (!e) return beurt();
+      $('oM').innerHTML = `<div class="fb ${e[0] > 0 ? 'goed' : 'fout'}"><div class="head">${e[0] > 0 ? '⏩' : '⏪'} ${Math.abs(e[0])} ${Math.abs(e[0]) === 1 ? 'vakje' : 'vakjes'} ${e[0] > 0 ? 'vooruit' : 'terug'}</div>${e[1]}</div><div class="row" style="justify-content:center"><button class="btn" id="nx">Verder</button></div>`;
+      $('nx').onclick = () => { $('oM').innerHTML = ''; loop(e[0], () => BORD_ST[pos] && !af.has(pos) ? station(pos) : beurt()); }; $('nx').scrollIntoView({ block:'nearest', behavior:'smooth' }); };
+    const station = p => { const V = p === 20 ? Q[p] : shuffle(Q[p]).slice(0, 2); let k = 0;
+      const vraag = () => { const q = V[k]; $('oM').innerHTML = `<div class="stv"><div class="moment">${BORD_ST[p][0]} ${BORD_ST[p][1]} · vraag ${k + 1} van 2</div><p style="font-weight:800;font-size:19px;margin:8px 0">${q.q}</p>${q.o ? `<div class="opts">${shuffle(q.o).map(o => `<button class="opt" data-o="${esc(o)}">${o}</button>`).join('')}</div>` : '<input type="text" id="oIn" inputmode="decimal" autocomplete="off" placeholder="bijv. 325" aria-label="Jouw antwoord"><div class="row"><button class="btn" id="oGo">Controleer</button></div>'}<div id="oF"></div></div>`;
+        const na = ok => { if (ok) pts += 10; $('oP').textContent = pts; $('oF').innerHTML = `<div class="fb ${ok ? 'goed' : 'fout'}"><div class="head">${ok ? '✓ Goed! 10 punten' : `✗ Helaas.${q.o ? '' : ` Goed is: ${eur(q.n)}`}`}</div>${q.w}</div><div class="row"><button class="btn" id="nx">${k ? (p === 24 ? 'Bekijk de uitslag' : 'Verder') : 'Volgende vraag'}</button></div>`;
+          $('nx').onclick = () => { k++; if (k < 2) return vraag(); af.add(p); $('vk' + p).classList.add('af'); $('oS').textContent = af.size; if (p === 24) return wvmEnd(run.day, s.key, pts, play); beurt(`<p style="font-weight:800">${BORD_ST[p][0]} Station klaar! Op naar het volgende.</p>`); $('bord').scrollIntoView({ block:'center', behavior:'smooth' }); }; $('nx').scrollIntoView({ block:'nearest', behavior:'smooth' }); };
+        if (q.o) app().querySelectorAll('[data-o]').forEach(b => b.onclick = () => { app().querySelectorAll('[data-o]').forEach(x => { x.disabled = true; if (x.dataset.o === q.o[0]) x.classList.add('goed'); else if (x === b) x.classList.add('fout'); }); na(b.dataset.o === q.o[0]); });
+        else { const f = () => { const n = parseMoney($('oIn').value); if (isNaN(n)){ $('oF').innerHTML = '<div class="fb fout">Typ een bedrag, bijvoorbeeld 325.</div>'; return; } $('oIn').disabled = $('oGo').disabled = true; na(Math.abs(n - q.n) < .005); }; $('oGo').onclick = f; $('oIn').onkeydown = e => { if (e.key === 'Enter') f(); }; }
+        $('oM').scrollIntoView({ block:'nearest', behavior:'smooth' }); };
+      $('vk' + p).classList.add('nu'); vraag(); };
+    window.scrollTo({ top:0 }); zet(); setTimeout(zet, 400); const rz = () => { if ($('pion')) zet(); else removeEventListener('resize', rz); }; addEventListener('resize', rz); beurt(); };
+  $('start').onclick = play;
+};
+
+// ===================== LEVEL 3, MAAND 4 (dag 14) =====================
+TRAINERS.dag14 = () => {
+  const type = rnd(1, 6), wie = ['Sem', 'Noor', 'Yusuf', 'Lotte', 'Milan', 'Aya'][rnd(0, 5)], b = rnd(31, 120) * 20, p = [75, 70][rnd(0, 1)], ww = b * p / 100;
+  if (type <= 2) return { q:`${wie} verdiende <b>${eur(b)}</b> bruto per maand. De WW-uitkering is <b>${p}%</b> daarvan. Hoeveel is de uitkering per maand?`, a:ww, why:vtab(p, b) };
+  if (type === 3) return { q:`${wie} verdiende <b>${eur(b)}</b> bruto per maand. De WW-uitkering is <b>${eur(ww)}</b>. Hoeveel is dat minder per maand?`, a:b - ww, why:`${eur(b)} − ${eur(ww)} = ${eur(b - ww)}.` };
+  if (type === 4){ const m = p === 75 ? 2 : rnd(3, 6); return { q:`${wie} krijgt <b>${m} maanden</b> een uitkering van <b>${eur(ww)}</b> per maand. Hoeveel is dat samen?`, a:r2(m * ww), why:`${m} × ${eur(ww)} = ${eur(r2(m * ww))}.` }; }
+  const st = [10, 20, 50, 100][rnd(0, 3)], v = shuffle([2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 5).map(x => x * st), i = rnd(0, 1), j = rnd(3, 4), J = ['2022', '2023', '2024', '2025', '2026'], N = [['Aantal vacatures', 'vacatures'], ['Aantal werklozen', 'werklozen']][rnd(0, 1)], op = v[j] > v[i];
+  return { q:`Lees het lijndiagram af. Hoeveel ${N[1]} waren er in ${J[j]} <b>${op ? 'meer' : 'minder'}</b> dan in ${J[i]}?${lijnBlok({ titel:N[0], x:J, max:10 * st, stap:st, lijnen:[{ n:'', v, c:'#1B6FB5' }] })}`, a:Math.abs(v[j] - v[i]), unit:N[1], why:`${J[i]}: ${v[i]}. ${J[j]}: ${v[j]}. Verschil: ${Math.max(v[i], v[j])} − ${Math.min(v[i], v[j])} = ${Math.abs(v[j] - v[i])}.` };
+};
+const niveauSlot = () => { app().innerHTML = `<div class="card lvl"><div class="banner">Level 3 <small>Bijbaantje bij Cees</small></div><p class="sub" style="margin:4px 0 12px">Dit heb jij in vier maanden gedaan:</p>
+  ${hydrate(panels([
+    { who:['cees'], props:'📄🍟', html:'<p><b>Maand 1.</b> Je kreeg je eerste baantje. Je leerde het verschil tussen brutoloon en nettoloon.</p>' },
+    { who:['daan', 'nadja'], props:'🎪🛍️', html:'<p><b>Maand 2.</b> Je verdeelde het werk op de braderie. Ieder deed waar hij goed in was.</p>' },
+    { who:['samira'], props:'📋🔍', html:'<p><b>Maand 3.</b> Je hielp Samira met de controle. Werk moet veilig en eerlijk zijn.</p>' },
+    { who:['hector'], props:'🏛️🤝', html:'<p><b>Maand 4.</b> De zuil nam jullie werk over. Je hielp Daan aan een nieuwe baan. En jij? Jij hebt nu een échte marktkraam!</p>' } ]))}
+  <div class="row"><button class="btn" id="go">Verder</button></div></div>`; $('go').onclick = nextStep; window.scrollTo({ top:0 }); };
+DAY_DEFS[14] = {
+  title:'De laatste zaterdag',
+  after:'Level 3 zit erop! Je hebt een oude marktkraam en je bent bijna je eigen baas. Volgende les: checkpoint 3. Neem je eigen rekenmachine mee! Oefen thuis met "Leren voor checkpoint 3".',
+  savePart: r => clamp((r.flags.saved || 0) / (r.flags.goal || 80), 0, 1),
+  steps: () => [
+    { t:'recap', lead:'Eerst twee vragen over vorige maand. ', items:[
+      { q:'Er ligt olie op de vloer van een keuken. In welke wet staan regels over veilig werken?', o:['De Arbowet','De Arbeidstijdenwet','De Warenwet'], a:'De Arbowet', why:'De Arbowet gaat over veilige en gezonde arbeidsomstandigheden.' },
+      { q:'Een bestelzuil neemt het werk aan de kassa over. Waar is dat een voorbeeld van?', o:['Technologische ontwikkelingen','Scholing','Minimumloon'], a:'Technologische ontwikkelingen', why:'Nieuwe techniek en uitvindingen heten technologische ontwikkelingen.' } ] },
+    { t:'talk', moment:'Week 1 · zaterdagochtend, 1 oktober', narr:'Het is herfst. De blaadjes waaien over het schoolplein. De bestelzuil staat er nu een week.', lines:[
+      { who:'nadja', text:'Wat is het stil! Normaal roept er om deze tijd altijd iemand om mayo.', effect: () => { addMoney('bank', MAANDGELD); betaal(15, ['bank', 'cash', 'spaar']); } },
+      { who:'daan', text:'Iedereen bestelt bij de zuil. Ik sta hier al een uur. Eén klant. En die vroeg waar de wc was.' } ] },
+    { t:'lijn', moment:'Week 1 · zaterdagochtend, 1 oktober', g:ZUILGRAF, open:[4, 5], begin:50, namen:['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag'], tekst:'Cees telde de bestellingen van de eerste week. In een <b>lijndiagram</b> zie je of iets in de loop van de tijd stijgt of daalt. Bij de balie ontbreken vrijdag en zaterdag nog. Zet de gele punten op de goede plek!', uitleg:'De lijn van de balie <b>daalt</b>. De lijn van de zuil <b>stijgt</b>. Er komen steeds meer bestellingen bij de zuil.' },
+    { t:'say', who:'neef', text:'Zo lees je een lijndiagram: kijk eerst naar de <b>titel</b>. Zoek dan onderaan de dag. Ga omhoog naar de lijn, en lees links het getal af.', html: () => lijnBlok(ZUILGRAF), note:{ word:'Lijndiagram aflezen', def:'Een lijndiagram laat zien of iets in de loop van de tijd stijgt of daalt. Kijk naar de titel. Zoek onderaan het moment, ga omhoog naar de lijn en lees links het getal af.' } },
+    { t:'q', practice:true, unit:'bestellingen', id:'d14_daling', kind:'num', who:'daan', moment:'Reken mee', text:'Hoeveel bestellingen waren er bij de <b>balie</b> op zaterdag minder dan op maandag?', answer:70, html: () => lijnBlok(ZUILGRAF), tip:'Kijk naar de rode streepjeslijn. Lees maandag en zaterdag af. Trek ze van elkaar af.', hint: r => r.lastVal === 30 ? 'Dat is het aantal op zaterdag. Hoeveel is dat minder dan op maandag?' : 'Maandag is 100 en zaterdag is 30.', explain:'100 − 30 = 70 bestellingen minder.' },
+    { t:'q', practice:true, unit:'bestellingen', id:'d14_samen', kind:'num', who:'nadja', moment:'Reken mee', text:'En hoeveel bestellingen waren er op zaterdag <b>samen</b>, bij de balie en de zuil?', answer:120, html: () => lijnBlok(ZUILGRAF), tip:'Lees bij zaterdag allebei de lijnen af. Tel ze bij elkaar op.', hint:'Balie: 30. Zuil: 90. Tel ze op.', explain:'30 + 90 = 120. Op maandag was het ook 100 + 20 = 120. De klanten zijn er dus nog. Alleen het werk aan de balie verdwijnt.' },
+    { t:'choice', who:'cees', stay:true, moment:'Week 1 · zaterdagmiddag, na het werk', text:'Ahum. Slecht nieuws. De zuil doet nu al het werk. Voor jullie heb ik niets meer te doen. Dus… vandaag is jullie laatste dag!', options:[
+      { label:'Ik loop boos weg. Ik kom nooit meer terug!', happy:-3, flag:'boos', reply:{ who:'nadja', text:'Ho, wacht! Als jij wegloopt, stop je zélf. Dan krijg je geen loon meer. Pak eerst je contract erbij!' } },
+      { label:'Ik pak mijn contract erbij', happy:4, flag:'contract', reply:{ who:'cees', text:'Dat servet? Heb je dat nog?! Er zit niet eens meer ketchup op.' } },
+      { label:'Ik laat Daan het woord doen', happy:2, flag:'daanpraat', reply:{ who:'daan', text:'Cees, zo werkt dat niet. Er staat iets over in ons contract. Kijk maar.' } } ] },
+    { t:'teach', word:'Ontslag', def:'Het beëindigen van je arbeidsovereenkomst.', intro:'Wat Cees nu doet, heeft een naam.', ex:'Dat kan op twee manieren. Je <b>wordt</b> ontslagen: je baas stopt het contract. Of je <b>neemt</b> zelf ontslag: jij stopt, bijvoorbeeld voor een andere baan.' },
+    { t:'teach', word:'Opzegtermijn', def:'Tijd tussen het moment van ontslag en de einddatum van je baan.', intro:'Maar meteen stoppen, dat mag niet zomaar. Kijk naar de gele regel in je contract.', html:jouwContract, ex:'Jullie baan stopt dus pas over een maand. Tot die dag werk je gewoon door, en krijg je gewoon loon.' },
+    { t:'say', who:'neef', text:'Een opzegtermijn is handig voor allebei. Jij kunt ander werk zoeken. En stop je zelf? Dan heeft je baas tijd om iemand anders te vinden.', note:{ word:'Ontslag en opzegtermijn', def:'Je wordt ontslagen (de werkgever stopt) of je neemt zelf ontslag (jij stopt). De opzegtermijn is meestal één of twee maanden. Je werkt door en krijgt loon. Ontslag op staande voet: meteen weg, alleen bij iets heel ergs, zoals stelen.' } },
+    { t:'say', who:'cees', moment:'Week 1 · zaterdagmiddag, na het werk', text:'Nog een héle maand loon? Dan was ontslag op staande voet handiger geweest!' },
+    { t:'say', who:'daan', moment:'Week 1 · zaterdagmiddag, na het werk', text:'Dat mag alleen als iemand iets heel ergs doet, zoals stelen. En het enige wat hier gestolen is, is mijn baan. Door een zuil.' },
+    { t:'choice', who:'neef', moment:'Je plan voor deze maand', text:'Het wordt je laatste maand bij Cees. Hoeveel wil jij overhouden voor je kraam?', options:[
+      { label:'€ 75,00: rustig aan', effect: r => r.flags.goal = 75, reply:{ who:'neef', text:'Prima. Het is al spannend genoeg deze maand.' } },
+      { label:'€ 85,00: een mooi plan', effect: r => r.flags.goal = 85, reply:{ who:'neef', text:'Een mooi plan. Je hebt nog vier zaterdagen loon!' } },
+      { label:'€ 95,00: zo veel mogelijk', effect: r => r.flags.goal = 95, reply:{ who:'neef', text:'Dan moet je er wel iets extra\'s voor doen.' } } ] },
+    { t:'month', from:1, to:2, msgs:['De zuil zegt "Eet smakelijk" tegen een duif.','Cees zit op een krukje. Hij heeft niets te doen, en dat bevalt hem goed.','Er waait een berg blaadjes tegen de zuil. "Uw bestelling: 400 blaadjes."'] },
+    { t:'choice', who:'nadja', stay:true, moment:'Week 2 · woensdagmiddag, vrij van school', text:'Jij hebt vanmiddag niks te doen, toch? Ik ga naar de film. Ga je mee?', options:[
+      { label:'Nee, ik ga blaadjes harken bij de buren (+ € 10,00)', happy:1, flag:'harken', effect: () => addMoney('cash', 10), reply:{ who:'me', text:'Klaar! En toen begon het te waaien…' } },
+      { label:'Ja, gezellig! Ik koop een kaartje', cost:7, pay:'auto', happy:12, flag:'film', reply:{ who:'nadja', text:'De film ging over robots. Ik moest steeds aan de zuil denken.' } },
+      { label:'Nee, ik blijf lekker binnen', happy:5, flag:'binnen', reply:{ who:'karin', text:'Goed plan. Er staat een pan soep op het vuur.' } } ] },
+    { t:'talk', moment:'Week 2 · zaterdagmiddag, bij de kraam', lines:[
+      { who:'cees', text:'Help! De zuil doet het niet meer! Hij zegt alleen nog maar "Een moment geduld". Al een half uur!' },
+      { who:'nadja', text:'De klanten hebben dat geduld niet, Cees. Ze lopen allemaal weg.' } ] },
+    { t:'say', if: () => !!state.cursus, who:'cees', moment:'Week 2 · zaterdagmiddag, bij de kraam', text:'Jij kunt hem herstarten?! Van de cursus bij Jerry geleerd? Geweldig! Hier, € 5,00 fooi. Vertel het aan niemand.', effect: r => { r.flags.fooi = 1; addMoney('cash', 5); addHappy(3); } },
+    { t:'say', if: () => !state.cursus, who:'jerryzuil', moment:'Week 2 · zaterdagmiddag, bij de kraam', text:'Zo, hij doet het weer. Even herstarten, meer was het niet. Dat leer je trouwens in mijn gratis cursus!' },
+    { t:'month', from:2, to:3, msgs:['Daan oefent sollicitatiegesprekken met de zuil. De zuil neemt hem niet aan.','Nadja krijgt ook haar laatste rooster. Ze heeft er hartjes op getekend.','Daan zit op de bank en staart naar het plafond.'] },
+    { t:'argue', who:'daan', moment:'Week 3 · woensdagmiddag, bij Nadja thuis', text:'Na mijn laatste werkdag ga ik eerst een paar weken uitrusten. Daarna zie ik wel hoe het verder moet. Goed plan, toch?', args:[
+      { ok:true, l:'Nee, vraag meteen hulp. Je hebt straks geen loon meer!', reply:'Geen loon? O ja. En mijn huur gaat gewoon door! Maar… waar kan ik dan hulp krijgen?' },
+      { l:'Ja, je hebt genoeg spaargeld', reply:'Spaargeld? Ik heb € 12,00 en een halve zak drop.' },
+      { l:'Nee, ga eerst een maand bij je ouders logeren', reply:'Gezellig! Maar daarmee is mijn huur nog niet betaald.' } ] },
+    { t:'say', who:'neef', moment:'Week 3 · woensdagmiddag, bij Nadja thuis', text:'Daar is een speciale plek voor: het <b>UWV</b>. Dat hoort bij de overheid. Als je je baan kwijtraakt, helpen ze je daar verder. Wacht er niet te lang mee, want anders kun je geld mislopen. Ga maar eens samen kijken!', btn:'Op naar het UWV' },
+    { t:'talk', moment:'Week 3 · donderdagmiddag, bij het UWV', lines:[
+      { who:'hector', text:'Welkom bij het UWV! Ik ben Hector. Wie van jullie zoekt werk?' },
+      { who:'daan', text:'Ik. Eind deze maand stopt mijn baan. Een zuil doet nu mijn werk.' },
+      { who:'hector', text:'Vervelend. Maar goed dat je nu al komt! Wij kunnen je met twee dingen helpen.' } ] },
+    { t:'teach', who:'hector', word:'UWV', def:'Overheidsinstelling die bekijkt of je recht hebt op een WW-uitkering en je helpt met het vinden van een nieuwe baan.', intro:'Ik leg even uit wat wij doen.', ex:'WW betekent Werkloosheidswet. Een WW-uitkering is geld van de overheid als je geen werk meer hebt.' },
+    { t:'teach', who:'hector', word:'Werkloos', def:'Je wilt werken, maar er is geen werk voor je.', intro:'Vanaf de dag dat je baan stopt, ben jij werkloos, Daan.', html:voorwHtml, ex:'Je telt alleen mee als werkloos als alle vier de voorwaarden kloppen.' },
+    { t:'talk', moment:'Week 3 · donderdagmiddag, bij het UWV', lines:[
+      { who:'me', text:'Mijn baan stopt ook. Dan ben ik dus óók werkloos!' },
+      { who:'hector', text:'Hoe oud ben je?' },
+      { who:'me', text:'Veertien.' },
+      { who:'hector', text:'Dan tel je nog niet mee. Dat is pas vanaf 15 jaar. Ga jij maar lekker je huiswerk maken!' } ] },
+    { t:'say', who:'neef', text:'Zo onthoud je de vier voorwaarden.', html:voorwHtml, note:{ word:'Wanneer ben je werkloos?', def:'1. Je hebt geen baan. 2. Je bent 15 jaar of ouder en nog niet met pensioen. 3. Je zoekt actief naar werk. 4. Je kunt meteen beginnen. Alle vier moeten kloppen.' } },
+    { t:'stempel', key:'d14_stempel' },
+    { t:'say', who:'hector', moment:'Week 3 · donderdagmiddag, bij het UWV', text:'Terug naar jou, Daan. Jij krijgt een WW-uitkering. Het ontslag is niet jouw schuld, je hebt lang genoeg gewerkt en je bent op tijd. De eerste twee maanden krijg je <b>75%</b> van je brutoloon. Daarna <b>70%</b>.', note:{ word:'WW-uitkering', def:'Geld van de overheid als je werkloos bent. Je krijgt het als het ontslag niet jouw schuld is, je minstens 26 weken hebt gewerkt, je je op tijd inschrijft en je meteen kunt beginnen. Eerste twee maanden: 75% van je brutoloon. Daarna: 70%.' } },
+    { t:'q', practice:true, id:'d14_ww75', kind:'num', who:'daan', moment:'Reken mee', text:'Ik verdiende € 1.040,00 bruto per maand. De eerste twee maanden krijg ik 75%. Hoeveel is dat per maand?', answer:780, tip: () => 'Maak een verhoudingstabel. Ga eerst naar 1%, dan naar 75%.' + vtab(75, 1040, true), hint: r => r.lastVal === 260 ? 'Dat is wat er af gaat. Hoeveel krijgt Daan?' : '1% van € 1.040,00 is € 10,40. Doe dat × 75.', explain: () => vtab(75, 1040) },
+    { t:'q', practice:true, id:'d14_ww70', kind:'num', who:'daan', moment:'Reken mee', text:'En daarna krijg ik 70% van € 1.040,00. Hoeveel is dat per maand?', answer:728, tip: () => 'Weer via 1%. Dan × 70.' + vtab(70, 1040, true), hint:'1% van € 1.040,00 is € 10,40. Doe dat × 70.', explain: () => vtab(70, 1040) },
+    { t:'say', who:'daan', moment:'Week 3 · donderdagmiddag, bij het UWV', text:'Dus eerst € 260,00 minder per maand, en daarna nog meer. Dat wordt vaker pasta. Maar het geld is niet eens het ergste. Ik ga jullie missen. En wie maakt me straks nog wakker?' },
+    { t:'say', who:'neef', text:'Daan zegt iets belangrijks. Als je werkloos bent, mis je meer dan geld. Je mist ook je <b>collega\'s</b> en je <b>vaste ritme</b>. En veel mensen voelen zich <b>nutteloos</b>.', note:{ word:'Gevolgen van werkloosheid', def:'Je hebt minder geld. Je hebt minder regelmaat. Je mist contact met collega\'s. Je kunt je nutteloos voelen.' } },
+    { t:'say', who:'neef', text:'Zijn er te weinig banen voor iedereen die wil werken? Dan heet dat <b>werkloosheid</b>. Verkopen bedrijven minder, dan hebben ze minder personeel nodig en <b>stijgt</b> de werkloosheid. Verkopen ze meer, dan <b>daalt</b> de werkloosheid.', note:{ word:'Werkloosheid stijgt of daalt', def:'Bedrijven verkopen minder → minder personeel nodig → de werkloosheid stijgt. Bedrijven verkopen meer → meer personeel nodig → de werkloosheid daalt.' } },
+    { t:'q', practice:true, id:'d14_stijgt', moment:'Even checken', text:'Het gaat slecht met de winkels in Lekkerkerk. Mensen kopen veel minder. Wat gebeurt er met de werkloosheid?', answer:'a', options:[ { v:'a', l:'Die stijgt' }, { v:'b', l:'Die daalt' }, { v:'c', l:'Die blijft gelijk' } ], hint:'Hebben de winkels nu meer of minder personeel nodig?', explain:'Winkels verkopen minder. Dan hebben ze minder personeel nodig. Er raken mensen hun baan kwijt, dus de werkloosheid stijgt.' },
+    { t:'month', from:3, to:4, msgs:['Hector belt! Er is een vacature bij een supermarkt. Ze zoeken iemand voor de kassa.','Daan strijkt zijn overhemd. Voor het eerst in zijn leven.','Nog één week bij Cees. Het voelt een beetje gek.'] },
+    { t:'talk', moment:'Week 4 · maandagmiddag, bij de kraam', lines:[
+      { who:'cees', text:'Wilt u een patatje, meneer Hector? U hebt zo goed voor Daan gezorgd.' },
+      { who:'hector', text:'Nee, dank u. Ik heb gehoord wat Jerry ervan vond.' },
+      { who:'daan', text:'Morgen heb ik een sollicitatiegesprek bij die supermarkt. Ik ben best zenuwachtig!' } ] },
+    { t:'bordspel', key:'d14_bordspel' },
+    { t:'say', who:'daan', moment:'Week 4 · woensdag', text:'Ik heb de baan! Een vaste baan, 20 uur per week, aan de kassa. En ik krijg nog een cursus ook. Zonder jou had ik nu nog op de bank gelegen!' },
+    { t:'q', practice:true, id:'d14_netto', kind:'num', who:'cees', moment:'Week 4 · zaterdagavond, je laatste werkdag', text:'De laatste zaterdag zit erop. Hier, je allerlaatste loonstrook. Jij werkte 16 uur, dus je brutoloon is € 80,00. De inhoudingen zijn € 8,00. Wat is je nettoloon?', answer:72, tip:'Nettoloon = brutoloon − inhoudingen.', hint: r => r.lastVal === 88 ? 'De inhoudingen gaan eraf, ze komen er niet bij.' : 'Reken uit: 80 − 8.', explain:'€ 80,00 − € 8,00 = € 72,00.' },
+    { t:'say', who:'cees', moment:'Week 4 · zaterdagavond', text:'Klopt precies. Ik ga dat nog missen, iemand die mijn loonstroken narekent.', html: () => loonstrook({ naam:esc(voornaam()), uren:16, uur:5, bruto:80, inh:8, netto:72 }), effect: r => { r.flags.uren = 16; r.flags.loon = 72; addMoney('bank', 72); } },
+    { t:'fn', if: () => (state.schuld || 0) + (state.opa || 0) > 0, who:'karin', run: schuldTerug },
+    { t:'say', who:'neef', text: r => { const s = r2(waarde() - r.startTotal); r.flags.saved = s; return s >= r.flags.goal ? `Je wilde deze maand ${eur(r.flags.goal)} overhouden. Dat is gelukt: het werd ${eur(s)}!` : `Je wilde deze maand ${eur(r.flags.goal)} overhouden. Het werd ${eur(Math.max(0, s))}. ${r.flags.film ? 'Maar die film was het vast waard!' : 'Dicht in de buurt!'}`; } },
+    { t:'choice', who:'karin', moment:'Week 4 · zaterdagavond, thuis', text:'Zo, en wat ga jij nu doen? De supermarkt zoekt vakkenvullers. Of ga je toch voor je eigen kraam?' + '<table class="cmp" style="margin-top:14px"><tr><th></th><th>In loondienst</th><th>Eigen bedrijf</th></tr><tr><td>Inkomen</td><td>elke maand loon</td><td>winst, soms veel, soms niets</td></tr><tr><td>Wie is de baas?</td><td>je werkgever</td><td>jijzelf</td></tr><tr><td>Risico</td><td>klein</td><td>groter</td></tr></table>', options:[
+      { label:'Mijn eigen kraam! Ik word mijn eigen baas', happy:5, flag:'eigen', reply:{ who:'karin', text:'Dat dacht ik al. Je praat zelfs in je slaap over patat.' } },
+      { label:'Vakken vullen. Dan weet ik wat ik verdien', happy:3, flag:'vakken', reply:{ who:'karin', text:'Heel verstandig. Maar luister eerst even naar Nadja. Ze staat al vijf minuten te springen voor het raam.' } },
+      { label:'Ik weet het nog niet', happy:2, flag:'twijfel', reply:{ who:'karin', text:'Dat hoeft ook niet. O kijk, daar is Nadja. Ze is helemaal buiten adem!' } } ] },
+    { t:'talk', moment:'Week 4 · zondagmiddag, bij de schuur van opa', lines:[
+      { who:'nadja', text:'Je moet meekomen! Nu! Opa heeft zijn schuur opgeruimd en… kijk dan, onder dat zeil!' },
+      { who:'me', text:'Een marktkraam?! Een echte?!' },
+      { who:'nadja', text:'Opa stond er vroeger mee op de markt. Hij zegt: "Hij kraakt een beetje, maar dat doe ik ook." Jij mag hem hebben!', effect: r => { r.flags.schuur = 1; goalBar.update(); addHappy(8); confetti(); } } ] },
+    { t:'say', who:'neef', text: r => `Een nieuwe kraam kost € 900,00, en die hoef jij nu niet meer te kopen! Je hebt nog wel <b>€ 350,00</b> nodig om te beginnen: € 150,00 voor de vergunning en € 200,00 voor je eerste aardappelen, bakjes en saus. ${waarde() >= OPENING ? `En jij hebt al ${eur(waarde())}. Genoeg dus!` : `Jij hebt nu ${eur(waarde())}. En wat je straks nog tekortkomt, mag je lenen van opa.`}` },
+    { t:'talk', moment:'Week 4 · zondagmiddag, op het schoolplein', lines:[
+      { who:'cees', text:'O nee. Nee, nee, nee! De zuil zegt: "BESTELLING NIET BEGREPEN: 1 PATAT." En er staan twintig klanten!', effect: r => r.flags.vast = 1 },
+      { who:'nadja', text:'Kijk! De hele rij draait zich om. Ze kijken naar jóúw kraam!' },
+      { who:'cees', text:'Hmpf. Ik moet je iets geven. Mijn eigen foto heb ik eruit gehaald. Dat deed pijn, dat mag je best weten.' } ] },
+    { t:'say', who:'cees', moment:'Week 4 · zondagmiddag, op het schoolplein', text:'Werknemer van het jaar. Verdiend. Maar wacht eens even… die kraam daar… ga jij óók patat verkopen?!', html: () => `<div class="lijst"><div class="lt">WERKNEMER VAN HET JAAR</div><div class="lf">${faceHtml('me')}<span class="lg">👑</span></div><div class="ln">${esc(voornaam())}</div></div>` },
+    { t:'say', who:'neef', text:'Dat wordt level 4! Maar eerst de vragen. Vijf stuks, en fout betekent nog één kans.', btn:'Start de vragen' },
+    { t:'q', nr:1, id:'d14_opzeg', text:'Wat is een opzegtermijn?', answer:'a', options:[ { v:'a', l:'De tijd tussen je ontslag en de einddatum van je baan' }, { v:'b', l:'De tijd waarin je meteen mag stoppen als het niet bevalt' }, { v:'c', l:'De tijd dat je een uitkering krijgt' }, { v:'d', l:'De tijd dat je op vakantie mag van je baas' } ],
+      hint:'Cees ontsloeg jullie op 1 oktober. Wanneer was jullie laatste dag?', explain:'In de opzegtermijn werk je nog door en krijg je nog loon. Meteen stoppen als het niet bevalt, hoort bij de proeftijd.' },
+    { t:'q', nr:2, id:'d14_lisa', text:'Lisa gaat verhuizen. Ze vertelt haar baas dat ze stopt met werken. Wat gebeurt hier?', answer:'a', options:[ { v:'a', l:'Lisa neemt zelf ontslag' }, { v:'b', l:'Lisa wordt ontslagen' }, { v:'c', l:'Lisa krijgt ontslag op staande voet' } ],
+      hint:'Wie beslist dat de baan stopt: Lisa of haar baas?', explain:'Lisa beslist zelf dat ze stopt. Dan neem je ontslag. Als je baas beslist, word je ontslagen.' },
+    { t:'q', nr:3, id:'d14_werkloos', text:'Wie telt mee als werkloos?', answer:'a', options:[ { v:'a', l:'Omar (32) heeft geen baan, zoekt werk en kan morgen beginnen' }, { v:'b', l:'Julia (14) zoekt een bijbaantje en kan morgen beginnen' }, { v:'c', l:'Peter (40) werkt twee dagen per week en zoekt een andere baan' }, { v:'d', l:'Ans (50) heeft geen baan en zoekt ook geen werk' } ],
+      hint:'Alle vier de voorwaarden moeten kloppen: geen baan, 15 jaar of ouder, op zoek naar werk, en meteen kunnen beginnen.', explain:'Bij Omar klopt alles. Julia is te jong, Peter heeft al een baan en Ans zoekt geen werk.' },
+    { t:'q', nr:4, id:'d14_uwv', text:'Wat doet het UWV?', answer:'a', options:[ { v:'a', l:'Bekijken of je een WW-uitkering krijgt en je helpen aan een nieuwe baan' }, { v:'b', l:'Controleren of het werk veilig is en boetes geven aan bedrijven' }, { v:'c', l:'Je loon betalen als je werkgever dat vergeet' }, { v:'d', l:'Beslissen hoe hoog het minimumloon is' } ],
+      hint:'Waar hielp Hector Daan mee?', explain:'Het UWV heeft twee taken: de WW-uitkering en hulp bij het vinden van werk. Controleren op veilig werk doet de Arbeidsinspectie.' },
+    { t:'q', nr:5, id:'d14_lijn', kind:'num', unit:'werklozen', text:'Rekenen! Bekijk het lijndiagram. Hoeveel werklozen waren er in 2026 minder dan in 2022?', answer:300, html: () => lijnBlok(BEZOEK), tip:'Lees 2022 en 2026 af. Trek ze van elkaar af.', hint: r => r.lastVal === 200 ? 'Dat is het aantal in 2026. Hoeveel is dat minder dan in 2022?' : r.lastVal === 500 ? 'Dat is het aantal in 2022. Trek daar 2026 vanaf.' : '2022 is 500 en 2026 is 200.', explain:'500 − 200 = 300 werklozen minder. De werkloosheid daalt.' },
+    { t:'trainer', kind:'dag14', intro:'Wat een level! In de rekentrainer reken je met de WW-uitkering en met lijndiagrammen. Elke 5 goede sommen is 1 extra ster.' },
+    { t:'fn', run: niveauSlot }
+  ]
+};
+STORY_DEFAULT[14] = { goal:85, saved:99.5, uren:16, contract:1, harken:1, eigen:1 };
+STORY[14] = (f, n) => ({
+  title:'Jouw maand 4', unit:'maand',
+  html: panels([
+    { who:['cees'], props:'🍂🤖', html:`<p>Het was herfst. Bijna iedereen bestelde bij de zuil. Cees had geen werk meer voor jullie en gaf jullie ${B('Ontslag', 'ontslag')}. ${f.boos ? 'Jij liep boos weg, maar Nadja hield je tegen.' : f.daanpraat ? 'Jij liet Daan het woord doen.' : 'Jij pakte meteen je contract erbij.'}</p>` },
+    { who:['neef'], props:'📄📆', html:`<p>In je contract stond een ${B('Opzegtermijn', 'opzegtermijn')} van één maand. Jullie werkten dus nog vier weken door, met loon.</p>` },
+    { who:[f.film ? 'nadja' : f.harken ? 'me' : 'karin'], props: f.film ? '🎬🍿' : f.harken ? '🍁💶' : '🏠🥣', html:`<p>${f.film ? 'In week 2 ging je met Nadja naar de film.' : f.harken ? 'In week 2 harkte je blaadjes bij de buren. Dat leverde € 10,00 op.' : 'In week 2 bleef je lekker binnen, met een kom soep.'} De zuil liep vast. ${f.fooi ? 'Jij kon hem herstarten, dankzij de cursus. Cees gaf je € 5,00 fooi.' : 'Jerry kwam hem herstarten.'}</p>` },
+    { who:['daan', 'hector'], props:'🏛️💶', html:`<p>Daan werd ${B('Werkloos', 'werkloos')}. Jij ging mee naar het ${B('UWV', 'UWV')}. Hector regelde een WW-uitkering: eerst 75% van zijn loon, daarna 70%. Hij vond ook een vacature. Nu heeft Daan een vaste baan bij een supermarkt!</p>` },
+    { who:['nadja'], props:'⛺🎁', html:`<p>${f.vakken ? 'Je dacht erover om vakken te gaan vullen.' : f.twijfel ? 'Je wist nog niet wat je wilde gaan doen.' : 'Je wilde voor jezelf beginnen.'} Toen deed de opa van Nadja zijn schuur open. Daar stond zijn oude marktkraam, en jij kreeg hem! Je hebt nog € 350,00 nodig om te beginnen.</p>` },
+    { who:['cees', 'me'], props:'👑🖼️', html:`<p>De zuil van Cees liep weer vast en de rij keek naar jouw kraam. Jij werd werknemer van het jaar. Deze maand hield je ${eur(Math.max(0, f.saved || 0))} over.</p>` } ]),
+  qs:[
+    { q:'Waarom gaf Cees jullie ontslag?', o:['De zuil nam het werk over','Jullie kwamen steeds te laat','De patat was op'], a:'De zuil nam het werk over' },
+    { q:'Van wie kreeg jij een marktkraam?', o:['Van de opa van Nadja','Van Cees','Van Hector'], a:'Van de opa van Nadja' } ]
 });
 
 // ===================== LEREN VOOR HET CHECKPOINT =====================

@@ -45,7 +45,7 @@ async def main():
             if await pg.query_selector('#v_eten'):
                 await shot('begroting_start')
                 for _ in range(random.randint(0,6)):
-                    bs=await pg.query_selector_all('[data-k]:not([disabled])')
+                    bs=await pg.query_selector_all('#app [data-k]:not([disabled])')
                     if bs: await random.choice(bs).click()
                 await shot('begroting_klaar'); await pg.click('#go'); continue
             if await pg.query_selector('.kt') and not await pg.query_selector('.kt button[disabled]'):
