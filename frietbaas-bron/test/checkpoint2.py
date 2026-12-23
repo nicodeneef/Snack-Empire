@@ -1,18 +1,18 @@
-# Checkpoint 2: leerling maakt en levert in, begeleider kijkt na en geeft vrij, leerling ziet cijfer. Nagemaakte database.
-# Gebruik: python3 checkpoint2.py <seed> <breedte> [map] [niveauklas] [goed|fout]
+# Checkpoint 1, 2 of 3: leerling maakt en levert in, begeleider kijkt na en geeft vrij, leerling ziet cijfer. Nagemaakte database.
+# Gebruik: python3 checkpoint2.py <seed> <breedte> [map] [niveauklas] [goed|fout] [checkpoint 1-3, standaard 2]
 import asyncio,os,sys,random
 from playwright.async_api import async_playwright
 seed=int(sys.argv[1]); W=int(sys.argv[2]); OUT=sys.argv[3] if len(sys.argv)>3 else ''; KL=sys.argv[4] if len(sys.argv)>4 else '2E'; GOED=(sys.argv[5] if len(sys.argv)>5 else 'goed')=='goed'; NR=int(sys.argv[6]) if len(sys.argv)>6 else 2
 random.seed(seed)
 HTML='file://'+os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..','frietbaas.html'))
-MOCK="""window.KL='%s';window.OPEN=new Set(['klas2_dag1','klas2_dag2','klas2_dag3','klas2_dag4','klas2_dag5','klas2_dag6','klas2_dag7','klas2_dag8','klas2_dag9','klas2_dag10']);window.SAVE=null;window.GR=[];window.CLIP='';
+MOCK="""window.KL='%s';window.OPEN=new Set(['klas2_dag1','klas2_dag2','klas2_dag3','klas2_dag4','klas2_dag5','klas2_dag6','klas2_dag7','klas2_dag8','klas2_dag9','klas2_dag10'%s]);window.SAVE=null;window.GR=[];window.CLIP='';
 navigator.clipboard.writeText=async t=>{CLIP=t};sb={rpc:async(n,a)=>{
  if(n==='klas2_login')return{data:[{id:'x',name:'Anna van den Test',class:KL}]};if(n==='game_load')return{data:SAVE};if(n==='game_save'){SAVE=JSON.parse(JSON.stringify(a.p_state));return{};}
  if(n==='game_is_unlocked')return{data:OPEN.has(a.p_game)};if(n==='klas2_verify_key')return{data:[{label:'Test',classes:[KL]}]};
  if(n==='klas2_set_unlock'){a.p_on?OPEN.add(a.p_game):OPEN.delete(a.p_game);return{};}
  if(n==='klas2_set_grade'){GR=GR.filter(g=>!(g.game===a.p_game&&g.question===a.p_question));GR.push({student_id:a.p_student_id,game:a.p_game,question:a.p_question,score:a.p_score});return{};}
  if(n==='klas2_grades_for')return{data:GR.filter(g=>g.game===a.p_game)};if(n==='klas2_my_grades')return{data:OPEN.has(a.p_game+'_vrij')?GR.filter(g=>g.game===a.p_game):[]};
- if(n==='klas2_list_unlocks')return{data:[...OPEN]};if(n==='klas2_overview')return{data:[{student_id:'x',name:'Anna van den Test',login_code:KL+'01',game:'klas2_h1',state:SAVE||{days:{}}}]};return{data:null};}}"""%KL
+ if(n==='klas2_list_unlocks')return{data:[...OPEN]};if(n==='klas2_overview')return{data:[{student_id:'x',name:'Anna van den Test',login_code:KL+'01',game:'klas2_h1',state:SAVE||{days:{}}}]};return{data:null};}}"""%(KL,",'klas2_dag11','klas2_dag12','klas2_dag13','klas2_dag14','klas2_dag15'" if NR==3 else "")
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']); pg=await b.new_page(viewport={'width':W,'height':900}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('dialog',lambda d:(print('BAD browservenster',d.message),asyncio.ensure_future(d.dismiss())))
@@ -28,6 +28,8 @@ async def main():
         await pg.evaluate("""([seed,verz])=>{const F=n=>({...STORY_DEFAULT[n]});const d={};for(const n of [1,2,3,4,6,7,8,9]) d[n]={done:true,bestStars:2,bestScore:70+n,flags:n<5?{}:F(n)};d[4].flags={kop:'C'};
           if(seed%2)delete d[8].flags.lening;if(verz){delete d[9].flags.verzER;d[9].flags[verz]=true}else{delete d[9];delete d[6];delete d[8]}
           SAVE={...freshState(),avatar:{skin:'#C98E5C',hair:'#4A2C17',style:'krul',shirt:'#1B6FB5',extra:'geen'},hasBank:true,l2:true,days:d,dayStart:{8:{cash:0,bank:2,spaar:seed%3?37.35:0,hasSpaar:true},10:{cash:0,bank:3.5,spaar:0,hasSpaar:true,friteuse:true,partytent:true,opa:12}}}}""",[seed,verz])
+        if NR==3: # level 3 gespeeld; bij seed 3 zijn maand 1 en 3 gemist
+            await pg.evaluate('''seed=>{const d=SAVE.days;d[10]={done:true,cp:true};for(const n of [11,12,13,14]) d[n]={done:true,bestStars:2,bestScore:70,flags:{...STORY_DEFAULT[n]}};d[13].flags.uren=seed%2?26:16;d[12].flags.uren=seed%2?19:16;const f=d[14].flags;delete f.contract;f[['boos','contract','daanpraat'][seed%3]]=1;if(seed%4===3){delete d[11];delete d[13]}SAVE.l3=true;SAVE.dayStart[15]={cash:0,bank:300,spaar:0,hasSpaar:true,friteuse:true,partytent:true}}''',seed)
         await pg.fill('#lCode',KL+'01'); await pg.fill('#lPin','1234'); await pg.click('#lGo'); await pg.wait_for_selector('.day'); await pg.wait_for_timeout(200); await shot('menu')
         await pg.click(f'.day[data-day="{NR*5}"]'); await pg.wait_for_timeout(200); await shot('intro'); await pg.click('#go')
         for k in range(60):
