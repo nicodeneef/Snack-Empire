@@ -4457,7 +4457,8 @@ function showTeacherLogin(){
 }
 const REKEN_T = { // onderwerpen van de Rekentrainer per level: [sleutel, naam]
   1:[['noteren','noteren'],['afronden','afronden'],['saldo','saldo'],['procenten','procenten'],['gemiddelde','gemiddelde']],
-  2:[['maand','week en maand'],['rente','rente'],['lening','kosten van een lening'],['risico','eigen risico']] };
+  2:[['maand','week en maand'],['rente','rente'],['lening','kosten van een lening'],['risico','eigen risico']],
+  3:[['netto','bruto en netto'],['cirkel','cirkeldiagram'],['minloon','minimumloon'],['lijn','lijndiagram']] };
 function rekenCell(r, lv){
   const T = REKEN_T[lv] || [], som = k => T.reduce((a, [id]) => a + ((((r || {}).t || {})[id] || {})[k] || 0), 0), n = som('n');
   if (!n) return '<span class="small">—</span>';

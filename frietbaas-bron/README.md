@@ -8,6 +8,7 @@ Bron van `../frietbaas.html` (economie klas 2, Gemini College Lekkerkerk).
 - `rekentrainer.template.html` + `build_rekentrainer.py` – de Frietbaas Rekentrainer (`../frietbaas-rekentrainer.html`); stijl wordt overgenomen uit de hoofdtemplate. Opslag: spelsleutel `klas2_reken`, zichtbaar in het begeleiderspaneel (kolom Rekentrainer).
 - `test/` – Playwright-tests (Chrome): `final.py <seed>` speelt level 1 helemaal door; `schermafdrukken_vergelijken.py` voor voor/na-vergelijking; `dag6.py <seed> <breedte> [map]` speelt level 2, maand 1 (les 6) door; `menu_en_paneel.py <map>` controleert menu en begeleiderspaneel met een nagemaakte database.
 - `test/` level 2: `dag6.py` t/m `dag9.py`, `checkpoint2.py`, `menu_en_paneel.py`; Rekentrainer: `rekentrainer_sommen.js` (narekenen), `rekentrainer_spelen.py`, `rekentrainer_open.py`, `paneel_rekentrainer.py`.
+- Rekentrainer level 3: `rekentrainer_level3.py <testversie/rekentrainer/index.html> <map>`. Grafieken en `MINLOON` haalt `build_rekentrainer.py` uit de hoofdtemplate; na een wijziging van het minimumloon dus beide bouwen.
 - `testversie/bouw.py` – maakt de testversies voor de docent (privé-artifact, zonder databasesleutel).
 - `lesbrieven/level2.py <map>` + `lesbrieven/level2/*.md`, `noodopdrachten/mk.py <map>` (level 1), `noodopdrachten/level2.py <map>` en `noodopdrachten/uitleg.py` – maken de pdf's.
 - `sql/README.md` – uitgevoerde databasewijzigingen.
@@ -20,3 +21,4 @@ Level 2: in de code zijn de lessen dag 6 t/m 10; leerlingen zien "Maand 1 t/m 4"
 
 Level 3: lessen dag 11 t/m 15 ("Level 3 · Maand 1 t/m 4" en "Checkpoint 3"). Alles is gebouwd; checkpoint testen met `checkpoint2.py <seed> <breedte> "" 2E goed 3`. Tests per les: `dag11.py` t/m `dag14.py <seed> <breedte> [map]`. De testversie voor level 3 gebruikt `testversie/staart_spel_level3.html`.
 Minimumloon (les 13): alle bedragen staan in `MINLOON` in de template. Elk half jaar (1 januari en 1 juli) controleren op rijksoverheid.nl.
+Pdf's level 3: `lesbrieven/level3.py <map>` + `lesbrieven/level3/*.md` en `noodopdrachten/level3.py <map>`. De minimumloonbedragen staan daar ook in (`ML` in `noodopdrachten/level3.py`).

@@ -449,15 +449,16 @@ function fmtOk(s, canon){
 
 // ===================== VERHOUDINGSTABEL =====================
 function vE(v){ let t = (Math.round(v * 10000) / 10000).toFixed(4); while (t.endsWith('0') && t.split('.')[1].length > 2) t = t.slice(0, -1); return '€ ' + t.replace('.', ','); }
-function vtab(p, tot, hideIdx){
-  return vteken(tot, [{ pct:100 }, { pct:1, op:'÷ 100' }, { pct:p, op:'× ' + numNL(p) }].map(c => ({ ...c, v: tot * c.pct / 100 })), hideIdx);
+const vEuro = vE;
+function vtab(p, tot, hideIdx, kaal){
+  return vteken(tot, [{ pct:100 }, { pct:1, op:'÷ 100' }, { pct:p, op:'× ' + numNL(p) }].map(c => ({ ...c, v: tot * c.pct / 100 })), hideIdx, kaal);
 }
 // "hoeveel procent is dat": via € 1 (100% = tot, dan € 1, dan het bedrag)
-function vtabEen(deel, tot){
-  return vteken(tot, [{ pct:100, v:tot }, { pct:100 / tot, v:1, op:'÷ ' + numNL(tot) }, { pct:r2(100 * deel / tot), v:deel, op:'× ' + numNL(deel) }]);
+function vtabEen(deel, tot, kaal){
+  return vteken(tot, [{ pct:100, v:tot }, { pct:100 / tot, v:1, op:'÷ ' + numNL(tot) }, { pct:r2(100 * deel / tot), v:deel, op:'× ' + numNL(deel) }], null, kaal);
 }
-function vteken(tot, route, hideIdx){
-  const W = 120, L = 46, n = route.length, w = L + n * W + 10, H = 230, yM = 115;
+function vteken(tot, route, hideIdx, kaal){ // kaal = aantallen in plaats van euro's
+  const vE = kaal ? v => numNL(r2(v)) : vEuro, W = 120, L = kaal ? 82 : 46, n = route.length, w = L + n * W + 10, H = 230, yM = 115;
   const cx = i => L + i * W + W / 2;
   let g = '';
   route.forEach((c, i) => {
@@ -470,11 +471,31 @@ function vteken(tot, route, hideIdx){
       g += `<path d="M${a} ${yM + 50} Q${m} ${yM + 92} ${b} ${yM + 50}" class="va"/><text x="${m}" y="${yM + 102}" class="vo">${c.op}</text>`;
     }
   });
-  g += `<line x1="${L - 36}" y1="${yM}" x2="${w - 6}" y2="${yM}" class="vl"/>`;
-  g += `<text x="${L - 22}" y="${yM - 14}" class="vlab">%</text><text x="${L - 22}" y="${yM + 34}" class="vlab">€</text>`;
+  g += `<line x1="${kaal ? 4 : L - 36}" y1="${yM}" x2="${w - 6}" y2="${yM}" class="vl"/>`;
+  g += `<text x="${kaal ? 41 : L - 22}" y="${yM - 14}" class="vlab">%</text><text x="${kaal ? 41 : L - 22}" y="${yM + 34}" class="vlab"${kaal ? ' style="font:800 16px Nunito,sans-serif;fill:var(--donker);stroke:none"' : ''}>${kaal ? 'aantal' : '€'}</text>`;
   const alt = 'Verhoudingstabel: ' + route.map((c, i) => `${c.op ? c.op + ' → ' : ''}${numNL(c.pct)}% = ${hideIdx && hideIdx.includes(i) ? '?' : vE(c.v)}`).join(', ');
   return `<svg class="vtab" viewBox="0 0 ${w} ${H}" width="${w}" style="max-width:100%;height:auto" role="img" aria-label="${esc(alt)}">${g}</svg>`;
 }
+
+// ===================== UIT HET SPEL (build_rekentrainer.py haalt dit uit frietbaas.template.html) =====================
+const MINLOON = { vanaf:'1 januari 2027', b:{ 21:15.29, 20:13.38, 19:11.47, 18:9.56, 17:7.65, 16:6.12, 15:4.59 } };
+const minTabel = mij => `<div style="width:100%"><table class="cmp mint" style="margin-top:14px"><tr><th>Leeftijd</th><th>Minimaal per uur (bruto)</th></tr>${[21, 20, 19, 18, 17, 16, 15].map(l => `<tr class="${l === mij ? 'mij' : ''}"><td>${l === 21 ? '21 jaar en ouder' : l + ' jaar'}</td><td>${eur(MINLOON.b[l])}</td></tr>`).join('')}</table><div class="small">Bedragen vanaf ${MINLOON.vanaf}</div></div>`;
+
+const CIRKEL_K = ['#F2C230', '#22B45E', '#4AA3DF', '#F28C6A', '#B78AD6'];
+const cirkelSvg = (s, bekend, tik) => { const R = 118, C = 130; let a = 0, g = '';
+  s.delen.forEach(([n, p, e], i) => { const b = a + p / 100 * 2 * Math.PI, m = (a + b) / 2, P = (h, r) => `${(C + Math.sin(h) * r).toFixed(1)} ${(C - Math.cos(h) * r).toFixed(1)}`, k = bekend.includes(i), rr = p < 12 ? R * .72 : R * .6, tx = C + Math.sin(m) * rr, ty = C - Math.cos(m) * rr;
+    g += `<path d="M${C} ${C} L${P(a, R)} A${R} ${R} 0 ${p > 50 ? 1 : 0} 1 ${P(b, R)} Z" fill="${CIRKEL_K[i]}" class="cs ${tik ? 'tik' : ''}" data-i="${i}" ${tik ? `role="button" tabindex="0" aria-label="Stuk van ${p}%"` : ''}/><text x="${tx}" y="${ty + 6}" class="cp">${p}%</text>`; a = b; });
+  return `<svg class="cirkel" viewBox="0 0 260 260" ${tik ? '' : `role="img" aria-label="Cirkeldiagram: ${esc(s.titel)}. ${s.delen.map(d => `${d[0]} ${d[1]}%`).join(', ')}"`}>${g}</svg>
+    <div class="legenda">${s.delen.map(([n, p, e], i) => `<div><i style="background:${CIRKEL_K[i]}"></i>${bekend.includes(i) ? `${e || ''} ${n}` : '…'}</div>`).join('')}</div>`; };
+const cirkelBlok = s => `<div class="grafk"><b>${s.titel}</b><div class="cirkw">${cirkelSvg(s, s.delen.map((d, i) => i), false)}</div></div>`;
+const lijnSvg = (o, open) => { const W = 520, H = 320, L = 50, B = 36, T = 16, RR = 74, y = v => T + (H - B - T) * (1 - v / o.max), x = i => L + 16 + i * (W - L - RR - 16) / (o.x.length - 1); let g = '';
+  for (let k = 0; k <= o.max; k += o.stap) g += `<line x1="${L}" y1="${y(k)}" x2="${W - RR + 14}" y2="${y(k)}" class="${k ? 'gl' : 'ga'}"/><text x="${L - 8}" y="${y(k) + 5}" class="gt" text-anchor="end">${k}</text>`;
+  o.x.forEach((n, i) => g += `<text x="${x(i)}" y="${H - 10}" class="gt" text-anchor="middle">${n}</text>`);
+  o.lijnen.forEach((l, q) => { g += `<polyline points="${l.v.map((v, i) => `${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="${l.c}" stroke-width="5" stroke-linejoin="round" ${l.dash ? 'stroke-dasharray="11 7"' : ''}/>`;
+    l.v.forEach((v, i) => { const z = !q && open && open.includes(i); g += `<circle cx="${x(i)}" cy="${y(v)}" r="${z ? 10 : 6}" fill="${z ? '#F2C230' : l.c}" stroke="#14301F" stroke-width="${z ? 4 : 2}"/>`; });
+    if (l.n) g += `<text x="${W - RR + 18}" y="${y(l.v[l.v.length - 1]) + 5}" class="gw" style="fill:${l.c}">${l.n}</text>`; });
+  return `<svg class="graf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Lijndiagram: ${esc(o.titel)}. ${o.lijnen.map((l, q) => `${l.n || 'Lijn'}: ${l.v.map((v, i) => `${o.x[i]} ${!q && open && open.includes(i) ? 'nog invullen' : v}`).join(', ')}`).join('. ')}">${g}</svg>`; };
+const lijnBlok = o => `<div class="grafk"><b>${o.titel}</b>${lijnSvg(o)}</div>`;
 
 // ===================== ONDERWERPEN =====================
 const TOPICS = [
@@ -487,9 +508,14 @@ const TOPICS = [
   { id:'maand',  h:2, dag:6, name:'Week en maand',      em:'🗓️', max:3, blz:66 },
   { id:'rente',  h:2, dag:7, name:'Rente',              em:'🏦', max:3, blz:67 },
   { id:'lening', h:2, dag:8, name:'Kosten van een lening', em:'💸', max:3, blz:67 },
-  { id:'risico', h:2, dag:9, name:'Eigen risico',       em:'🚲', max:3, blz:'60–65' }
+  { id:'risico', h:2, dag:9, name:'Eigen risico',       em:'🚲', max:3, blz:'60–65' },
+  // hoofdstuk 3
+  { id:'netto',  h:3, dag:11, name:'Bruto en netto',    em:'🧾', max:3, blz:'100–101' },
+  { id:'cirkel', h:3, dag:12, name:'Cirkeldiagram',     em:'🥧', max:3, blz:'100–101' },
+  { id:'minloon', h:3, dag:13, name:'Minimumloon',      em:'⏱️', max:3, blz:'88–93' },
+  { id:'lijn',   h:3, dag:14, name:'Lijndiagram',       em:'📈', max:3, blz:'100–101' }
 ];
-const HST = { 1:'blz. 34–35', 2:'blz. 60–67' };
+const HST = { 1:'blz. 34–35', 2:'blz. 60–67', 3:'blz. 88–101' };
 let openDag = new Set();
 const isOpen = x => !x.dag || openDag.has(x.dag) || !!(state && state.t[x.id] && state.t[x.id].n);
 const openTopics = () => TOPICS.filter(isOpen);
@@ -717,6 +743,103 @@ const GEN = {
     return { q:`Bij een verzekeraar betalen <b>${n} mensen</b> elke maand ${eur(pr)} premie. In een maand worden <b>${x} fietsen</b> van ${eur(s)} gestolen. Iedereen heeft ${eur(er)} eigen risico.<br>Hoeveel houdt de verzekeraar die maand over?`,
       fields:[{ kind:'money', label:'Premies samen', ans:ont, eur:true }, { kind:'money', label:'Betaalde schade', ans:uit, eur:true }, { kind:'money', label:'Houdt over', ans:ont - uit, eur:true }],
       uitleg:`Premies: ${n} × ${eur(pr)} = <b>${eur(ont)}</b><br>Per fiets betaalt de verzekeraar: ${eur(s)} − ${eur(er)} = ${eur(per)}<br>Schade: ${x} × ${eur(per)} = <b>${eur(uit)}</b><br>Over: ${eur(ont)} − ${eur(uit)} = <b>${eur(ont - uit)}</b>. Veel mensen betalen een beetje, zodat een paar mensen met pech geholpen worden.` };
+  },
+
+  // ---------- hoofdstuk 3 ----------
+  netto(lv){
+    const nm = pick(NAMEN), regel = 'Nettoloon = brutoloon − inhoudingen';
+    if (lv === 1){
+      const klein = rnd(0, 1), b = klein ? rnd(70, 260) + pick([0, 0.5]) : rnd(31, 110) * 20 + pick([0, 5, 10]), lb = klein ? rnd(8, 40) / 2 : rnd(16, 70) * 5, sp = klein ? rnd(4, 16) / 2 : rnd(8, 30) * 5;
+      const i = r2(lb + sp), n = r2(b - i);
+      return { q:`Dit staat op de loonstrook van ${nm}:<table><tr><th>Brutoloon</th><td>${eur(b)}</td></tr><tr><th>Loonbelasting</th><td>− ${eur(lb)}</td></tr><tr><th>Sociale premies</th><td>− ${eur(sp)}</td></tr><tr><th>Nettoloon</th><td>?</td></tr></table>Hoeveel krijgt ${nm} op de bankrekening?`,
+        fields:[{ kind:'money', label:'Inhoudingen samen', ans:i, eur:true }, { kind:'money', label:'Nettoloon', ans:n, eur:true }],
+        uitleg:`${regel}<br>Inhoudingen: ${eur(lb)} + ${eur(sp)} = <b>${eur(i)}</b><br>Nettoloon: ${eur(b)} − ${eur(i)} = <b>${eur(n)}</b>` };
+    }
+    if (lv === 2){
+      const n = rnd(400, 1900) + pick([0, 0, 0.5]), lb = rnd(12, 70) * 5, sp = rnd(6, 30) * 5, i = lb + sp, b = r2(n + i);
+      if (rnd(0, 1)) return { q:`${nm} krijgt ${eur(n)} op de bankrekening. Er was ${eur(lb)} loonbelasting en ${eur(sp)} sociale premies ingehouden.<br>Hoeveel was het <b>brutoloon</b>?`,
+        fields:[{ kind:'money', label:'Inhoudingen samen', ans:i, eur:true }, { kind:'money', label:'Brutoloon', ans:b, eur:true }],
+        uitleg:`Je rekent nu <b>terug</b>. Het nettoloon weet je al. Tel de inhoudingen er weer bij op.<br>Inhoudingen: ${eur(lb)} + ${eur(sp)} = <b>${eur(i)}</b><br>Brutoloon: ${eur(n)} + ${eur(i)} = <b>${eur(b)}</b>` };
+      return { q:`Het brutoloon van ${nm} is ${eur(b)}. Op de bankrekening komt ${eur(n)}. Er is ${eur(lb)} loonbelasting ingehouden. De rest van de inhoudingen is voor de sociale premies.<br>Hoeveel sociale premies zijn er ingehouden?`,
+        fields:[{ kind:'money', label:'Inhoudingen samen', ans:i, eur:true }, { kind:'money', label:'Sociale premies', ans:sp, eur:true }],
+        uitleg:`Alles wat van het brutoloon af gaat, zijn inhoudingen.<br>Inhoudingen: ${eur(b)} − ${eur(n)} = <b>${eur(i)}</b><br>Sociale premies: ${eur(i)} − ${eur(lb)} = <b>${eur(sp)}</b>` };
+    }
+    const b = rnd(31, 120) * 20, p = pick([8, 12, 15, 18, 22, 24, 25, 28, 35]), i = r2(b * p / 100), n = r2(b - i);
+    return { q:`${nm} heeft een brutoloon van ${eur(b)} per maand. Daarvan wordt <b>${p}%</b> ingehouden.<br>Hoeveel is het nettoloon?<br><span class="reken-note">Gebruik de verhoudingstabel: 100% → 1% → ${p}%.</span>`,
+      fields:[{ kind:'money', label:'Inhoudingen', ans:i, eur:true }, { kind:'money', label:'Nettoloon', ans:n, eur:true }],
+      uitleg:`Het brutoloon is 100%.${vtab(p, b)}Inhoudingen: <b>${eur(i)}</b><br>Nettoloon: ${eur(b)} − ${eur(i)} = <b>${eur(n)}</b>` };
+  },
+
+  cirkel(lv){
+    const [titel, wie, namen, zin] = pick([
+      ['Hoe kom je naar school? (in %)', 'leerlingen', ['Fiets', 'Bus', 'Lopend', 'Auto'], 'In het cirkeldiagram zie je hoe leerlingen naar school komen.'],
+      ['Wat eet je het liefst? (in %)', 'klanten', ['Patat', 'Kroket', 'Frikandel', 'Burger'], 'In het cirkeldiagram zie je wat klanten het liefst eten.'],
+      ['Wat is je bijbaantje? (in %)', 'jongeren', ['Winkel', 'Horeca', 'Krant', 'Oppas'], 'In het cirkeldiagram zie je welk bijbaantje jongeren hebben.'],
+      ['Hoe betaal je? (in %)', 'klanten', ['Pinpas', 'Telefoon', 'Contant', 'Online'], 'In het cirkeldiagram zie je hoe klanten betalen.'] ]);
+    const ps = shuffle(pick([[45, 30, 15, 10], [40, 35, 15, 10], [50, 24, 14, 12], [36, 28, 21, 15], [42, 27, 18, 13], [55, 20, 14, 11], [38, 32, 18, 12], [48, 22, 17, 13]]));
+    const s = { titel, delen:namen.map((n, i) => [n, ps[i]]) }, [a, b, c, d] = shuffle([0, 1, 2, 3]);
+    if (lv === 1){
+      if (rnd(0, 1)){ const som = 100 - ps[a], blok = cirkelBlok(s).replace(`>${ps[a]}%</text>`, '>?</text>').replace(`${namen[a]} ${ps[a]}%`, `${namen[a]} onbekend`);
+        return { q:`${zin} Eén percentage ontbreekt.${blok}Hoeveel procent hoort bij <b>${namen[a]}</b>?`,
+          fields:[{ kind:'num', label:'De andere drie samen', ans:som, pct:true }, { kind:'num', label:namen[a], ans:ps[a], pct:true }],
+          uitleg:`De hele cirkel is altijd <b>100%</b>.<br>De andere drie: ${[0, 1, 2, 3].filter(i => i !== a).map(i => ps[i]).join(' + ')} = <b>${som}%</b><br>${namen[a]}: 100 − ${som} = <b>${ps[a]}%</b>` }; }
+      return { q:`${zin}${cirkelBlok(s)}Hoeveel procent hoort bij <b>${namen[a]}</b> en <b>${namen[b]}</b> samen?`,
+        fields:[{ kind:'num', label:'Samen', ans:ps[a] + ps[b], pct:true }],
+        uitleg:`Zoek eerst de kleur op bij de namen. Lees daarna het percentage af in de cirkel.<br>${namen[a]}: ${ps[a]}%. ${namen[b]}: ${ps[b]}%.<br>Samen: ${ps[a]} + ${ps[b]} = <b>${ps[a] + ps[b]}%</b>` };
+    }
+    const t = pick([200, 300, 400, 500, 600, 700, 800, 900, 1200]), n = i => ps[i] * t / 100, tab = i => vtab(ps[i], t, null, true);
+    if (lv === 2) return { q:`${zin} Het gaat om <b>${dec(t, 0)} ${wie}</b>.${cirkelBlok(s)}Hoeveel ${wie} horen bij <b>${namen[a]}</b>?`,
+      fields:[{ kind:'num', label:'1% =', ans:t / 100 }, { kind:'num', label:`${namen[a]} =`, ans:n(a) }],
+      uitleg:`Alle ${dec(t, 0)} ${wie} samen zijn 100%. In de cirkel lees je af: ${namen[a]} is ${ps[a]}%.${tab(a)}Dat zijn <b>${n(a)} ${wie}</b>.` };
+    const [g, k] = ps[a] > ps[b] ? [a, b] : [b, a];
+    return { q:`${zin} Het gaat om <b>${dec(t, 0)} ${wie}</b>.${cirkelBlok(s)}Hoeveel ${wie} horen er <b>meer</b> bij ${namen[g]} dan bij ${namen[k]}?`,
+      fields:[{ kind:'num', label:namen[g], ans:n(g) }, { kind:'num', label:namen[k], ans:n(k) }, { kind:'num', label:'Verschil', ans:n(g) - n(k) }],
+      uitleg:`Reken eerst 1% uit: ${dec(t, 0)} ÷ 100 = ${t / 100} ${wie}.<br>${namen[g]}: ${ps[g]} × ${t / 100} = <b>${n(g)}</b><br>${namen[k]}: ${ps[k]} × ${t / 100} = <b>${n(k)}</b><br>Verschil: ${n(g)} − ${n(k)} = <b>${n(g) - n(k)} ${wie}</b><br><span class="reken-note">Slim: het verschil is ${ps[g]} − ${ps[k]} = ${ps[g] - ps[k]}%. ${ps[g] - ps[k]} × ${t / 100} is ook ${n(g) - n(k)}.</span>` };
+  },
+
+  minloon(lv){
+    const nm = pick(NAMEN), l = rnd(15, 21), jr = l === 21 ? rnd(21, 45) : l, per = MINLOON.b[l], tab = minTabel();
+    const zoek = l === 21 ? `${nm} is ${jr} jaar. Kijk dus bij 21 jaar en ouder: <b>${eur(per)}</b> per uur.` : `Kijk in de tabel bij ${l} jaar: <b>${eur(per)}</b> per uur.`;
+    if (lv === 1){
+      const u = l < 18 ? rnd(3, 12) : rnd(6, 38), t = r2(u * per);
+      return { q:`${nm} is <b>${jr} jaar</b> en werkt deze week <b>${u} uur</b>. Hoeveel moet ${nm} minstens bruto verdienen?${tab}`,
+        fields:[{ kind:'money', label:'Minimaal per uur', ans:per, eur:true }, { kind:'money', label:`Voor ${u} uur`, ans:t, eur:true }],
+        uitleg:`${zoek}<br>${u} × ${eur(per)} = <b>${eur(t)}</b>` };
+    }
+    if (lv === 2){
+      const te = pick([0.35, 0.5, 0.65, 0.75, 0.8, 1.1, 1.25, 1.4]), k = r2(per - te), u = l < 18 ? rnd(6, 30) : rnd(20, 90), t = r2(te * u);
+      return { q:`${nm} is <b>${jr} jaar</b> en krijgt <b>${eur(k)}</b> bruto per uur. Dat is te weinig. ${nm} werkte deze maand <b>${u} uur</b>.<br>Hoeveel moet de werkgever nog betalen?${tab}`,
+        fields:[{ kind:'money', label:'Te weinig per uur', ans:te, eur:true }, { kind:'money', label:'Nog te betalen', ans:t, eur:true }],
+        uitleg:`${zoek}<br>Te weinig per uur: ${eur(per)} − ${eur(k)} = <b>${eur(te)}</b><br>Nog te betalen: ${u} × ${eur(te)} = <b>${eur(t)}</b>` };
+    }
+    const u = l < 18 ? rnd(4, 12) : pick([16, 20, 24, 28, 32, 36, 38, 40]), w = r2(u * per), j = r2(w * 52), m = r2(j / 12);
+    return { q:`${nm} is <b>${jr} jaar</b> en werkt <b>${u} uur per week</b> voor het minimumloon.<br>Hoeveel is het brutoloon <b>per maand</b>? Rond af op hele centen.<br><span class="reken-note">Weet je nog: een jaar heeft 52 weken en 12 maanden.</span>${tab}`,
+      fields:[{ kind:'money', label:'Per week', ans:w, eur:true }, { kind:'money', label:'Per jaar', ans:j, eur:true }, { kind:'money', label:'Per maand', ans:m, tol:0.006, eur:true }],
+      uitleg:`${zoek}<br>Per week: ${u} × ${eur(per)} = <b>${eur(w)}</b><br>Per jaar: ${eur(w)} × 52 = <b>${eur(j)}</b><br>Per maand: ${eur(j)} ÷ 12 = <b>${eur(m)}</b>` };
+  },
+
+  lijn(lv){
+    const J = ['2022', '2023', '2024', '2025', '2026'], wat = pick(['vacatures', 'werklozen']);
+    const blok = (v, st) => lijnBlok({ titel:`Aantal ${wat} in een ${st < 50 ? 'dorp' : 'stad'}`, x:J, max:10 * st, stap:st, lijnen:[{ n:'', v, c:'#1B6FB5' }] });
+    if (lv === 1){
+      const st = pick([10, 20, 50, 100]), v = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 5).map(x => x * st), i = rnd(0, 2), j = rnd(i + 1, 4), op = v[j] > v[i], d = Math.abs(v[j] - v[i]);
+      return { q:`Hoeveel ${wat} waren er in <b>${J[j]}</b> ${op ? 'meer' : 'minder'} dan in <b>${J[i]}</b>?${blok(v, st)}`,
+        fields:[{ kind:'num', label:`In ${J[i]}`, ans:v[i] }, { kind:'num', label:`In ${J[j]}`, ans:v[j] }, { kind:'num', label:'Verschil', ans:d }],
+        uitleg:`Zoek het jaar onderaan. Ga recht omhoog naar de punt en dan naar links. Daar lees je het aantal af.<br>${J[i]}: <b>${v[i]}</b>. ${J[j]}: <b>${v[j]}</b>.<br>Verschil: ${Math.max(v[i], v[j])} − ${Math.min(v[i], v[j])} = <b>${d} ${wat}</b>` };
+    }
+    if (lv === 2){
+      const st = pick([10, 20, 50, 100]); let v; do { v = Array.from({ length:5 }, () => rnd(1, 9) * st); } while (new Set(v).size < 4);
+      const t = v.reduce((a, b) => a + b, 0);
+      return { q:`Hoeveel ${wat} waren er <b>gemiddeld per jaar</b>?${blok(v, st)}`,
+        fields:[{ kind:'num', label:'Alle jaren samen', ans:t }, { kind:'num', label:'Gemiddeld per jaar', ans:t / 5 }],
+        uitleg:`Gemiddelde = totaal ÷ aantal<br>Samen: ${v.join(' + ')} = <b>${dec(t, 0)}</b><br>Er zijn 5 jaren: ${dec(t, 0)} ÷ 5 = <b>${t / 5} ${wat}</b>` };
+    }
+    // procent van het beginjaar, via 1; het beginaantal geeft altijd een mooi percentage per 1
+    const [b, st] = pick([[500, 100], [800, 100], [1000, 100], [400, 50], [500, 50], [250, 50], [80, 10], [50, 10], [40, 10]]), m = b / st; let e; do { e = rnd(1, 10); } while (e === m || Math.abs(e - m) > m * 0.8);
+    const eind = e * st, d = Math.abs(eind - b), op = eind > b, p = r2(100 * d / b), v = [b, ...Array.from({ length:3 }, (_, i) => Math.round((b + (eind - b) * (i + 1) / 4) / st) * st), eind];
+    return { q:`Met hoeveel <b>procent</b> is het aantal ${wat} van 2022 tot en met 2026 ${op ? 'gestegen' : 'gedaald'}?${blok(v, st)}<span class="reken-note">Het aantal in 2022 is 100%. Ga in de verhoudingstabel eerst naar 1.</span>`,
+      fields:[{ kind:'num', label:op ? 'Erbij gekomen' : 'Eraf gegaan', ans:d }, { kind:'num', label:op ? 'Gestegen met' : 'Gedaald met', ans:p, tol:0.051, pct:true }],
+      uitleg:`In 2022: ${b}. In 2026: ${eind}.<br>${op ? 'Erbij' : 'Eraf'}: ${Math.max(b, eind)} − ${Math.min(b, eind)} = <b>${d}</b><br>Het aantal in 2022 is 100%. Ga eerst naar 1 en dan naar ${d}.${vtabEen(d, b, true)}Het aantal is met <b>${numNL(p)}%</b> ${op ? 'gestegen' : 'gedaald'}.` };
   }
 };
 
@@ -775,7 +898,7 @@ async function doLogin(){
     m.textContent = t.includes('wrong_login') ? 'Deze inlogcode en pincode horen niet bij elkaar. Kijk goed op je kaartje.' : 'Inloggen lukt nu niet. Vraag je begeleider om hulp.';
   }
 }
-async function loadOpen(){ // welke lessen van hoofdstuk 2 staan open voor deze klas?
+async function loadOpen(){ // welke lessen vanaf hoofdstuk 2 staan open voor deze klas?
   const d = TOPICS.filter(x => x.dag).map(x => x.dag);
   if (session.trial) return new Set(d);
   const r = await Promise.all(d.map(async n => { try { const { data } = await sb.rpc('game_is_unlocked', { p_class: session.student.class, p_game: 'klas2_dag' + n }); return data ? n : 0; } catch(e){ console.error(e); return 0; } }));

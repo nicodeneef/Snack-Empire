@@ -4,7 +4,7 @@ from playwright.async_api import async_playwright
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
-    for op in ([],[6],[6,7,8,9]):
+    for op in ([],[6],[6,7,8,9],[6,7,8,9,11],[6,7,8,9,11,12,13,14]):
       pg=await b.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
       await pg.goto('file:///home/claude/snack-empire/frietbaas-rekentrainer.html')
       r=await pg.evaluate("""async op=>{ sb={rpc:async(n,a)=>n==='game_is_unlocked'?{data:op.includes(+a.p_game.replace('klas2_dag',''))}:n==='game_load'?{data:{v:1,n:4,g:3,t:{noteren:{n:4,g:3,s:1,lv:1,m:false}}}}:{data:null}};

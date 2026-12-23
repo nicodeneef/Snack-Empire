@@ -14,7 +14,7 @@ async def main():
       await pg.screenshot(path=f'/tmp/rt_{tag}_login.png')
       await pg.fill('#lCode',os.environ['PC']); await pg.fill('#lPin',os.environ['PP']); await pg.click('#lGo'); await pg.wait_for_timeout(800)
       await pg.screenshot(path=f'/tmp/rt_{tag}_home.png',full_page=True)
-      for tid in ['noteren','afronden','saldo','procenten','gemiddelde','maand','rente','lening','risico']:
+      for tid in ['noteren','afronden','saldo','procenten','gemiddelde','maand','rente','lening','risico','netto','cirkel','minloon','lijn']:
         await pg.evaluate(f"()=>practice('{tid}')")
         # 5 goed -> level up, dan 1 fout
         for k in range(10):
