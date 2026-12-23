@@ -9,6 +9,7 @@ Bron van `../frietbaas.html` (economie klas 2, Gemini College Lekkerkerk).
 - `test/` – Playwright-tests (Chrome): `final.py <seed>` speelt level 1 helemaal door; `schermafdrukken_vergelijken.py` voor voor/na-vergelijking; `dag6.py <seed> <breedte> [map]` speelt level 2, maand 1 (les 6) door; `menu_en_paneel.py <map>` controleert menu en begeleiderspaneel met een nagemaakte database.
 - `test/` level 2: `dag6.py` t/m `dag9.py`, `checkpoint2.py`, `menu_en_paneel.py`; Rekentrainer: `rekentrainer_sommen.js` (narekenen), `rekentrainer_spelen.py`, `rekentrainer_open.py`, `paneel_rekentrainer.py`.
 - Rekentrainer level 3: `rekentrainer_level3.py <testversie/rekentrainer/index.html> <map>`. Grafieken en `MINLOON` haalt `build_rekentrainer.py` uit de hoofdtemplate; na een wijziging van het minimumloon dus beide bouwen.
+- `lesbrieven/level1.py <map>` + `lesbrieven/level1/*.md`: alleen lesbrief 0 en les 5 (gewijzigd na 23-12-2026).
 - `testversie/bouw.py` – maakt de testversies voor de docent (privé-artifact, zonder databasesleutel).
 - `lesbrieven/level2.py <map>` + `lesbrieven/level2/*.md`, `noodopdrachten/mk.py <map>` (level 1), `noodopdrachten/level2.py <map>` en `noodopdrachten/uitleg.py` – maken de pdf's.
 - `sql/README.md` – uitgevoerde databasewijzigingen.

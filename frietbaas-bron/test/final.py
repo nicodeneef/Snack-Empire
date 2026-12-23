@@ -9,7 +9,7 @@ async def main():
         pg=await b.new_page(viewport={'width':1100,'height':900})
         errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
         await pg.clock.install()
-        await pg.goto('file:///home/claude/frietbaas/build/frietbaas.html'); await pg.clock.run_for(500)
+        await pg.goto('file:///home/claude/snack-empire/frietbaas.html'); await pg.clock.run_for(500)
         await pg.evaluate('startTrial()'); await pg.clock.run_for(500)
         shots={'clock':0,'game':0,'trainer':0,'gameend':0}
         for step in range(1200):
@@ -62,7 +62,7 @@ async def main():
                 await pg.fill('#qIn',str(ans).replace('.',',')); await pg.click('#qGo'); await pg.click('#go'); continue
             if await pg.query_selector('.board'):
                 for o in await pg.query_selector_all('.opt'):
-                    if (await o.inner_text()) in ('€ 2,50','€ 1,80','€ 3,-'): await o.click(); break
+                    if (await o.inner_text()) in ('€ 2,50','€ 1,80','€ 3,00'): await o.click(); break
                 await pg.click('#pGo'); continue
             if await pg.query_selector('#nx') and not await pg.query_selector('.opt:not([disabled])'):
                 await pg.click('#nx'); continue
