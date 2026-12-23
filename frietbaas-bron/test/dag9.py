@@ -89,7 +89,7 @@ async def main():
             if await pg.query_selector('#go:not([disabled])'): await pg.click('#go'); continue
             print('VAST',st,txt[:200]); await shot('vast'); break
         d=await pg.evaluate("({s:state.days[9],start:state.dayStart[9],end:state.dayStart[10],duel:state.duel,w:waarde(),t:totaal(),schuld:state.schuld,opa:state.opa||0,tent:state.partytent})")
-        f=d['s']['flags']; pr=4 if f.get('verzER') else 7 if f.get('verzVol') else 0; exp=32.5-10-pr-f['eten']-(3 if f.get('park') else 0)-(2 if f.get('patatverz') else 0)+(10 if f.get('klus') else 0)
+        f=d['s']['flags']; pr=1.5 if f.get('verzER') else 2.5 if f.get('verzVol') else 0; exp=32.5-10-pr-f['eten']-(3 if f.get('park') else 0)-(2 if f.get('patatverz') else 0)+(10 if f.get('klus') else 0)
         st0=d['start']['cash']+d['start']['bank']+(d['start'].get('spaar') or 0)+45-(d['start'].get('schuld') or 0)
         ok=abs(f['saved']-exp)<.005 and abs(d['w']-st0-exp+f['pech'])<.005 and d['tent'] and d['end']['partytent'] and abs(d['end']['opa']-d['opa'])<.005 and f['pech']==(15 if f.get('verzER') else 0 if f.get('verzVol') else 60)
         print(seed,W,'gespaard',f['saved'],'verwacht',round(exp,2),'OK' if ok else 'FOUT','start',st0,'pech',f['pech'],'voor',f['voor'],'opa',d['opa'],'schuld nu',d['schuld'],'geld nu',d['t'],'waarde',d['w'],'score',d['s']['bestScore'],'duel',d['duel'],[k for k,v in f.items() if v is True])

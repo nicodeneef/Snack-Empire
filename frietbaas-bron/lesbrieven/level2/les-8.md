@@ -7,7 +7,7 @@
 1. Het verhaal van vorige maand als strip, daarna 2 terugblikvragen.
 2. Een friteuse te koop voor € 45,00, alleen deze zaterdag.
 3. De begroting van vorige maand klopt niet meer, want het telefoonabonnement wordt duurder. De leerling lost het tekort op.
-4. Cees wil € 40,00 lenen en 5 keer € 10,00 terug. De leerling rekent uit wat dat kost. Karin verscheurt het contract en leent zelf wat ontbreekt, zonder rente.
+4. Cees wil € 40,00 lenen en 5 keer € 10,00 terug. De leerling rekent uit wat dat kost. Kiest de leerling toch voor Cees, dan verscheurt Karin het contract. Wie geld tekortkomt, leent van Karin, zonder rente.
 5. De wasmachine van Karin is stuk. Bij de bank leent ze € 500,00 en betaalt ze 10 termijnen van € 54,00.
 6. Daan, de broer van Nadja, koopt sneakers op afbetaling.
 7. Minigame: Aflossing of rente? Duel met Cees: De leningjager.

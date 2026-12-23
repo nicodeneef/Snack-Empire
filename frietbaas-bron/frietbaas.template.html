@@ -2090,7 +2090,7 @@ function maakBegroting(tekst, leukTip, o = {}){
     ${sayHtml('neef', typeof tekst === 'string' ? tekst + (o.start || o.rest ? '' : ' "Nog te verdelen" moet precies € 0,00 zijn.') : 'Verdeel je geld. Alles moet een plek krijgen: "nog te verdelen" moet precies € 0,00 zijn. Zet minstens € 5,00 bij sparen. Dat bedrag wordt jouw doel voor deze maand!')}
     <div class="bg2"><div class="bgk">Inkomsten</div><div class="bgr"><span><b>Zakgeld</b></span><b>${eur(inkomen)}</b></div>
       <div class="bgk">Uitgaven</div><div class="bgr"><span><b>Telefoonabonnement</b><span class="small">vaste last${o.start ? ' · was € 7,50' : ''}</span></span><b>${eur(vast)}</b></div>${premie9 ? `<div class="bgr nieuw"><span><b>Premie fietsverzekering</b><span class="small">nieuwe vaste last</span></span><b>${eur(premie9)}</b></div>` : ''}
-      ${rij('eten', 'Eten en drinken op school', was('eten') || 'minstens € 5,00')}${rij('leuk', 'Leuke dingen', was('leuk') || leukTip || 'mag ook € 0,00 zijn')}${o.cadeau ? rij('cadeau', 'Cadeau voor Nadja', 'incidentele uitgave · minstens € 2,50') : ''}${o.rest ? '' : rij('sparen', 'Sparen', was('sparen') || 'voor je startpakket')}
+      ${rij('eten', 'Eten en drinken op school', was('eten') || 'minstens € 5,00')}${rij('leuk', 'Leuke dingen', was('leuk') || leukTip || 'mag ook € 0,00 zijn')}${o.cadeau ? rij('cadeau', 'Cadeau voor Nadja', 'huishoudelijke uitgave · minstens € 2,50') : ''}${o.rest ? '' : rij('sparen', 'Sparen', was('sparen') || 'voor je startpakket')}
       <div class="bgr tot"><span><b id="bgL">Nog te verdelen</b>${o.rest ? '<span class="small">wat overblijft</span>' : ''}</span><b id="bgO"></b></div></div>
     <div id="bgM" role="status"></div><div class="row"><button class="btn" id="go">Dit is mijn begroting</button></div></div>`;
   const upd = o.rest ? () => { v.sparen = over(); keys.forEach(k => $('v_' + k).textContent = eur(v[k])); $('bgL').textContent = 'Sparen'; $('bgO').textContent = eur(v.sparen); $('bgO').style.color = 'var(--knop)';
@@ -2239,7 +2239,7 @@ DAY_DEFS[6] = {
     { t:'q', practice:true, id:'d6_zakgeld', kind:'num', moment:'Reken mee', text:'Nu jouw zakgeld: € 7,50 per week. Hoeveel is dat per maand?', answer:32.5, tip: () => 'Eerst naar een jaar, dan naar een maand:' + wmTab(7.5, true),
       hint: r => r.lastVal === 30 ? 'Je hebt 4 × € 7,50 gedaan. Maar een maand heeft iets meer dan 4 weken! Reken eerst uit hoeveel het per jaar is.' : 'Doe eerst × 52 (per jaar) en daarna ÷ 12 (per maand).', explain: () => '€ 7,50 × 52 = € 390,00 per jaar. € 390,00 ÷ 12 = € 32,50 per maand.' + wmTab(7.5) },
     { t:'say', who:'karin', moment:'Maandagmiddag, thuis', text:'Klopt: <b>€ 32,50</b> per maand. Het staat op je rekening! Hier moet je wel de hele maand mee doen.', btn:'Dank je, mam!', effect: () => addMoney('bank', MAANDGELD) },
-    { t:'teach', word:'Soorten inkomens', def:'Mensen kunnen een inkomen hebben in de vorm van loon (salaris), winst of een uitkering.', intro:'Jij krijgt zakgeld. Hoe komen andere mensen aan geld?', ex:'Karin krijgt loon van het bedrijf waar ze werkt. Cees heeft winst uit zijn eigen kraam. Wie werkloos is, krijgt een uitkering van de overheid. Ook kinderbijslag is een uitkering.' },
+    { t:'teach', word:'Soorten inkomens', def:'Mensen kunnen een inkomen hebben in de vorm van loon (salaris), winst of een uitkering.', intro:'Jij krijgt zakgeld. Hoe komen andere mensen aan geld?', ex:'Karin werkt in het ziekenhuis en krijgt daar loon voor. Cees heeft winst uit zijn eigen kraam. Wie werkloos is, krijgt een uitkering van de overheid. Ook kinderbijslag is een uitkering.' },
     { t:'teach', word:'Budget', def:'Het bedrag dat je kunt uitgeven.', intro:'Hoeveel kun jij deze maand uitgeven?', ex:'Jouw budget voor deze maand is € 32,50. Meer komt er niet bij, behalve als je iets verdient.' },
     { t:'say', who:'karin', text:'O ja, nog iets. Je krijgt nu geld per maand, dus je betaalt voortaan ook zelf je telefoonabonnement. Dat is € 7,50 per maand.' },
     { t:'teach', word:'Vaste lasten', def:'Uitgaven die je met een vaste regelmaat moet betalen, zoals contributie van de sportclub, een abonnement of huur.', intro:'Zo\'n abonnement komt elke maand terug, of je nu wilt of niet.', ex:'Jouw telefoonabonnement is een vaste last: elke maand € 7,50.' },
@@ -2285,11 +2285,11 @@ DAY_DEFS[6] = {
     { t:'say', who:'neef', text:'Tijd voor de vragen! Vijf stuks, en fout betekent nog één kans.', btn:'Start de vragen' },
     { t:'q', nr:1, id:'d6_inkomen', text:'Iemand is werkloos en krijgt elke maand geld van de overheid. Welk soort inkomen is dat?', answer:'a', options:[ { v:'a', l:'Een uitkering' }, { v:'b', l:'Loon' }, { v:'c', l:'Winst' }, { v:'d', l:'Zakgeld' } ],
       hint:'Loon krijg je van een bedrijf waar je werkt. Deze persoon werkt niet.', explain:'Een uitkering krijg je van de overheid, bijvoorbeeld als je werkloos bent.' },
-    { t:'q', nr:2, id:'d6_begroting', text:'Wat is een begroting?', answer:'a', options:[ { v:'a', l:'Een overzicht van je verwachte inkomsten en uitgaven' }, { v:'b', l:'Een lijst van alles wat je gisteren hebt gekocht' }, { v:'c', l:'Het bedrag dat op je bankrekening staat' }, { v:'d', l:'Een rekening die je elke maand moet betalen' } ],
+    { t:'q', nr:2, id:'d6_begroting', text:'Wat is een begroting?', answer:'a', options:[ { v:'a', l:'Een overzicht van je verwachte inkomsten en uitgaven' }, { v:'b', l:'Een lijst van alles wat je de afgelopen week hebt gekocht' }, { v:'c', l:'Het bedrag dat op je bankrekening staat' }, { v:'d', l:'Een rekening die je elke maand moet betalen' } ],
       hint:'Een begroting maak je vooraf. Het is een plan.', explain:'Een begroting maak je vooraf: een overzicht van je verwachte inkomsten en uitgaven voor de komende periode.' },
     { t:'q', nr:3, id:'d6_uitgaven', text:'Huur, boodschappen en een nieuwe wasmachine. Welke rij klopt?', answer:'a', options:[ { v:'a', l:'Huur = vaste last · boodschappen = huishoudelijk · wasmachine = incidenteel' }, { v:'b', l:'Huur = incidenteel · boodschappen = vaste last · wasmachine = huishoudelijk' }, { v:'c', l:'Huur = huishoudelijk · boodschappen = incidenteel · wasmachine = vaste last' } ],
       hint:'Wat betaal je elke maand op een vast moment? Dat is de vaste last.', explain:'Huur betaal je elke maand: vaste last. Boodschappen doe je bijna dagelijks: huishoudelijk. Een wasmachine koop je af en toe: incidenteel.' },
-    { t:'q', nr:4, id:'d6_tekort', text:'Je geeft elke maand meer uit dan er binnenkomt. Wat helpt?', answer:'a', options:[ { v:'a', l:'Minder uitgeven of zorgen voor meer inkomsten' }, { v:'b', l:'Je begroting weggooien' }, { v:'c', l:'Vaker met je pas betalen' }, { v:'d', l:'Alles contant betalen' } ],
+    { t:'q', nr:4, id:'d6_tekort', text:'Je geeft elke maand meer uit dan er binnenkomt. Wat helpt?', answer:'a', options:[ { v:'a', l:'Minder uitgeven of zorgen voor meer inkomsten' }, { v:'b', l:'Je begroting weggooien en gewoon opnieuw beginnen' }, { v:'c', l:'Vaker met je pas betalen' }, { v:'d', l:'Alles contant betalen' } ],
       hint:'Je hebt een tekort. Er moet meer in, of er moet minder uit.', explain:'Bij een tekort kun je twee dingen doen: minder uitgeven of je inkomsten vergroten.' },
     { t:'q', nr:5, id:'d6_maand', kind:'num', text:'Rekenen! Je wast voortaan elke week de auto van de buurman, voor € 6,00 per keer. Hoeveel is dat per maand?', answer:26,
       tip: () => 'Eerst naar een jaar, dan naar een maand:' + wmTab(6, true), hint: r => r.lastVal === 24 ? 'Je hebt 4 × € 6,00 gedaan. Een maand heeft iets meer dan 4 weken! Reken eerst uit hoeveel het per jaar is.' : 'Doe eerst × 52 en daarna ÷ 12.', explain:'€ 6,00 × 52 = € 312,00 per jaar. € 312,00 ÷ 12 = € 26,00 per maand.' },
@@ -2458,7 +2458,7 @@ DAY_DEFS[7] = {
       { label:'Op een spaarrekening, met 2% rente', happy:5, flag:'spaarrek', effect: () => naarSpaar(state.cash, 'cash'), reply:{ who:'herman', text:'Een goede keus. Je geld staat veilig, je geeft het minder snel uit en je krijgt rente. Kijk maar bovenin: daar is je spaarrekening!' } },
       { label:'Op mijn betaalrekening, dan kan ik er altijd bij', flag:'betaalrek', effect: () => { const c = state.cash; addMoney('cash', -c, true); addMoney('bank', c, true); }, reply:{ who:'herman', text:'Dat kan. Maar op een betaalrekening krijg je geen rente, en je geeft het makkelijk uit. Denk er nog eens over na!' } },
       { label:'Gewoon weer in het frietbakje', flag:'bakje', reply:{ who:'herman', text:'In een… frietbakje? Tja. Het is jouw geld. Mijn deur staat altijd open!' } } ] },
-    { t:'fn', run: () => maakBegroting('Een nieuwe maand, een nieuwe begroting! In week 3 is Nadja jarig. Een cadeau koop je niet elke maand: het is een <b>incidentele uitgave</b>. Zet er nu al geld voor apart. En zet minstens € 5,00 bij sparen.', '', { cadeau:true }) },
+    { t:'fn', run: () => maakBegroting('Een nieuwe maand, een nieuwe begroting! In week 3 is Nadja jarig. Een cadeautje hoort bij de <b>huishoudelijke uitgaven</b>. Zet er nu al geld voor apart. En zet minstens € 5,00 bij sparen.', '', { cadeau:true }) },
     { t:'month', from:1, to:2, msgs:['Je maakt een sneeuwpop met een puntzak als hoed.','Bij Nadja loopt de hond door de kamer.','Ping! Je telefoonabonnement is afgeschreven: € 7,50.'] },
     { t:'say', who:'nadja', if: r => r.flags.bakje, moment:'Week 2 · dinsdagmiddag', text:'O nee, sorry! Mijn hond heeft je frietbakje gevonden. Het geld zit er nog in… maar het is een beetje nat. En er zit een tandafdruk in je briefje.' },
     { t:'say', who:'me', if: r => r.flags.bakje, text:'Getver! Ik breng het nu toch maar naar Herman. Daar komt geen hond bij.', btn:'Naar de spaarrekening', effect: () => naarSpaar(state.cash, 'cash') },
@@ -2658,8 +2658,8 @@ DAY_DEFS[8] = {
       { who:'cees', text:'Een friteuse?! Pff. Eerst zien, dan geloven. Laat hem volgende maand maar eens patat bakken! Dan praten we verder over die weddenschap.' } ] },
     { t:'month', from:2, to:3, msgs:['Je poetst je friteuse. Drie keer.','Thuis klinkt een raar geluid uit de badkamer. KLONK. KLONK.','Dan is het stil. Te stil…'] },
     { t:'talk', moment:'Week 3 · woensdagmiddag, bij de SB-Spaarbank', narr:'De wasmachine van Karin is kapot. Een nieuwe kost € 500,00. In haar spaarpotje zit nog maar € 80,00. Samen gaan jullie naar Herman.', lines:[
-      { who:'karin', text:'Ik was net begonnen met sparen voor pech. En nu is hij al stuk! Kan ik € 500,00 lenen?' },
-      { who:'herman', text:'Dat kan. Je bent ouder dan 18, en ik heb gezien dat je genoeg inkomen hebt om het terug te betalen. Dat controleren wij altijd.' },
+      { who:'karin', text:'Mijn meeste spaargeld is al uitgegeven aan onze vakantie. Met sparen voor pech was ik net begonnen. En nu is hij al stuk! Kan ik € 500,00 lenen?' },
+      { who:'herman', text:'Dat kan. Je bent 18 jaar of ouder, en ik heb gezien dat je genoeg inkomen hebt om het terug te betalen. Dat controleren wij altijd.' },
       { who:'herman', text:'Let op: geld lenen kost geld! Ik leg precies uit hoe het werkt.' } ] },
     { t:'teach', who:'herman', word:'Maandtermijn', def:'Een vast bedrag dat je elke maand betaalt voor rente en aflossing van een lening.', intro:'Karin betaalt 10 maanden lang elke maand € 54,00.', ex:'Die € 54,00 bestaat uit twee delen: € 50,00 aflossing en € 4,00 rente.' },
     { t:'teach', who:'herman', word:'Aflossing', def:'Terugbetaling van geld dat je geleend hebt.', intro:'Het eerste deel van de maandtermijn: € 50,00.', ex:'Na 10 maanden heeft Karin 10 × € 50,00 = € 500,00 afgelost. Dan is de lening terugbetaald.' },
@@ -2675,7 +2675,7 @@ DAY_DEFS[8] = {
     { t:'sort', key:'d8_los', title:'Aflossing of rente?', who:'neef', seconds:60, left:'Aflossing', right:'Rente',
       intro:'Minigame! Hoort het bij de aflossing of bij de rente? Je hebt 60 seconden.',
       after:'Aflossing: je betaalt het geleende geld terug. Rente: wat je extra betaalt, omdat je geld van een ander gebruikt.',
-      items:[ {t:'Je betaalt het geleende geld terug',side:'l',e:'↩️'},{t:'Je schuld wordt kleiner',side:'l',e:'📉'},{t:'€ 50 van de € 500 die je leende',side:'l',e:'🧺'},{t:'Een deel van wat je leende',side:'l',e:'🍰'},{t:'Na de laatste keer is je schuld nul',side:'l',e:'0️⃣'},{t:'Karin leent zonder kosten: je betaalt alleen dit',side:'l',e:'👩'},
+      items:[ {t:'Je betaalt het geleende geld terug',side:'l',e:'↩️'},{t:'Je schuld wordt kleiner',side:'l',e:'📉'},{t:'€ 50 van de € 500 die je leende',side:'l',e:'🧺'},{t:'Een deel van wat je leende',side:'l',e:'🍰'},{t:'Na de laatste keer is je schuld nul',side:'l',e:'0️⃣'},{t:'Bij Karin leen je zonder rente: je betaalt alleen dit',side:'l',e:'👩'},
               {t:'Een vergoeding voor de bank',side:'r',e:'🏦'},{t:'Wat je extra betaalt',side:'r',e:'➕'},{t:'Hierdoor kost lenen geld',side:'r',e:'💸'},{t:'Hier verdient de bank aan',side:'r',e:'📈'},{t:'Hoort bij de kosten van een lening',side:'r',e:'🧾'},{t:'€ 4 per maand, boven op de € 50',side:'r',e:'4️⃣'} ] },
     { t:'choice', who:'nadja', moment:'Week 3 · vrijdagpauze', text:'Mijn broer Daan is 19. Hij kocht sneakers van € 120,00 op afbetaling: 3 keer € 40,00. Hij vergat één keer te betalen. Nu krijgt hij een boze brief en moet hij € 15,00 extra betalen! Wat zou jij hem aanraden?', options:[
       { label:'Meteen betalen. En lukt dat niet: het bedrijf bellen', happy:4, flag:'raadgoed', reply:{ who:'nadja', text:'Goed idee. Ik zeg het meteen tegen hem. Hij durfde de brief niet eens open te maken!' } },
@@ -2727,11 +2727,11 @@ STORY[8] = (f, n) => ({
 
 // ===================== LEVEL 2, MAAND 4 (dag 9) =====================
 const FIETS = 60, EIGEN = 15, PAKKET = 55;
-const premie = f => f.verzER ? 4 : f.verzVol ? 7 : 0;
+const premie = f => f.verzER ? 1.5 : f.verzVol ? 2.5 : 0;
 const verzekerd = f => !!(f.verzER || f.verzVol);
-const PREMIES = [['t/m € 50', 5, 3], ['t/m € 100', 7, 4], ['t/m € 250', 11, 7]];
+const PREMIES = [['t/m € 50', 2, 1], ['t/m € 100', 2.5, 1.5], ['t/m € 250', 5, 3.5]];
 const premieTabel = () => `<div style="overflow-x:auto"><table class="cmp" style="margin-top:14px"><tr><th>Waarde van je fiets</th><th>Zonder eigen risico</th><th>Met € 15,00 eigen risico</th></tr>${PREMIES.map(p => `<tr><td>${p[0].replace('€ ', '€\u00a0')}</td><td>${eur(p[1])}</td><td>${eur(p[2])}</td></tr>`).join('')}</table></div><p class="small">Premie per maand, verzekerd tegen diefstal.</p>`;
-const pechTabel = (f, gestolen) => { const k = [['Met eigen risico', 4, 45, 'verzER'], ['Zonder eigen risico', 7, 60, 'verzVol'], ['Niet verzekerd', 0, 0, '']], mij = f.verzER ? 0 : f.verzVol ? 1 : 2, cel = (t, i) => `<td${i === mij ? ' class="mij"' : ''}>${t}</td>`;
+const pechTabel = (f, gestolen) => { const k = [['Met eigen risico', 1.5, 45, 'verzER'], ['Zonder eigen risico', 2.5, 60, 'verzVol'], ['Niet verzekerd', 0, 0, '']], mij = f.verzER ? 0 : f.verzVol ? 1 : 2, cel = (t, i) => `<td${i === mij ? ' class="mij"' : ''}>${t}</td>`;
   return `<div style="overflow-x:auto"><table class="cmp pech" style="margin-top:14px"><tr><th></th>${k.map((x, i) => `<th${i === mij ? ' class="mij"' : ''}>${x[0]}${i === mij ? '<br><span class="chip">jij</span>' : ''}</th>`).join('')}</tr>
     ${gestolen ? `<tr><td>Andere fiets</td>${k.map((x, i) => cel(eur(FIETS), i)).join('')}</tr><tr><td>Verzekeraar betaalt</td>${k.map((x, i) => cel(x[2] ? '− ' + eur(x[2]) : eur(0), i)).join('')}</tr>` : `<tr><td>Andere fiets</td>${k.map((x, i) => cel('niet nodig', i)).join('')}</tr>`}
     <tr><td>Premie</td>${k.map((x, i) => cel((gestolen && x[1] ? '+ ' : '') + eur(x[1]), i)).join('')}</tr><tr><td><b>Jij betaalt</b></td>${k.map((x, i) => cel(`<b>${eur((gestolen ? FIETS - x[2] : 0) + x[1])}</b>`, i)).join('')}</tr></table></div>`; };
@@ -2748,13 +2748,13 @@ function andereFiets(){
 }
 // honderd fietsen: waarom kan een verzekeraar betalen?
 STEP.honderd = function(s){
-  app().innerHTML = `${progressBar()}<div class="card"><div class="moment">Honderd fietsen</div>${sayHtml('willeke', 'Hoe kan een verzekeraar al die schade betalen? Kijk maar. Honderd mensen verzekeren hun fiets, met eigen risico. Ze betalen allemaal € 4,00 premie.')}
+  app().innerHTML = `${progressBar()}<div class="card"><div class="moment">Honderd fietsen</div>${sayHtml('willeke', 'Hoe kan een verzekeraar al die schade betalen? Kijk maar. Honderd mensen verzekeren hun fiets, met eigen risico. Ze betalen allemaal € 1,50 premie.')}
     <div class="fietsen" id="fts">${Array.from({ length:100 }, () => '<i>🚲</i>').join('')}</div>
-    <div class="tiles"><div class="tile geld"><div class="l">Premie binnen</div><div class="v">${eur(400)}</div><div class="small">100 × € 4,00</div></div><div class="tile"><div class="l">Gestolen</div><div class="v" id="fN">0</div></div><div class="tile"><div class="l">Schade betaald</div><div class="v" id="fS">${eur(0)}</div><div class="small">per fiets € 45,00</div></div></div>
+    <div class="tiles"><div class="tile geld"><div class="l">Premie binnen</div><div class="v">${eur(150)}</div><div class="small">100 × € 1,50</div></div><div class="tile"><div class="l">Gestolen</div><div class="v" id="fN">0</div></div><div class="tile"><div class="l">Schade betaald</div><div class="v" id="fS">${eur(0)}</div><div class="small">per fiets € 45,00</div></div></div>
     <div id="fT" role="status"></div><div class="row"><button class="btn" id="maand">Er gaat een maand voorbij…</button><button class="btn hidden" id="go">Verder</button></div></div>`;
-  $('maand').onclick = () => { $('maand').disabled = true; const el = [...$('fts').children], w = shuffle(el).slice(0, 5); let n = 0;
+  $('maand').onclick = () => { $('maand').disabled = true; const el = [...$('fts').children], w = shuffle(el).slice(0, 2); let n = 0;
     const iv = setInterval(() => { if (!$('fts')) return clearInterval(iv); w[n].textContent = '❌'; w[n].className = 'weg'; n++; $('fN').textContent = n; $('fS').textContent = eur(n * 45);
-      if (n >= 5){ clearInterval(iv); $('maand').classList.add('hidden'); $('fT').innerHTML = '<div class="fb goed">Vijf mensen hebben pech. Zij krijgen elk € 45,00. De andere 95 mensen krijgen niets terug. Zij hebben betaald voor <b>zekerheid</b>.</div>'; $('go').classList.remove('hidden'); $('go').focus(); } }, 700); };
+      if (n >= 2){ clearInterval(iv); $('maand').classList.add('hidden'); $('fT').innerHTML = '<div class="fb goed">Twee mensen hebben pech. Zij krijgen elk € 45,00. De andere 98 mensen krijgen niets terug. Zij hebben betaald voor <b>zekerheid</b>.</div>'; $('go').classList.remove('hidden'); $('go').focus(); } }, 700); };
   $('go').onclick = nextStep;
 };
 // schuld bij Karin afbetalen
@@ -2852,14 +2852,14 @@ DAY_DEFS[9] = {
     { t:'teach', who:'willeke', word:'Verzekerde', def:'Degene die een verzekering afsluit.', intro:'En dat ben jij, als je een verzekering neemt.', ex:'Ezelsbruggetje: verzeker<b>de</b> = <b>de</b> klant = jij.' },
     { t:'teach', who:'willeke', word:'Premie', def:'Een bedrag dat je als verzekerde betaalt voor een verzekering.', intro:'Een verzekering kost natuurlijk geld.', ex:'De premie betaal je steeds opnieuw, bijvoorbeeld elke maand. Het is dus een vaste last.' },
     { t:'teach', who:'willeke', word:'Eigen risico', def:'Het deel van de schade dat je zelf moet betalen.', intro:'Je kunt kiezen: met of zonder eigen risico.', ex:'Schade € 60,00 en eigen risico € 15,00? Dan betaal jij € 15,00 en wij de rest. Met eigen risico is je premie lager.' },
-    { t:'q', practice:true, id:'d9_premie', kind:'num', who:'willeke', moment:'Zoek op in de tabel', text:'Jouw fiets is € 60,00 waard. Je kiest voor een verzekering mét eigen risico. Hoeveel is de premie per maand?', answer:4, html: premieTabel,
-      tip: () => 'Zoek eerst de rij: € 60,00 is meer dan € 50,00, maar niet meer dan € 100,00. Kijk dan in de kolom "Met € 15,00 eigen risico".' , hint: r => r.lastVal === 7 ? 'Dat is de premie zonder eigen risico. Kijk een kolom verder.' : r.lastVal === 3 ? 'Dat is de rij t/m € 50,00. Jouw fiets is € 60,00 waard: kijk een rij lager.' : 'Kijk in de rij "t/m € 100" en de kolom "Met € 15,00 eigen risico".', explain:'€ 60,00 valt in de rij "t/m € 100". Met eigen risico betaal je € 4,00 per maand, zonder eigen risico € 7,00.' },
+    { t:'q', practice:true, id:'d9_premie', kind:'num', who:'willeke', moment:'Zoek op in de tabel', text:'Jouw fiets is € 60,00 waard. Je kiest voor een verzekering mét eigen risico. Hoeveel is de premie per maand?', answer:1.5, html: premieTabel,
+      tip: () => 'Zoek eerst de rij: € 60,00 is meer dan € 50,00, maar niet meer dan € 100,00. Kijk dan in de kolom "Met € 15,00 eigen risico".' , hint: r => r.lastVal === 2.5 ? 'Dat is de premie zonder eigen risico. Kijk een kolom verder.' : r.lastVal === 1 ? 'Dat is de rij t/m € 50,00. Jouw fiets is € 60,00 waard: kijk een rij lager.' : 'Kijk in de rij "t/m € 100" en de kolom "Met € 15,00 eigen risico".', explain:'€ 60,00 valt in de rij "t/m € 100". Met eigen risico betaal je € 1,50 per maand, zonder eigen risico € 2,50.' },
     { t:'choice', who:'willeke', moment:'Week 1 · dinsdagmiddag, bij Zeker Weten Verzekeringen', text:'Wat kies jij voor je fiets van € 60,00? Karin sluit de verzekering samen met jou af.', options:[
-      { label:'Verzekeren met € 15,00 eigen risico, premie € 4,00 per maand', happy:2, flag:'verzER', reply:{ who:'willeke', text:'Een lage premie, maar bij schade betaal je de eerste € 15,00 zelf. Ik maak het in orde!' } },
-      { label:'Verzekeren zonder eigen risico, premie € 7,00 per maand', happy:2, flag:'verzVol', reply:{ who:'willeke', text:'Dan betaal je bij diefstal helemaal niets zelf. Daarom is de premie hoger. Ik maak het in orde!' } },
+      { label:'Verzekeren met € 15,00 eigen risico, premie € 1,50 per maand', happy:2, flag:'verzER', reply:{ who:'willeke', text:'Een lage premie, maar bij schade betaal je de eerste € 15,00 zelf. Ik maak het in orde!' } },
+      { label:'Verzekeren zonder eigen risico, premie € 2,50 per maand', happy:2, flag:'verzVol', reply:{ who:'willeke', text:'Dan betaal je bij diefstal helemaal niets zelf. Daarom is de premie hoger. Ik maak het in orde!' } },
       { label:'Niet verzekeren, dat kost niets', flag:'verzNiet', reply:{ who:'willeke', text:'Dat mag, een fietsverzekering is vrijwillig. Je loopt dan wel zelf het risico. Zet hem goed op slot!' } } ] },
     { t:'fn', run: () => { const p = premie(run.flags); maakBegroting(`${p ? `Je hebt een nieuwe vaste last: de <b>premie</b> van ${eur(p)}.` : 'Je betaalt geen premie, dus je hebt geen nieuwe vaste last.'} Deze keer doen we het andersom: jij kiest wat je uitgeeft aan eten en leuke dingen. Wat overblijft, gaat naar sparen. Wat je bij eten zet, geef je ook echt uit.`, '', { vast:10, premie:p, rest:true }); } },
-    { t:'month', from:1, to:2, msgs:['Je zet je fiets op slot. En kijkt nog een keer of het slot dicht is.','Je telefoon is afgeschreven: € 10,00.','De narcissen naast de kraam van Cees ruiken naar frituurvet.'] },
+    { t:'month', from:1, to:2, msgs:['Je zet je fiets op slot. En kijkt nog een keer of het slot dicht is.','Je telefoonabonnement is afgeschreven: € 10,00.','De narcissen naast de kraam van Cees ruiken naar frituurvet.'] },
     { t:'fn', run: () => { betaal(r2(10 + premie(run.flags)), ['bank', 'cash', 'spaar']); betaal(run.flags.eten || 5, ['bank', 'cash', 'spaar']); nextStep(); } },
     { t:'teach', who:'karin', word:'Polis', def:'Een bewijs dat je een verzekering hebt afgesloten.', intro: r => verzekerd(r.flags) ? 'Er is post van Willeke! Kijk, dit is jouw polis.' : 'Er is post van Willeke, voor mij. Kijk, dit is de polis van onze inboedelverzekering. Die verzekert de spullen in ons huis.', ex:'Op de polis staan je gegevens, wat je hebt verzekerd en hoeveel premie je betaalt.' },
     { t:'teach', who:'karin', word:'Polisvoorwaarden', def:'Omschrijving van alles waar je wel of geen recht op hebt bij een verzekering.', intro:'En hier zit nog een boekje bij, met heel kleine letters.', ex:'Voorbeeld uit het boekje: "Diefstal is alleen verzekerd als de fiets op slot stond." Lees dit dus altijd!' },
@@ -2885,10 +2885,10 @@ DAY_DEFS[9] = {
     { t:'q', practice:true, id:'d9_uitkering', kind:'num', moment:'Reken mee', text:'Een fiets van € 60,00 is gestolen. Het eigen risico is € 15,00. Hoeveel betaalt de verzekeraar?', answer:45,
       tip:'Het eigen risico betaal je zelf. De verzekeraar betaalt de rest van de schade.', hint: r => r.lastVal === 15 ? 'Dat is het deel dat je zelf betaalt. Hoeveel blijft er over voor de verzekeraar?' : r.lastVal === 60 ? 'Haal het eigen risico er nog af.' : 'Reken: schade − eigen risico.', explain:'€ 60,00 − € 15,00 = € 45,00. Het eigen risico van € 15,00 betaalt de verzekerde zelf.' },
     { t:'fn', who:'karin', moment:'Week 3 · woensdagmiddag', run: andereFiets },
-    { t:'say', who:'neef', text: r => `Wat kostte de pech? Kijk goed naar het verschil. ${r.flags.verzNiet ? 'Jij was niet verzekerd en betaalde € 60,00.' : r.flags.verzER ? 'Jij betaalde € 15,00 eigen risico en € 4,00 premie: samen € 19,00.' : 'Jij betaalde alleen de premie van € 7,00.'}`, html: r => pechTabel(run.flags, true), note:{ word:'Wat betaalt de verzekeraar?', def:'Schadevergoeding = schade − eigen risico. Voorbeeld: schade € 60,00, eigen risico € 15,00. De verzekeraar betaalt € 45,00.' } },
+    { t:'say', who:'neef', text: r => `Wat kostte de pech? Kijk goed naar het verschil. ${r.flags.verzNiet ? 'Jij was niet verzekerd en betaalde € 60,00.' : r.flags.verzER ? 'Jij betaalde € 15,00 eigen risico en € 1,50 premie: samen € 16,50.' : 'Jij betaalde alleen de premie van € 2,50.'}`, html: r => pechTabel(run.flags, true), note:{ word:'Wat betaalt de verzekeraar?', def:'Schadevergoeding = schade − eigen risico. Voorbeeld: schade € 60,00, eigen risico € 15,00. De verzekeraar betaalt € 45,00.' } },
     { t:'honderd' },
-    { t:'q', practice:true, id:'d9_honderd', kind:'num', who:'willeke', moment:'Reken mee', text:'Er kwam € 400,00 premie binnen. De verzekeraar betaalde 5 keer € 45,00 schade. Hoeveel blijft er over?', answer:175,
-      tip:'Reken eerst uit hoeveel de verzekeraar betaalt: 5 × € 45,00. Haal dat van € 400,00 af.', hint: r => r.lastVal === 225 ? 'Dat is de schade die is betaald. Hoeveel blijft er over van € 400,00?' : 'Doe eerst 5 × € 45,00 = € 225,00.', explain:'5 × € 45,00 = € 225,00. € 400,00 − € 225,00 = € 175,00. Daarvan betaalt de verzekeraar zijn kantoor en mijn loon. Wat dan nog overblijft, is winst.' },
+    { t:'q', practice:true, id:'d9_honderd', kind:'num', who:'willeke', moment:'Reken mee', text:'Er kwam € 150,00 premie binnen. De verzekeraar betaalde 2 keer € 45,00 schade. Hoeveel blijft er over?', answer:60,
+      tip:'Reken eerst uit hoeveel de verzekeraar betaalt: 2 × € 45,00. Haal dat van € 150,00 af.', hint: r => r.lastVal === 90 ? 'Dat is de schade die is betaald. Hoeveel blijft er over van € 150,00?' : 'Doe eerst 2 × € 45,00 = € 90,00.', explain:'2 × € 45,00 = € 90,00. € 150,00 − € 90,00 = € 60,00. Daarvan betaalt de verzekeraar zijn kantoor en mijn loon. Wat dan nog overblijft, is winst.' },
     { t:'say', who:'neef', text: r => `Maar wat als je fiets <b>niet</b> gestolen was? ${r.flags.verzNiet ? 'Dan was jij het goedkoopst uit: je betaalde geen premie.' : `Dan had jij ${eur(premie(r.flags))} premie betaald en niets teruggekregen.`} Dat weet je alleen nooit van tevoren. Een verzekering is dus niet om geld te verdienen. Je koopt er zekerheid mee.`, html: () => pechTabel(run.flags, false) },
     { t:'choice', who:'nadja', moment:'Week 3 · vrijdagpauze', text:'Nu wil ik mijn telefoon ook verzekeren! Dat kost € 12,00 per maand. Een nieuw scherm kost € 100,00. Wat vind jij?', options:[
       { label:'Niet doen. Spaar liever zelf voor een nieuw scherm', happy:4, flag:'raadgoed', reply:{ who:'nadja', text:'Even rekenen: 12 × € 12,00 is € 144,00 per jaar. Dat is méér dan een nieuw scherm! Goed dat ik het vroeg.' } },
@@ -2903,7 +2903,9 @@ DAY_DEFS[9] = {
     { t:'polis', key:'d9_polis' },
     { t:'fn', who:'me', moment:'Week 4 · zaterdagochtend', run: pakketKeuze },
     { t:'fn', if: r => r.flags.ceestent, who:'nadja', moment:'Week 4 · zaterdagochtend', run: () => { koopPakket(); const L = run.flags.opa; STEP.say({ t:'say', who:'nadja', moment:'Week 4 · zaterdagochtend', text:`Niet doen! Daar regent het gewoon doorheen. Koop een nieuwe van € 35,00. ${L ? `Mijn opa wil je wel helpen: hij leent je ${eur(L)}, zonder rente.` : 'Je hebt er zelf genoeg voor gespaard!'}` }); } },
-    { t:'say', who:'nadja', moment:'Week 4 · zaterdagmiddag', rij:true, text:'De tent staat, de friteuse is warm. Daar gaat de eerste friet… <i>Pssssssj!</i> Dit is de lekkerste patat van het hele dorp! En kijk eens achter je. Er staat een RIJ!' },
+    { t:'talk', moment:'Week 4 · zaterdagmiddag', rij:true, lines:[
+      { who:'karin', text:'De tent staat en de friteuse is gloeiend heet. Dus <b>ik</b> bak de patat, want dat is niets voor kinderen. Jij bent de baas: jij deelt uit!' },
+      { who:'nadja', text:'Daar gaat de eerste friet… <i>Pssssssj!</i> Dit is de lekkerste patat van het hele dorp! En kijk eens achter je. Er staat een RIJ!' } ] },
     { t:'talk', moment:'Week 4 · zaterdagmiddag', lines:[
       { who:'cees', text:'Een tent. Een friteuse. Een rij. Grmbl. Je hebt het echt gedaan…' },
       { who:'cees', text: () => { const s = duelStand(); return s.ik >= s.cees ? `En in de duels won je ook nog, met ${s.ik} – ${s.cees}. Ook nog beter in spelletjes? Hmpf!` : `De spelletjes win ik, met ${s.cees} – ${s.ik}! Maar die weddenschap… die heb jij gewonnen.`; } },
@@ -2918,7 +2920,7 @@ DAY_DEFS[9] = {
     { t:'say', who:'cees', moment:'Aan de kraam van Cees', text:'Wat sta je te kijken? Het is druk. En jij schijnt goed te zijn met geld…', html: () => '<div class="briefje">MEDEWERKER GEZOCHT<small>Vraag naar Cees</small></div>', btn:'Dat wordt level 3!', effect: r => { r.brief = true; } },
     { t:'say', who:'neef', text:'Maar eerst: tijd voor de vragen! Vijf stuks, en fout betekent nog één kans.', btn:'Start de vragen' },
     { t:'q', nr:1, id:'d9_premievraag', text:'Wat is premie?', answer:'a', options:[ { v:'a', l:'Het bedrag dat je betaalt voor een verzekering' }, { v:'b', l:'Het geld dat je krijgt als je schade hebt' }, { v:'c', l:'Het bewijs dat je een verzekering hebt' }, { v:'d', l:'De vergoeding die je krijgt voor je spaargeld' } ],
-      hint:'Bij de verzekering met eigen risico was dit € 4,00 per maand.', explain:'Premie is het bedrag dat je als verzekerde betaalt voor een verzekering.' },
+      hint:'Bij de verzekering met eigen risico was dit € 1,50 per maand.', explain:'Premie is het bedrag dat je als verzekerde betaalt voor een verzekering.' },
     { t:'q', nr:2, id:'d9_wie', text:'Jij verzekert je fiets bij Zeker Weten Verzekeringen. Wie is de verzekeraar en wie is de verzekerde?', answer:'a', options:[ { v:'a', l:'Zeker Weten is de verzekeraar, jij bent de verzekerde' }, { v:'b', l:'Jij bent de verzekeraar, Zeker Weten is de verzekerde' }, { v:'c', l:'Je fiets is de verzekerde, jij bent de verzekeraar' }, { v:'d', l:'De politie is de verzekeraar, jij bent de verzekerde' } ],
       hint:'De verzekeraar is het bedrijf.', explain:'De verzekeraar is het bedrijf. De verzekerde is degene die de verzekering afsluit: jij.' },
     { t:'q', nr:3, id:'d9_voorwaarden', text:'Je hebt schade. Waar lees je of die schade wel of niet verzekerd is?', answer:'a', options:[ { v:'a', l:'In de polisvoorwaarden' }, { v:'b', l:'Op je bankrekening' }, { v:'c', l:'In je begroting' }, { v:'d', l:'In de premietabel' } ],
@@ -2935,7 +2937,7 @@ const L2_KORT = {
   7: f => `In maand 2 opende je een spaarrekening bij Herman. Over je spaargeld krijg je ${B('Rente (bij sparen)', 'rente')}. ${f.taart ? 'Voor de verjaardag van Nadja bakte je zelf een taart.' : 'Voor haar verjaardag gaf je Nadja oorbellen.'}`,
   8: f => `In maand 3 kocht je de friteuse. ${f.lening ? `Karin leende je ${eur(f.lening)}, zonder rente.` : 'Je betaalde hem helemaal zelf.'} De lening van Cees was veel te duur: de ${B('Kosten van een lening', 'kosten')} waren 25%. Karin leende zelf geld bij de bank, voor een wasmachine.`
 };
-STORY_DEFAULT[9] = { goal:13.5, saved:23.5, verzER:1, gelezen:1, eerlijk:1, pech:15, raadgoed:1, klus:1, opaleen:1, opa:20, eten:5 };
+STORY_DEFAULT[9] = { goal:16, saved:26, verzER:1, gelezen:1, eerlijk:1, pech:15, raadgoed:1, klus:1, opaleen:1, opa:17.5, eten:5 };
 STORY[9] = (f, n) => {
   const pv = [6, 7, 8].map(d => { const st = state.days[d]; return L2_KORT[d]((st && st.flags) || STORY_DEFAULT[d]); });
   return { title:'Het verhaal van level 2', unit:'level',
@@ -2943,9 +2945,9 @@ STORY[9] = (f, n) => {
       { who:['cees'], props:'📋🎟️', html:`<p>${pv[0]}</p>` },
       { who:['herman'], props:'🏦🎂', html:`<p>${pv[1]}</p>` },
       { who:['karin'], props:'🍟🧺', html:`<p>${pv[2]}</p>` },
-      { who:['willeke'], props:'🚲📄', html:`<p>In maand 4 ging je naar Willeke van Zeker Weten Verzekeringen. ${f.verzNiet ? `Je wilde je fiets niet verzekeren. Dat kostte geen ${B('Premie', 'premie')}, maar je liep wel zelf het ${B('Risico', 'risico')}.` : f.verzVol ? `Je sloot een ${B('Verzekering', 'verzekering')} af zonder eigen risico. De ${B('Premie', 'premie')} was € 7,00 per maand.` : `Je sloot een ${B('Verzekering', 'verzekering')} af met een ${B('Eigen risico', 'eigen risico')} van € 15,00. De ${B('Premie', 'premie')} was € 4,00 per maand.`}</p>` },
+      { who:['willeke'], props:'🚲📄', html:`<p>In maand 4 ging je naar Willeke van Zeker Weten Verzekeringen. ${f.verzNiet ? `Je wilde je fiets niet verzekeren. Dat kostte geen ${B('Premie', 'premie')}, maar je liep wel zelf het ${B('Risico', 'risico')}.` : f.verzVol ? `Je sloot een ${B('Verzekering', 'verzekering')} af zonder eigen risico. De ${B('Premie', 'premie')} was € 2,50 per maand.` : `Je sloot een ${B('Verzekering', 'verzekering')} af met een ${B('Eigen risico', 'eigen risico')} van € 15,00. De ${B('Premie', 'premie')} was € 1,50 per maand.`}</p>` },
       { who:['me'], props:'🔓😱', html:`<p>In week 3 werd je fiets gestolen, terwijl hij op slot stond. ${f.verzNiet ? 'Je moest de andere fiets van € 60,00 helemaal zelf betalen.' : f.verzVol ? 'De verzekeraar betaalde de hele € 60,00.' : 'De verzekeraar betaalde € 45,00. Jij betaalde € 15,00.'}${f.gelogen ? ' Op het formulier vulde je eerst een te hoog bedrag in. Willeke zag het meteen: dat is fraude.' : ''}</p>` },
-      { who:['nadja'], props:'⛺🍟', html:`<p>Op de laatste zaterdag kocht je een partytent, bakjes en sausflessen. ${f.opa ? `De opa van Nadja leende je ${eur(f.opa)}.` : 'Je betaalde alles van je eigen spaargeld.'} Je bakte je eerste patat, en er stond meteen een rij!</p>` },
+      { who:['nadja'], props:'⛺🍟', html:`<p>Op de laatste zaterdag kocht je een partytent, bakjes en sausflessen. ${f.opa ? `De opa van Nadja leende je ${eur(f.opa)}.` : 'Je betaalde alles van je eigen spaargeld.'} Karin bakte de eerste patat en jij deelde uit. Er stond meteen een rij!</p>` },
       { who:['cees', 'neef'], props:'🪧💼', html:'<p>Cees verloor de weddenschap. Hij hing een bord op: jij kunt beter sparen dan hij. Maar een échte kraam kost € 1.250,00. Met alleen zakgeld duurt dat ruim 3 jaar. Toen hing Cees er een briefje onder: "Medewerker gezocht."</p>' } ]),
     qs:[
       { q:'Hoeveel van de andere fiets betaalde jij zelf?', o:['€ 60,00','€ 15,00','Niets'], a: f.verzNiet ? '€ 60,00' : f.verzVol ? 'Niets' : '€ 15,00' },
@@ -3151,7 +3153,7 @@ DAY_DEFS[11] = {
       { label:'Oefenen met Nadja, die speelt Cees', happy:5, flag:'oefen', reply:{ who:'nadja', text:'"Ik ben Cees Patat en ik betaal je in frikandellen!" Zie je wel, nu kan het alleen nog maar meevallen.' } },
       { label:'Opschrijven wat ik wil vragen', happy:2, flag:'vragen', reply:{ who:'karin', text:'Slim! Je loon, je werktijden, je vrije dagen. Neem dat lijstje mee.' } },
       { label:'Niks, ik zie wel', happy:4, flag:'zomaar', reply:{ who:'karin', text:'Zoals je wilt. Maar lees dan wel goed wat je tekent!' } } ] },
-    { t:'month', from:1, to:2, msgs:['Je poetst je schoenen. Voor het eerst in een jaar.','Je telefoon is afgeschreven: € 10,00.','De bomen staan in bloei. Zaterdag is het zover!'] },
+    { t:'month', from:1, to:2, msgs:['Je poetst je schoenen. Voor het eerst in een jaar.','Je telefoonabonnement is afgeschreven: € 10,00.','De bomen staan in bloei. Zaterdag is het zover!'] },
     { t:'fn', run: () => { betaal(10, ['bank', 'cash', 'spaar']); nextStep(); } },
     { t:'choice', who:'nadja', moment:'Week 2 · woensdagpauze', text:'Nog drie dagen tot je gesprek! Wat doe jij deze maand voor je eten op school?', options:[
       { label:'Brood mee, en af en toe iets kopen', cost:5, pay:'auto', happy:3, flag:'eten5', reply:{ who:'nadja', text:'Goed plan. Straks ruik je de hele zaterdag patat!' } },
@@ -4147,11 +4149,11 @@ const CP2_KENNIS = [
   // begroting en budget
   [ { t:'mc', q:'Wat is een begroting?', o:['Een overzicht van je verwachte inkomsten en uitgaven','Een lijst met alles wat je vorig jaar kocht','Het geld dat op je bankrekening staat','Een brief van de bank over een lening'], a:'Een overzicht van je verwachte inkomsten en uitgaven' },
     { t:'mc', q:'Wat is je budget?', o:['Het bedrag dat je kunt uitgeven','Het bedrag dat je hebt geleend','De rente die je krijgt','Een abonnement dat je elke maand betaalt'], a:'Het bedrag dat je kunt uitgeven' },
-    { t:'mc', q:'Je begroting heeft een tekort. Wat kun je doen?', o:['Minder uitgeven of zorgen voor meer inkomsten','Meer uitgeven aan leuke dingen','Je vaste lasten niet meer betalen','Niets, een tekort is goed'], a:'Minder uitgeven of zorgen voor meer inkomsten' },
-    { t:'tf', q:'Je hebt een tekort als je uitgaven hoger zijn dan je inkomsten.', a:'Juist' } ],
+    { t:'mc', q:'Je begroting heeft een tekort. Wat kun je doen?', o:['Minder uitgeven of zorgen voor meer inkomsten','Meer geld uitgeven aan leuke dingen en uitstapjes','Je vaste lasten een paar maanden niet betalen','Niets doen, want een tekort is niet erg'], a:'Minder uitgeven of zorgen voor meer inkomsten' },
+    { t:'tf', q:'Je hebt een tekort als je inkomsten hoger zijn dan je uitgaven.', a:'Onjuist' } ],
   // vaste lasten en incidentele uitgaven
   [ { t:'sort', q:'Vaste last of incidentele uitgave?', left:'Vaste last', right:'Incidentele uitgave', items:[['De huur','l'],['Een nieuwe wasmachine','r'],['Je telefoonabonnement','l'],['Een vakantie','r']] },
-    { t:'mc', q:'Wat is een vaste last?', o:['Contributie van de sportclub','Een nieuwe fiets','Een zak chips','Een cadeau voor een vriend'], a:'Contributie van de sportclub' } ],
+    { t:'mc', q:'Wat is een vaste last?', o:['Contributie van de sportclub','Een nieuwe fiets','Een zak chips','Een cadeau voor een goede vriend'], a:'Contributie van de sportclub' } ],
   // huishoudelijke uitgaven
   [ { t:'mc', q:'Welke uitgave is een huishoudelijke uitgave?', o:['De boodschappen','De huur','Een nieuwe bank','Een vliegreis'], a:'De boodschappen' },
     { t:'sort', q:'Huishoudelijke of incidentele uitgave?', left:'Huishoudelijk', right:'Incidenteel', items:[['Brood en melk','l'],['Een nieuwe koelkast','r'],['Shampoo','l'],['Een nieuwe laptop','r']] } ],
@@ -4161,7 +4163,7 @@ const CP2_KENNIS = [
     { t:'mc', q:'Je legt elke week geld opzij voor een scooter. Welke functie heeft geld dan?', o:['Spaarmiddel','Ruilmiddel','Rekenmiddel'], a:'Spaarmiddel' } ],
   // sparen
   [ { t:'mc', q:'Karin zet geld opzij, voor als de auto kapotgaat. Waarom spaart zij?', o:['Uit voorzorg','Voor een vakantie','Omdat het moet van de bank','Om schulden te maken'], a:'Uit voorzorg' },
-    { t:'mc', q:'Wat is sparen?', o:['Geld nu niet uitgeven, maar bewaren voor later','Geld gebruiken dat van een ander is','Elke maand geld terugbetalen aan de bank','Zoeken naar de goedkoopste winkel'], a:'Geld nu niet uitgeven, maar bewaren voor later' } ],
+    { t:'mc', q:'Wat is sparen?', o:['Geld nu niet uitgeven, maar bewaren voor later','Geld gebruiken dat van een ander is','Elke maand een deel van je lening terugbetalen','Zoeken naar de goedkoopste winkel'], a:'Geld nu niet uitgeven, maar bewaren voor later' } ],
   // rente bij sparen
   [ { t:'mc', q:'Je hebt geld op een spaarrekening. Wie betaalt de rente?', o:['De bank betaalt rente aan jou','Jij betaalt rente aan de bank','De overheid betaalt rente aan de bank','Niemand, rente krijg je alleen bij lenen'], a:'De bank betaalt rente aan jou' },
     { t:'tf', q:'Staat je spaargeld maar een half jaar op de bank? Dan krijg je net zoveel rente als bij een heel jaar.', a:'Onjuist' } ],
@@ -4169,26 +4171,26 @@ const CP2_KENNIS = [
   [ { t:'mc', q:'Wat is lenen?', o:['Geld gebruiken dat van een ander is','Geld bewaren voor later','Geld krijgen dat je niet terug hoeft te betalen','Geld verdienen met werken'], a:'Geld gebruiken dat van een ander is' },
     { t:'tf', q:'Kopen op afbetaling is een soort lening.', a:'Juist' } ],
   // aflossing en rente bij lenen
-  [ { t:'mc', q:'Wat is aflossing?', o:['Het terugbetalen van geld dat je hebt geleend','De vergoeding voor de bank','Het geld dat je krijgt als je spaart','Het bedrag dat je leent'], a:'Het terugbetalen van geld dat je hebt geleend' },
-    { t:'mc', q:'Je leent geld van de bank. Wat is de rente?', o:['De vergoeding die je betaalt voor het lenen','Het geleende bedrag','Het geld dat je hebt gespaard','Een boete als je te laat betaalt'], a:'De vergoeding die je betaalt voor het lenen' } ],
+  [ { t:'mc', q:'Wat is aflossing?', o:['Het terugbetalen van geld dat je hebt geleend','De vergoeding die je aan de bank betaalt','Het geld dat je van de bank krijgt als je spaart','Het bedrag dat je leent'], a:'Het terugbetalen van geld dat je hebt geleend' },
+    { t:'mc', q:'Je leent geld van de bank. Wat is de rente?', o:['De vergoeding die je betaalt voor het lenen','Het bedrag dat je van de bank hebt geleend','Het geld dat je hebt gespaard','Een boete die je krijgt als je te laat betaalt'], a:'De vergoeding die je betaalt voor het lenen' } ],
   // maandtermijn
   [ { t:'mc', q:'Karin betaalt elke maand een maandtermijn voor haar lening. Waar bestaat die uit?', o:['Aflossing en rente','Premie en eigen risico','Loon en winst','Alleen rente'], a:'Aflossing en rente' },
     { t:'mc', q:'Karin betaalt een maandtermijn van € 54,00. Daarvan is € 50,00 aflossing. Wat is de andere € 4,00?', o:['Rente','Premie','Winst','Spaargeld'], a:'Rente' } ],
   // kosten van een lening
-  [ { t:'mc', q:'Wat zijn de kosten van een lening?', o:['Alles wat je meer terugbetaalt dan je hebt geleend','Het bedrag dat je leent','Wat je elke maand aflost','Alles wat je in totaal terugbetaalt'], a:'Alles wat je meer terugbetaalt dan je hebt geleend' },
-    { t:'tf', q:'Dezelfde lening kan duurder worden als je er langer over doet om terug te betalen.', a:'Juist' } ],
+  [ { t:'mc', q:'Wat zijn de kosten van een lening?', o:['Alles wat je meer terugbetaalt dan je hebt geleend','Het bedrag dat je van de bank leent','Wat je elke maand aflost','Alles wat je in alle termijnen samen moet terugbetalen'], a:'Alles wat je meer terugbetaalt dan je hebt geleend' },
+    { t:'tf', q:'Doe je langer over het terugbetalen van een lening? Dan zijn de totale kosten meestal lager.', a:'Onjuist' } ],
   // risico en verzekering
   [ { t:'mc', q:'Wat is risico?', o:['De kans dat je schade hebt','Het bedrag dat je elke maand betaalt','Het bewijs dat je verzekerd bent','Het bedrijf waar je een verzekering afsluit'], a:'De kans dat je schade hebt' },
     { t:'tf', q:'Bij een verzekering betaalt de verzekeraar de financiële gevolgen van schade.', a:'Juist' },
     { t:'sort', q:'Verplichte of vrijwillige verzekering?', left:'Verplicht', right:'Vrijwillig', items:[['Zorgverzekering','l'],['Fietsverzekering','r'],['WA-verzekering voor een scooter','l'],['Reisverzekering','r']] } ],
   // verzekeraar, verzekerde, premie, eigen risico
   [ { t:'mc', q:'Milan sluit een verzekering af bij Zeker Weten Verzekeringen. Wie is de verzekerde?', o:['Milan','Zeker Weten Verzekeringen','De fietsenmaker','De politie'], a:'Milan' },
-    { t:'mc', q:'Milan sluit een verzekering af bij Zeker Weten Verzekeringen. Wie is de verzekeraar?', o:['Zeker Weten Verzekeringen','Milan','De bank','De politie'], a:'Zeker Weten Verzekeringen' } ],
+    { t:'mc', q:'Milan sluit een verzekering af bij Zeker Weten Verzekeringen. Wie is de verzekeraar?', o:['Zeker Weten Verzekeringen','Milan','De fietsenwinkel','De politie'], a:'Zeker Weten Verzekeringen' } ],
   [ { t:'mc', q:'Wat is het eigen risico?', o:['Het deel van de schade dat je zelf betaalt','Het bedrag dat je elke maand betaalt voor je verzekering','De kans dat je fiets wordt gestolen','Het geld dat je van de verzekeraar krijgt'], a:'Het deel van de schade dat je zelf betaalt' },
-    { t:'mc', q:'Wat is premie?', o:['Het bedrag dat je betaalt voor een verzekering','Het geld dat je krijgt bij schade','Het deel van de schade dat je zelf betaalt','De vergoeding voor je spaargeld'], a:'Het bedrag dat je betaalt voor een verzekering' } ],
+    { t:'mc', q:'Wat is premie?', o:['Het bedrag dat je betaalt voor een verzekering','Het geld dat je krijgt bij schade','Het deel van de schade dat je zelf moet betalen','De vergoeding voor je spaargeld'], a:'Het bedrag dat je betaalt voor een verzekering' } ],
   // polis en polisvoorwaarden
-  [ { t:'mc', q:'Wat is een polis?', o:['Het bewijs dat je een verzekering hebt','Het bedrag dat je per maand betaalt','Het bedrijf waar je verzekerd bent','Een formulier voor de politie'], a:'Het bewijs dat je een verzekering hebt' },
-    { t:'mc', q:'Waar lees je welke schade wel of niet is verzekerd?', o:['In de polisvoorwaarden','In je begroting','Op je spaarrekening','In de reclame'], a:'In de polisvoorwaarden' } ]
+  [ { t:'mc', q:'Wat is een polis?', o:['Het bewijs dat je een verzekering hebt','Het bedrag dat je elke maand moet betalen','Het bedrijf waar je verzekerd bent','Een formulier voor de politie'], a:'Het bewijs dat je een verzekering hebt' },
+    { t:'mc', q:'Waar lees je welke schade wel of niet is verzekerd?', o:['In de polisvoorwaarden','In je begroting voor deze maand','Op je spaarrekening','In de reclame'], a:'In de polisvoorwaarden' } ]
 ];
 const CP2_OPEN = [
   { id:'o1', q: f => `${f.d6 && f.d6.goal ? `In maand 1 wilde jij <b>${eur(f.d6.goal)}</b> sparen. ${(f.d6.saved || 0) >= f.d6.goal ? 'Dat is gelukt.' : 'Dat is niet gelukt.'}` : 'Stel: je wilt deze maand € 15,00 sparen.'} Leg uit hoe een <b>begroting</b> je helpt om geld over te houden.`,
@@ -4197,7 +4199,7 @@ const CP2_OPEN = [
   { id:'o2', q: f => `${f.d8 ? `Jij kocht de friteuse ${f.d8.lening ? 'met hulp van een lening van Karin' : 'van je eigen geld'}. Cees wilde je ook geld lenen:` : 'Cees wil je geld lenen voor een friteuse:'} je krijgt € 40,00 en betaalt 5 keer € 10,00 terug. Leg uit waarom die lening duur is. Gebruik <b>kosten van een lening</b> en reken het uit.`,
     goed:'Je betaalt 5 × € 10 = € 50 terug en je leent € 40. De kosten van de lening zijn dus € 10. Ook goed: de kosten zijn 25% van het geleende bedrag.',
     half:'Zegt dat je meer terugbetaalt dan je leent, maar zonder goede berekening. Of rekent € 10 uit, maar gebruikt de woorden "kosten van een lening" niet.' },
-  { id:'o3', q: f => { const v = f.d9; return `${v ? v.verzER ? 'Jij had je fiets verzekerd, met € 15,00 eigen risico. De premie was € 4,00 per maand.' : v.verzVol ? 'Jij had je fiets verzekerd, zonder eigen risico. De premie was € 7,00 per maand.' : 'Jij had je fiets niet verzekerd.' : 'Stel: je fiets is verzekerd, met € 15,00 eigen risico.'} De fiets van € 60,00 werd gestolen. Wie betaalde wat, en waarom? Gebruik <b>${v && !v.verzER ? 'premie' : 'eigen risico'}</b>.`; },
+  { id:'o3', q: f => { const v = f.d9; return `${v ? v.verzER ? 'Jij had je fiets verzekerd, met € 15,00 eigen risico. De premie was € 1,50 per maand.' : v.verzVol ? 'Jij had je fiets verzekerd, zonder eigen risico. De premie was € 2,50 per maand.' : 'Jij had je fiets niet verzekerd.' : 'Stel: je fiets is verzekerd, met € 15,00 eigen risico.'} De fiets van € 60,00 werd gestolen. Wie betaalde wat, en waarom? Gebruik <b>${v && !v.verzER ? 'premie' : 'eigen risico'}</b>.`; },
     goed:'Met eigen risico: de leerling betaalt € 15 zelf (het eigen risico) en de verzekeraar betaalt de rest, € 45. Zonder eigen risico: de verzekeraar betaalt de hele € 60, want de leerling betaalde premie. Niet verzekerd: de leerling betaalt alles zelf, want er is geen premie betaald.',
     half:'Zegt wel wie er betaalde, maar legt niet uit waarom of gebruikt het gevraagde woord (premie of eigen risico) niet of verkeerd.' }
 ];
@@ -4205,7 +4207,7 @@ function cpBuild2(){
   const fl = n => { const d = state.days[n]; return d && d.done && d.flags ? d.flags : null; };
   const f = { d6:fl(6), d8:fl(8), d9:fl(9) }, r = [], kies = a => a[rnd(0, a.length - 1)];
   // van week naar maand: uitkomst altijd een net bedrag
-  const w = kies([3, 4.5, 6, 9, 10.5, 12, 13.5, 15]);
+  const w = kies([4.5, 9, 10.5, 12, 13.5, 15, 16.5, 18]);
   r.push({ id:'r1', t:'num', q:`Een klusje levert je <b>${eur(w)} per week</b> op. Hoeveel is dat gemiddeld <b>per maand</b>? Een jaar heeft 52 weken en 12 maanden.`, a:r2(w * 52 / 12) });
   // over of tekort in je eigen begroting
   const eten = f.d9 && f.d9.eten ? f.d9.eten : 5, vrij = r2(MAANDGELD - 10 - eten);
@@ -4215,7 +4217,7 @@ function cpBuild2(){
   const s8 = (state.dayStart || {})[8], eigen = s8 && s8.spaar >= 5, sp = eigen ? r2(s8.spaar) : 60, p = kies([2, 3, 4]);
   r.push({ id:'r3', t:'num', q:`${eigen ? 'Aan het eind van maand 2 stond er op jouw spaarrekening' : 'Op je spaarrekening staat'} <b>${eur(sp)}</b>. Stel: je krijgt <b>${p}% rente per jaar</b>. Hoeveel euro rente krijg je na één jaar? Rond af op hele centen.`, a:r2(sp * p / 100), tol:.0051 });
   // kosten van een lening (in euro's; in procenten is te moeilijk voor het checkpoint, docent 22-12-2026)
-  const [G, n, m] = kies([[50, 5, 11], [80, 8, 12], [100, 10, 12], [120, 10, 14], [200, 10, 22], [250, 10, 27], [60, 6, 12], [200, 5, 46]]);
+  const [G, n, m] = kies([[50, 5, 11], [80, 8, 12], [100, 10, 12], [120, 10, 14], [150, 10, 17], [250, 10, 27], [60, 6, 12], [200, 5, 46]]);
   r.push({ id:'r4', t:'num', q:`Je leent <b>${eur(G)}</b>. Je betaalt <b>${n} termijnen van ${eur(m)}</b> terug. Hoeveel euro zijn de <b>kosten van de lening</b>?`, a:r2(n * m - G) });
   // schade met eigen risico
   const V = rnd(8, 30) * 10, E = kies([15, 20, 25, 50]);

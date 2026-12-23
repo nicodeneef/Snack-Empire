@@ -733,13 +733,13 @@ const GEN = {
         uitleg:`Het eigen risico is het deel van de schade dat je zelf betaalt.<br>${laag ? `De schade (${eur(s)}) is lager dan het eigen risico (${eur(er)}). ${nm} betaalt dus alles zelf: <b>${eur(s)}</b>. De verzekeraar betaalt <b>${eur(0)}</b>.` : `${nm} betaalt <b>${eur(er)}</b>.<br>Verzekeraar: ${eur(s)} − ${eur(er)} = <b>${eur(verz)}</b>`}` };
     }
     if (lv === 2){
-      const z = rnd(6, 14), m = z - rnd(2, 4), er = pick([15, 20, 25, 30, 50]), s = er + rnd(4, 60) * 5, met = rnd(0, 1);
+      const z = rnd(5, 14) * .5, m = z - rnd(2, 3) * .5, er = pick([15, 20, 25, 30, 50]), s = er + rnd(15, 60) * 5, met = rnd(0, 1);
       const pr = met ? m : z, jr = pr * 12, zelf = met ? er : 0, tot = jr + zelf;
       return { q:`Dit is de premie per maand voor een fietsverzekering:<table><tr><th>Zonder eigen risico</th><th>Met ${eur(er)} eigen risico</th></tr><tr><td>${eur(z)}</td><td>${eur(m)}</td></tr></table>${nm} kiest de verzekering <b>${met ? 'met' : 'zonder'} eigen risico</b>. Dit jaar heeft ${nm} één keer schade, van ${eur(s)}.<br>Hoeveel is ${nm} dit jaar in totaal kwijt?`,
         fields:[{ kind:'money', label:'Premie per jaar', ans:jr, eur:true }, { kind:'money', label:'Totaal kwijt', ans:tot, eur:true }],
         uitleg:`Premie per jaar: 12 × ${eur(pr)} = <b>${eur(jr)}</b><br>${met ? `Van de schade betaalt ${nm} zelf het eigen risico: ${eur(er)}. De verzekeraar betaalt de rest.<br>Totaal: ${eur(jr)} + ${eur(er)} = <b>${eur(tot)}</b>` : `Er is geen eigen risico. De verzekeraar betaalt de hele schade.<br>Totaal: <b>${eur(tot)}</b>, alleen de premie`}` };
     }
-    const n = pick([100, 200, 250, 500]), pr = rnd(3, 9), er = pick([10, 15, 20, 25]), s = er + rnd(5, 16) * 5, per = s - er, max = Math.floor(n * pr * 0.9 / per), x = rnd(Math.max(2, Math.floor(max / 3)), Math.max(3, max));
+    const n = pick([200, 300, 400, 500]), pr = rnd(3, 9) * .5, er = pick([10, 15, 20, 25]), s = er + rnd(5, 16) * 5, per = s - er, max = Math.floor(n * pr * 0.9 / per), x = rnd(Math.max(2, Math.floor(max / 3)), Math.max(3, max));
     const ont = n * pr, uit = x * per;
     return { q:`Bij een verzekeraar betalen <b>${n} mensen</b> elke maand ${eur(pr)} premie. In een maand worden <b>${x} fietsen</b> van ${eur(s)} gestolen. Iedereen heeft ${eur(er)} eigen risico.<br>Hoeveel houdt de verzekeraar die maand over?`,
       fields:[{ kind:'money', label:'Premies samen', ans:ont, eur:true }, { kind:'money', label:'Betaalde schade', ans:uit, eur:true }, { kind:'money', label:'Houdt over', ans:ont - uit, eur:true }],
