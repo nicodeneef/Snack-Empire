@@ -46,7 +46,7 @@ K = {
  [('Procenten', PROC + ' Voorbeeld: 20% van € 15,00. 100% = € 15,00 → 1% = € 0,15 → 20% = 20 × € 0,15 = € 3,00.'),
   ('Korting','prijs − korting = wat je betaalt. € 15,00 − € 3,00 = € 12,00.')]),
 4: kader([
- ('Consumentenbond','organisatie die de consument steunt. Test producten en krijgt geld van leden, niet van bedrijven.'),
+ ('Consumentenbond','organisatie die de consument steunt. Test producten zelf, zonder invloed van bedrijven. Krijgt vooral geld van leden.'),
  ('Vergelijkend warenonderzoek','test waarin producten van verschillende merken met elkaar worden vergeleken.'),
  ('NVWA','hoort bij de overheid. Controleert of producten veilig zijn (Warenwet) en kan een boete geven.'),
  ('Deugdelijk product','gaat bij normaal gebruik een redelijke tijd mee. Is dat niet zo, dan moet de winkel helpen.'),
