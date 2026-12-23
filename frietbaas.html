@@ -319,6 +319,7 @@ main:has([data-pin]){max-width:1180px}
 .btn:disabled{color:var(--donker)}
 @media (max-width:560px){#top:not(.open) #hSpaar:not(.hidden)~#hStars{display:none}.bins.drie{grid-template-columns:1fr!important}.bins.drie .bin{min-height:56px}.kaarten{grid-template-columns:1fr 1fr}.game{padding:12px}.mw{padding:6px 2px;font-size:14px}.mdots i{width:6px;height:6px;}.kt{align-items:flex-start;flex-direction:column}.kt .btn{margin:0 6px 0 0;padding:6px 8px;font-size:14px}.talk .prev .face{width:40px;height:40px;flex-basis:40px}#goal{margin:-4px 0 10px}.day.soon{display:none}.bgr{flex-wrap:wrap}.bgr:has(.stp)>span:first-child{flex:1 0 100%}.bgr:has(.stp) .stp{margin-left:auto}.gb{height:26px}}
 /* level 3 */
+.ez{color:#D3121A;font-weight:900;font-size:1.15em;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px}
 .contract{max-width:430px;margin:16px auto 6px;background:#fff;border:3px solid var(--donker);border-radius:6px;box-shadow:5px 5px 0 rgba(20,48,31,.18);padding:12px 16px;transform:rotate(-1deg);font-weight:700}.contract>b{display:block;font-family:'Lilita One',sans-serif;font-weight:400;font-size:20px;border-bottom:3px solid var(--donker);padding-bottom:6px;margin-bottom:6px}.contract>b span{font:700 14px Nunito,sans-serif;float:right;padding-top:5px}.contract>div{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:8px}.contract>div.hier{background:#FFE58A;outline:3px solid #F2A81D}
 .zoeksvg{display:block;width:100%;height:auto;border:3px solid var(--donker);border-radius:16px;margin:8px 0}.plek{cursor:pointer}.plek:focus{outline:none}.plek:hover circle,.plek:focus circle{stroke:var(--knop);stroke-width:7}.plek.nu circle{stroke:#F2A81D;stroke-width:8}.plek.af{cursor:default}.kijk{display:flex;gap:14px;align-items:center;background:var(--bg);border:3px solid var(--donker);border-radius:16px;padding:12px 14px;font-weight:700}.kijk .ke{font-size:44px;line-height:1}.kijk b{font-family:'Lilita One',sans-serif;font-weight:400;font-size:20px}.wetten{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.mint td,.mint th{padding:5px 10px}
 .memo{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.mk{aspect-ratio:1/.86;border:3px solid var(--donker);border-bottom-width:6px;border-radius:14px;background:repeating-linear-gradient(45deg,#22B45E 0 10px,#4CC274 10px 20px);color:var(--donker);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;min-width:0}.mk.open{background:#fff}.mk.paar{background:#C8F0D6}.mk .ke{font-size:32px;line-height:1.1}.mk b{font:800 15px/1.12 Nunito,sans-serif;hyphens:manual}.mv{font-family:'Lilita One',sans-serif;font-size:36px;color:#fff}
@@ -836,7 +837,7 @@ const DAYS = [
   { n:10, title:'Checkpoint 2', par:'Heb jij level 2 begrepen?' },
   { n:11, title:'Je eerste baantje', par:'3.1 Hoe ga jij geld verdienen?' },
   { n:12, title:'Ieder zijn taak', par:'3.2 Wat voor baan wil jij?' },
-  { n:13, title:'Mag dat wel, Cees?', par:'3.3 Hoe is het werk geregeld?', soon:true },
+  { n:13, title:'Mag dat wel, Cees?', par:'3.3 Hoe is het werk geregeld?' },
   { n:14, title:'De laatste zaterdag', par:'3.4 Wat als er geen werk is?', soon:true },
   { n:15, title:'Checkpoint 3', par:'Heb jij level 3 begrepen?', soon:true }
 ];
@@ -2168,10 +2169,9 @@ TRAINERS.dag6 = () => {
   if (type === 3){ const z = rnd(20, 60), k = rnd(5, 20), a = rnd(5, 25), b = rnd(5, 20) + .5, tot = r2(z + k - a - b);
     if (tot > 0) return { q:`Begroting: zakgeld ${eur(z)}, klusjes ${eur(k)}. Uitgaven: sportclub ${eur(a)}, snacks ${eur(b)}. Hoeveel hou je over?`, a:tot, why:`Inkomsten: ${eur(z + k)}. Uitgaven: ${eur(r2(a + b))}. Over: ${eur(tot)}.` };
     return { q:`Inkomsten: ${eur(z + k)}. Uitgaven: ${eur(a)}. Hoeveel hou je over?`, a:r2(z + k - a), why:`${eur(z + k)} − ${eur(a)} = ${eur(r2(z + k - a))}.` }; }
-  if (type === 4){ const L = [['Karin werkt op een kantoor en krijgt elke maand geld','Loon'],['Cees houdt geld over aan zijn eigen kraam','Winst'],['Een buurman is werkloos en krijgt geld van de overheid','Uitkering'],['Karin krijgt kinderbijslag','Uitkering'],['De bakker verdient geld met zijn eigen bakkerij','Winst'],['Een vakkenvuller krijgt geld van de supermarkt','Loon']], [t, a] = L[rnd(0, 5)];
-    return { q:`${t}. Welk soort inkomen is dat?`, opts:['Loon','Winst','Uitkering'], a, why:'Loon krijg je als je in dienst bent bij een bedrijf. Winst heb je uit je eigen bedrijf. Een uitkering krijg je van de overheid.' }; }
-  const U = [['Huur','Vaste last'],['Een telefoonabonnement','Vaste last'],['Contributie van de sportclub','Vaste last'],['Boodschappen','Huishoudelijke uitgave'],['Een cadeautje voor een vriend','Huishoudelijke uitgave'],['Shampoo','Huishoudelijke uitgave'],['Een nieuwe wasmachine','Incidentele uitgave'],['Een zomervakantie','Incidentele uitgave'],['Een winterjas','Incidentele uitgave']], [t, a] = U[rnd(0, 8)];
-  return { q:`${t}. Welke soort uitgave is dat?`, opts:['Vaste last','Huishoudelijke uitgave','Incidentele uitgave'], a, why:'Vaste lasten betaal je steeds op vaste momenten. Huishoudelijke uitgaven zijn dagelijkse uitgaven. Incidentele uitgaven doe je af en toe.' };
+  if (type === 4){ const i = rnd(20, 60), u = i + rnd(3, 25) + [0, .5][rnd(0, 1)]; return { q:`Je inkomsten zijn <b>${eur(i)}</b>. Je uitgaven zijn <b>${eur(u)}</b>. Hoeveel kom je tekort?`, a:r2(u - i), why:`Tekort: uitgaven − inkomsten = ${eur(u)} − ${eur(i)} = ${eur(r2(u - i))}.` }; }
+  const wk = rnd(0, 1), b = rnd(2, 40) * .5, n = wk ? 52 : 12;
+  return { q:`Je betaalt <b>${eur(b)}</b> per ${wk ? 'week' : 'maand'}. Hoeveel is dat per jaar?`, a:r2(b * n), why:`Een jaar heeft ${n} ${wk ? 'weken' : 'maanden'}. ${n} × ${eur(b)} = ${eur(r2(b * n))}.` };
 };
 const WM_NOTE = { word:'Van week naar maand', def:'Reken altijd eerst uit hoeveel het per jaar is. 1 jaar = 12 maanden = 52 weken. Van week naar maand: × 52 en dan ÷ 12. Van maand naar week: × 12 en dan ÷ 52. Voorbeeld: € 3,00 per week = € 156,00 per jaar = € 13,00 per maand.' };
 DAY_DEFS[6] = {
@@ -2268,7 +2268,7 @@ DAY_DEFS[6] = {
       hint:'Je hebt een tekort. Er moet meer in, of er moet minder uit.', explain:'Bij een tekort kun je twee dingen doen: minder uitgeven of je inkomsten vergroten.' },
     { t:'q', nr:5, id:'d6_maand', kind:'num', text:'Rekenen! Je wast voortaan elke week de auto van de buurman, voor € 6,00 per keer. Hoeveel is dat per maand?', answer:26,
       tip: () => 'Eerst naar een jaar, dan naar een maand:' + wmTab(6, true), hint: r => r.lastVal === 24 ? 'Je hebt 4 × € 6,00 gedaan. Een maand heeft iets meer dan 4 weken! Reken eerst uit hoeveel het per jaar is.' : 'Doe eerst × 52 en daarna ÷ 12.', explain:'€ 6,00 × 52 = € 312,00 per jaar. € 312,00 ÷ 12 = € 26,00 per maand.' },
-    { t:'trainer', kind:'dag6', intro:'Goed gedaan, maand 1 zit erop! In de rekentrainer oefen je omrekenen van week naar maand en terug, begrotingen, soorten inkomens en soorten uitgaven. Elke 5 goede sommen is 1 extra ster.' }
+    { t:'trainer', kind:'dag6', intro:'Goed gedaan, maand 1 zit erop! In de rekentrainer reken je om van week naar maand en terug, en je rekent met begrotingen. Elke 5 goede sommen is 1 extra ster.' }
   ]
 };
 STORY_DEFAULT[6] = { goal:15, saved:20, w1nee:1, eten5:1, klus:1, geleend:1 };
@@ -2397,10 +2397,9 @@ TRAINERS.dag7 = () => {
     if (type === 1) return { q:`Je hebt <b>${eur(S)}</b> op je spaarrekening. De rente is <b>${p}%</b> per jaar. Hoeveel rente krijg je na een jaar?`, a:r, why: vtext(p, S) + '.' };
     return { q:`Je zet <b>${eur(S)}</b> op een spaarrekening met <b>${p}%</b> rente per jaar. Hoeveel staat er na een jaar op?`, a:r2(S + r), why:`Rente: ${eur(r)}. Samen: ${eur(S)} + ${eur(r)} = ${eur(r2(S + r))}.` }; }
   if (type === 3){ const S = rnd(4, 90) * 10; return { q:`Hoeveel is <b>1%</b> van ${eur(S)}?`, a:r2(S / 100), why:`100% = ${eur(S)}. ÷ 100 → 1% = ${eur(r2(S / 100))}.` }; }
-  if (type === 4){ const L = [['Je koopt een broodje','Ruilmiddel'],['Je vergelijkt prijzen op een website','Rekenmiddel'],['Je zet geld op je spaarrekening','Spaarmiddel'],['Je betaalt de bus','Ruilmiddel'],['Een jas kost € 60,00, een trui € 30,00: de jas is twee keer zo duur','Rekenmiddel'],['Je bewaart je verjaardagsgeld voor later','Spaarmiddel']], [t, a] = L[rnd(0, 5)];
-    return { q:`${t}. Welke geldfunctie is dat?`, opts:['Ruilmiddel','Rekenmiddel','Spaarmiddel'], a, why:'Ruilmiddel: je koopt iets. Rekenmiddel: je geeft de waarde aan of vergelijkt. Spaarmiddel: je bewaart geld voor later.' }; }
-  const L = [['Voor een nieuwe fiets','Voor een doel'],['Voor als de wasmachine kapotgaat','Uit voorzorg'],['Omdat de bank je er geld voor geeft','Voor de rente'],['Voor een vakantie','Voor een doel'],['Voor onverwachte kosten','Uit voorzorg']], [t, a] = L[rnd(0, 4)];
-  return { q:`Iemand spaart: "${t}". Welke reden is dat?`, opts:['Voor een doel','Voor de rente','Uit voorzorg'], a, why:'Voor een doel: je wilt iets kopen. Voor de rente: je krijgt geld van de bank. Uit voorzorg: voor onverwachte kosten.' };
+  if (type === 4){ const m = rnd(1, 8) * 5, n = rnd(3, 12); return { q:`Je spaart <b>${eur(m)}</b> per maand. Je spaardoel kost <b>${eur(m * n)}</b>. Hoeveel maanden moet je sparen?`, a:n, unit:'maanden', why:`${eur(m * n)} ÷ ${eur(m)} = ${n} maanden.` }; }
+  const een = rnd(1, 24) * .5, p = rnd(2, 4);
+  return { q:`Van je spaargeld is <b>1%</b> gelijk aan <b>${eur(een)}</b>. De rente is <b>${p}%</b> per jaar. Hoeveel rente krijg je na een jaar?`, a:r2(een * p), why:`1% = ${eur(een)}. × ${p} → ${p}% = ${eur(r2(een * p))}.` };
 };
 
 DAY_DEFS[7] = {
@@ -2481,7 +2480,7 @@ DAY_DEFS[7] = {
       hint:'Ze weet niet of en wanneer het gebeurt.', explain:'Karin spaart voor onverwachte kosten. Dat heet sparen uit voorzorg.' },
     { t:'q', nr:5, id:'d7_rente2', kind:'num', text: () => `Rekenen! Stel dat er <b>${eur(spaarRond() + 100)}</b> op je spaarrekening staat. De rente is 2% per jaar. Hoeveel rente krijg je na een jaar?`, answer: () => r2((spaarRond() + 100) * .02),
       tip: () => 'Ga eerst naar 1%, dan naar 2%:' + vtab(2, spaarRond() + 100, true), hint:'Reken eerst 1% uit (÷ 100) en doe dat keer 2.', explain: () => `1% = ${vE((spaarRond() + 100) / 100)}, dus 2% = ${eur(r2((spaarRond() + 100) * .02))}.` },
-    { t:'trainer', kind:'dag7', intro:'Goed gedaan, maand 2 zit erop! In de rekentrainer oefen je rente berekenen, geldfuncties en redenen om te sparen. Elke 5 goede sommen is 1 extra ster.' }
+    { t:'trainer', kind:'dag7', intro:'Goed gedaan, maand 2 zit erop! In de rekentrainer oefen je met rente en met sparen voor een doel. Elke 5 goede sommen is 1 extra ster.' }
   ]
 };
 STORY_DEFAULT[7] = { goal:15, saved:17, spaarrek:1, patat2:1, taart:1, klus:1, gestort:15 };
@@ -2590,8 +2589,8 @@ TRAINERS.dag8 = () => {
   if (type === 3){ const G = [100, 200, 300, 400, 500, 600][rnd(0, 5)], maak = n => { const m = Math.ceil(G * (1 + rnd(4, 25) / 100) / n); return { n, m, k:n * m - G, l:`${n} termijnen van ${eur(m)}` }; }; let x = maak(5), y = maak(10); while (x.k === y.k) y = maak(10);
     const g = x.k < y.k ? x : y; return { q:`Je leent <b>${eur(G)}</b>. Welke lening is het goedkoopst?`, opts:[x.l, y.l], a:g.l, why:`Kosten van ${x.l}: ${x.n} × ${eur(x.m)} − ${eur(G)} = ${eur(x.k)}. Kosten van ${y.l}: ${y.n} × ${eur(y.m)} − ${eur(G)} = ${eur(y.k)}.` }; }
   if (type === 4){ const m = rnd(4, 18) * 5, r = rnd(1, 4); return { q:`Een maandtermijn is <b>${eur(m + r)}</b>. Daarvan is <b>${eur(r)}</b> rente. Hoeveel is de aflossing?`, a:m, why:`Maandtermijn = aflossing + rente. ${eur(m + r)} − ${eur(r)} = ${eur(m)}.` }; }
-  const L = [['Het terugbetalen van geld dat je hebt geleend','Aflossing'],['Een vergoeding voor het gebruik van geld van de bank','Rente'],['Een vast bedrag dat je elke maand betaalt voor een lening','Maandtermijn'],['Het deel waarmee je schuld kleiner wordt','Aflossing'],['Rente en aflossing samen, per maand','Maandtermijn']], [t, a] = L[rnd(0, 4)];
-  return { q:`${t}. Hoe heet dat?`, opts:['Aflossing','Rente','Maandtermijn'], a, why:'Maandtermijn = aflossing + rente. Aflossing: je betaalt het geleende geld terug. Rente: de vergoeding voor de bank.' };
+  const n = [6, 10, 12][rnd(0, 2)], m = rnd(2, 20) * 5;
+  return { q:`Je moet in totaal <b>${eur(n * m)}</b> terugbetalen, in <b>${n} gelijke termijnen</b>. Hoeveel is één termijn?`, a:m, why:`${eur(n * m)} ÷ ${n} = ${eur(m)}.` };
 };
 
 DAY_DEFS[8] = {
@@ -2801,10 +2800,9 @@ TRAINERS.dag9 = () => {
     return { q:`${w}. De schade is <b>${eur(s)}</b>. Je eigen risico is <b>${eur(e)}</b>. Hoeveel krijg je van de verzekeraar?`, a:s - e, why:`Schade − eigen risico: ${eur(s)} − ${eur(e)} = ${eur(s - e)}.` }; }
   if (type === 3){ const p = rnd(3, 25); return { q:`De premie van een verzekering is <b>${eur(p)} per maand</b>. Hoeveel premie betaal je in een jaar?`, a:p * 12, why:`Een jaar heeft 12 maanden. 12 × ${eur(p)} = ${eur(p * 12)}.` }; }
   if (type === 4){ const i = rnd(0, 2), w = [[20, 50], [55, 100], [110, 250]][i], v = Math.round(rnd(w[0], w[1]) / 5) * 5, m = rnd(0, 1); return { q:`Je fiets is <b>${eur(v)}</b> waard. Je wilt een verzekering <b>${m ? 'met' : 'zonder'} eigen risico</b>. Zoek de premie per maand op in de tabel.${premieTabel()}`, a:PREMIES[i][1 + m], why:`${eur(v)} valt in de rij "${PREMIES[i][0]}". Premie ${m ? 'met' : 'zonder'} eigen risico: ${eur(PREMIES[i][1 + m])}.` }; }
-  if (type === 5){ const L = [['Een zorgverzekering','Verplicht'],['Een WA-verzekering voor een scooter','Verplicht'],['Een WA-verzekering voor een auto','Verplicht'],['Een fietsverzekering','Vrijwillig'],['Een reisverzekering','Vrijwillig'],['Een inboedelverzekering','Vrijwillig']], [t, a] = L[rnd(0, 5)];
-    return { q:`${t}. Is die verplicht of vrijwillig?`, opts:['Verplicht','Vrijwillig'], a, why:'Verplicht zijn de zorgverzekering en de WA-verzekering voor een brommer, scooter of auto. De rest is vrijwillig.' }; }
-  const L = [['Het bedrag dat je betaalt voor een verzekering','Premie'],['Het bewijs dat je een verzekering hebt','Polis'],['Het deel van de schade dat je zelf betaalt','Eigen risico'],['De kans dat je schade hebt','Risico'],['Het bedrijf waar je een verzekering afsluit','Verzekeraar'],['De persoon die een verzekering afsluit','Verzekerde'],['Hierin staat waar je wel of geen recht op hebt','Polisvoorwaarden']], [t, a] = L[rnd(0, 6)];
-  return { q:`${t}. Hoe heet dat?`, opts:shuffle([a, ...shuffle(L.map(x => x[1]).filter(x => x !== a)).slice(0, 2)]), a, why:`${t}: dat is ${a.toLowerCase()}.` };
+  if (type === 5){ const met = rnd(3, 12), zon = met + rnd(1, 5); return { q:`Een verzekering kost <b>${eur(zon)}</b> per maand zonder eigen risico en <b>${eur(met)}</b> per maand met eigen risico. Hoeveel premie scheelt dat in een jaar?`, a:(zon - met) * 12, why:`Per maand: ${eur(zon)} − ${eur(met)} = ${eur(zon - met)}. Per jaar: 12 × ${eur(zon - met)} = ${eur((zon - met) * 12)}.` }; }
+  const s = rnd(12, 60) * 10, e = [15, 20, 25, 30, 50, 100][rnd(0, 5)];
+  return { q:`De schade is <b>${eur(s)}</b>. De verzekeraar betaalt <b>${eur(s - e)}</b>. Hoeveel is je eigen risico?`, a:e, why:`Schade − wat je krijgt: ${eur(s)} − ${eur(s - e)} = ${eur(e)}.` };
 };
 
 DAY_DEFS[9] = {
@@ -3079,8 +3077,8 @@ TRAINERS.dag11 = () => {
   if (type === 3){ const n = rnd(10, 50) * 25, i = rnd(4, 40) * 5; return { q:`Je krijgt <b>${eur(n)}</b> op je bankrekening. Er was <b>${eur(i)}</b> ingehouden. Wat is je brutoloon?`, a:n + i, why:`Je rekent terug: nettoloon + inhoudingen = ${eur(n)} + ${eur(i)} = ${eur(n + i)}.` }; }
   if (type === 4){ const u = rnd(3, 20), l = [4.6, 5, 5.5, 6.2, 7.75, 8][rnd(0, 5)]; return { q:`Je werkt <b>${u} uur</b> en verdient <b>${eur(l)}</b> bruto per uur. Hoeveel is je brutoloon?`, a:r2(u * l), why:`${u} × ${eur(l)} = ${eur(r2(u * l))}.` }; }
   if (type === 5){ const b = rnd(10, 60) * 20, i = Math.round(b * rnd(5, 25) / 100); return { q:`Je brutoloon is <b>${eur(b)}</b> en je nettoloon is <b>${eur(b - i)}</b>. Hoeveel is er ingehouden?`, a:i, why:`${eur(b)} − ${eur(b - i)} = ${eur(i)}.` }; }
-  const L = [['Iemand die mensen in dienst heeft en hun loon betaalt','Werkgever'],['Iemand die in loondienst werkt','Werknemer'],['Een baan waarvoor iemand gezocht wordt','Vacature'],['De tijd waarin je allebei meteen mag stoppen','Proeftijd'],['Afspraken over werk voor een hele bedrijfstak','Cao'],['Het loon waar nog niets af is','Brutoloon'],['Het loon dat je op je bankrekening krijgt','Nettoloon'],['De afspraak dat je bij een werkgever komt werken','Arbeidsovereenkomst']], [t, a] = L[rnd(0, 7)];
-  return { q:`${t}. Hoe heet dat?`, opts:shuffle([a, ...shuffle(L.map(x => x[1]).filter(x => x !== a)).slice(0, 2)]), a, why:`${t}: ${a.toLowerCase()}.` };
+  const z = rnd(2, 4), u = rnd(3, 7), l = [5, 5.5, 6, 6.5, 8][rnd(0, 4)];
+  return { q:`Je werkt deze maand <b>${z} zaterdagen</b> van <b>${u} uur</b>. Je verdient <b>${eur(l)}</b> bruto per uur. Hoeveel is je brutoloon?`, a:r2(z * u * l), why:`${z} × ${u} = ${z * u} uur. ${z * u} × ${eur(l)} = ${eur(r2(z * u * l))}.` };
 };
 const REGELS14 = `<table class="cmp" style="margin-top:14px"><tr><th>Als je 14 bent</th><th>Mag het?</th></tr><tr><td>Licht werk op zaterdag, zoals inpakken</td><td>✅ ja</td></tr><tr><td>Dat werk op een schooldag</td><td>❌ nee</td></tr><tr><td>Bakken bij een hete friteuse</td><td>❌ nee</td></tr><tr><td>Achter de kassa staan</td><td>❌ nee</td></tr></table>`;
 const BAKJES = { titel:'Verkochte bakjes patat per zaterdag', eenheid:'bakjes', data:[['Week 1', 60], ['Week 2', 70], ['Week 3', 90], ['Week 4', 100]], open:[2, 3], max:120, stap:10 };
@@ -3187,7 +3185,7 @@ DAY_DEFS[11] = {
       hint:'Hoe heten de bedragen tussen bruto en netto op je loonstrook?', explain:'Van je brutoloon gaan de inhoudingen af: loonbelasting en sociale premies. Wat overblijft, is je nettoloon.' },
     { t:'q', nr:5, id:'d11_netto', kind:'num', text:'Rekenen! Sanne werkt in een kapsalon. Haar brutoloon is € 620,00. De inhoudingen zijn € 85,50. Wat is haar nettoloon?', answer:534.5,
       tip:'Nettoloon = brutoloon − inhoudingen.', hint: r => Math.abs(r.lastVal - 705.5) < .01 ? 'Je hebt de inhoudingen erbij opgeteld. Ze gaan er juist af!' : 'Haal de inhoudingen van het brutoloon af.', explain:'€ 620,00 − € 85,50 = € 534,50.' },
-    { t:'trainer', kind:'dag11', intro:'Goed gedaan, je eerste werkmaand zit erop! In de rekentrainer oefen je met brutoloon, nettoloon en inhoudingen. Elke 5 goede sommen is 1 extra ster.' }
+    { t:'trainer', kind:'dag11', intro:'Goed gedaan, je eerste werkmaand zit erop! In de rekentrainer reken je met brutoloon, nettoloon en inhoudingen. Elke 5 goede sommen is 1 extra ster.' }
   ]
 };
 STORY_DEFAULT[11] = { goal:40, saved:47.5, vragen:1, eten5:1, feest:1, terug:20, restschuld:0 };
@@ -3294,12 +3292,12 @@ STEP.braderie = function(s){
 TRAINERS.dag12 = () => {
   const type = rnd(1, 6), aantal = (p, t, u) => gtab([{ a:'100%', b:String(t) }, { a:'1%', b:(t / 100).toLocaleString('nl-NL'), op:'÷ 100' }, { a:p + '%', b:String(t * p / 100), op:'× ' + p }], '%', u);
   if (type <= 2){ const t = [200, 300, 400, 500, 600, 800][rnd(0, 5)], p = [10, 15, 20, 25, 30, 35, 40, 45, 60][rnd(0, 8)], w = [['leerlingen', 'In een cirkeldiagram zie je hoe leerlingen naar school komen', 'met de bus'], ['klanten', 'In een cirkeldiagram zie je hoe klanten betalen', 'contant'], ['werknemers', 'In een cirkeldiagram zie je welke baan werknemers hebben', 'in deeltijd']][rnd(0, 2)];
-    return { q:`${w[1]}. Er zijn <b>${t}</b> ${w[0]}. Het stuk "${w[2]}" is <b>${p}%</b>. Hoeveel ${w[0]} zijn dat?`, a:t * p / 100, unit:w[0], why:aantal(p, t) }; }
+    return { q:`${w[1]}. Er zijn <b>${t}</b> ${w[0]}. Het stuk "${w[2]}" is <b>${p}%</b>. Hoeveel ${w[0]} zijn dat?`, a:t * p / 100, unit:w[0], why:aantal(p, t, '') }; }
   if (type === 3){ const a = [40, 45, 50, 55][rnd(0, 3)], b = [15, 20, 25][rnd(0, 2)]; return { q:`Een cirkeldiagram heeft drie stukken. Twee stukken zijn <b>${a}%</b> en <b>${b}%</b>. Hoeveel procent is het derde stuk?`, a:100 - a - b, unit:'%', why:`De hele cirkel is 100%. ${a} + ${b} = ${a + b}. En 100 − ${a + b} = ${100 - a - b}%.` }; }
   if (type === 4){ const u = rnd(6, 30), b = u * 5, t = b / 10; return { q:`Je werkt <b>${u} uur</b> voor <b>€ 5,00</b> bruto per uur. Er wordt <b>10%</b> ingehouden. Wat is je nettoloon?`, a:r2(b - t), why:`Brutoloon: ${u} × ${eur(5)} = ${eur(b)}. ${vtab(10, b)}Nettoloon: ${eur(b)} − ${eur(t)} = ${eur(r2(b - t))}.` }; }
-  if (type === 5){ const L = [['een melkveehouderij', 'Agrarisch'], ['een appelboer', 'Agrarisch'], ['een bosbouwbedrijf', 'Agrarisch'], ['een fietsenfabriek', 'Industrieel'], ['een meubelmakerij', 'Industrieel'], ['een kledingfabriek', 'Industrieel'], ['een kapperszaak', 'Dienstverlenend'], ['een sportschool', 'Dienstverlenend'], ['een transportbedrijf', 'Dienstverlenend']], [t, a] = L[rnd(0, 8)]; return { q:`In welke productiesector zit <b>${t}</b>?`, opts:['Agrarisch', 'Industrieel', 'Dienstverlenend'], a, why:'Agrarisch: grondstoffen uit de natuur. Industrieel: goederen maken. Dienstverlenend: diensten leveren.' }; }
-  const L = [['Je baan stopt op 1 september', 'Tijdelijke baan'], ['In je contract staat geen einddatum', 'Vaste baan'], ['Je werkt 16 uur per week', 'Deeltijdbaan'], ['Je hebt een volledige werkweek van 38 uur', 'Voltijdbaan'], ['Je hebt een contract voor een half jaar', 'Tijdelijke baan'], ['Je werkt minder dan het volledige aantal uren per week', 'Deeltijdbaan']], [t, a] = L[rnd(0, 5)];
-  return { q:`${t}. Hoe heet zo'n baan?`, opts:shuffle(['Tijdelijke baan', 'Vaste baan', 'Deeltijdbaan', 'Voltijdbaan']), a, why:'Tijdelijk of vast gaat over hoe lang je mag blijven. Deeltijd of voltijd gaat over hoeveel uur je per week werkt.' };
+  if (type === 5){ const d = rnd(2, 5), h = rnd(4, 8); return { q:`Iemand werkt <b>${d} dagen</b> per week, <b>${h} uur</b> per dag. Hoeveel uur is dat per week?`, a:d * h, unit:'uur', why:`${d} × ${h} = ${d * h} uur.` }; }
+  const vol = [36, 38, 40][rnd(0, 2)], deel = rnd(8, 32);
+  return { q:`Een voltijdbaan is bij dit bedrijf <b>${vol} uur</b> per week. Noor werkt in deeltijd: <b>${deel} uur</b> per week. Hoeveel uur werkt zij minder?`, a:vol - deel, unit:'uur', why:`${vol} − ${deel} = ${vol - deel} uur.` };
 };
 const BRADERIE = { titel:'Bestellingen op de braderie (in %)', totaal:200, delen:[['Patat', 50, '🍟', 100], ['Frikandel', 25, '🌭', 50], ['Drinken', 15, '🥤', 30], ['IJs', 10, '🍦', 20]], volgorde:[1, 0, 3, 2] };
 const contractTabel = '<table class="cmp" style="margin-top:14px"><tr><th></th><th>Contract A</th><th>Contract B</th></tr><tr><td>Hoeveel uur?</td><td>40 uur per week</td><td>20 uur per week</td></tr><tr><td>Hoe lang?</td><td>tot 1 september</td><td>geen einddatum</td></tr></table>';
@@ -3385,7 +3383,7 @@ DAY_DEFS[12] = {
       hint:'Denk aan de braderie. Wat gebeurde er toen ieder zijn eigen taak kreeg?', explain:'Door arbeidsverdeling kun je je specialiseren. Dan werk je beter en sneller.' },
     { t:'q', nr:5, id:'d12_cirkel', kind:'num', unit:'leerlingen', text:'Rekenen! Op een school zitten 400 leerlingen. In het cirkeldiagram zie je hoe zij naar school komen. Hoeveel leerlingen komen met de bus?', answer:60, html: () => cirkelBlok({ titel:'Hoe kom je naar school? (in %)', delen:[['Fiets', 65, '🚲'], ['Bus', 15, '🚌'], ['Lopend', 20, '🚶']] }),
       tip: () => 'Lees het percentage af. Reken dan met de verhoudingstabel: van 100% naar 1%, en dan verder.' + gtab([{ a:'100%', b:'400' }, { a:'1%', b:'?', op:'÷ 100' }, { a:'15%', b:'?', op:'× 15' }], '%', ''), hint: r => r.lastVal === 15 ? 'Dat is het percentage. Hoeveel leerlingen zijn dat?' : 'De bus is 15%. En 1% van 400 is 4.', explain: () => gtab([{ a:'100%', b:'400' }, { a:'1%', b:'4', op:'÷ 100' }, { a:'15%', b:'60', op:'× 15' }], '%', '') },
-    { t:'trainer', kind:'dag12', intro:'Wat een maand! In de rekentrainer oefen je met cirkeldiagrammen, loon en soorten banen. Elke 5 goede sommen is 1 extra ster.' }
+    { t:'trainer', kind:'dag12', intro:'Wat een maand! In de rekentrainer reken je met cirkeldiagrammen, loon en werktijden. Elke 5 goede sommen is 1 extra ster.' }
   ]
 };
 STORY_DEFAULT[12] = { goal:85, saved:87.5, uren:16, rust:1, deel:1, dst:1 };
@@ -3401,6 +3399,204 @@ STORY[12] = (f, n) => ({
   qs:[
     { q:'Waarom koos Daan voor contract B?', o:['Het had geen einddatum en paste bij zijn school','Hij wilde zo veel mogelijk uren werken','Hij wilde na de zomer stoppen'], a:'Het had geen einddatum en paste bij zijn school' },
     { q:'Waarom lukte het op de braderie wel toen jullie samenwerkten?', o:['Ieder kreeg een taak waar hij goed in was','Er kwamen minder klanten','De patat werd goedkoper'], a:'Ieder kreeg een taak waar hij goed in was' } ]
+});
+
+// ===================== MINIMUMLOON =====================
+// Elk half jaar (1 januari en 1 juli) controleren op rijksoverheid.nl. Alleen deze regel aanpassen; de sommen rekenen mee.
+const MINLOON = { vanaf:'1 januari 2027', b:{ 21:15.29, 20:13.38, 19:11.47, 18:9.56, 17:7.65, 16:6.12, 15:4.59 } };
+const DAAN_OUD = 10, daanTekort = () => r2(MINLOON.b[19] - DAAN_OUD);
+const minTabel = mij => `<div style="width:100%"><table class="cmp mint" style="margin-top:14px"><tr><th>Leeftijd</th><th>Minimaal per uur (bruto)</th></tr>${[21, 20, 19, 18, 17, 16, 15].map(l => `<tr class="${l === mij ? 'mij' : ''}"><td>${l === 21 ? '21 jaar en ouder' : l + ' jaar'}</td><td>${eur(MINLOON.b[l])}</td></tr>`).join('')}</table><div class="small">Bedragen vanaf ${MINLOON.vanaf}</div></div>`;
+
+// ===================== HET ROOSTER VAN CEES =====================
+const ROOSTER = [ { t:'📅 Maandag t/m zaterdag: 6 dagen', n:'hoogstens 5 dagen', c:'Een vrije dag extra? Wat moet je daar nou mee?' }, { t:'⏱️ 9 uur werken per dag', n:'hoogstens 7 uur per dag', c:'Zeven? Ik begin dan net warm te worden!' }, { t:'☕ Elke dag een uur pauze' }, { t:'🕘 Van 11.00 tot 21.00 uur', n:'hoogstens tot 20.00 uur', c:'Maar om negen uur is de patat juist het lekkerst!' }, { t:'🧮 Samen 54 uur per week', n:'hoogstens 35 uur per week', c:'35 uur?! Dan moet ik zélf ook nog werken!' }, { t:'😴 Zondag vrij' } ];
+const REGELS_VAK = '<table class="cmp" style="margin-top:14px"><tr><th>13 en 14 jaar, in de vakantie</th><th>Hoogstens</th></tr><tr><td>Dagen per week</td><td>5 dagen</td></tr><tr><td>Uren per dag</td><td>7 uur</td></tr><tr><td>Uren per week</td><td>35 uur</td></tr><tr><td>Tot hoe laat?</td><td>20.00 uur</td></tr></table>';
+STEP.rooster = function(){
+  const gev = new Set(), moet = ROOSTER.filter(x => x.n).length;
+  const teken = fb => {
+    app().innerHTML = `${progressBar()}<div class="card"><div class="moment">Week 1 · maandag, vakantie!</div>${sayHtml('neef', 'Leg het rooster van Cees naast de regels. Tik aan wat niet mag.')}${REGELS_VAK}
+      <p style="font-weight:800;margin:14px 0 6px">🔍 Gevonden: ${gev.size} van ${moet}</p><div class="servet"><b>JOUW ROOSTER</b>${ROOSTER.map((x, i) => `<button class="srv ${gev.has(i) ? 'ok' : ''}" data-i="${i}" ${gev.has(i) ? 'disabled' : ''}>${gev.has(i) ? `<s>${x.t}</s><br>${x.n}` : x.t}</button>`).join('')}</div><div id="sF">${fb || ''}</div></div>`;
+    app().querySelectorAll('.srv').forEach(b => b.onclick = () => { const i = +b.dataset.i, x = ROOSTER[i];
+      if (!x.n){ $('sF').innerHTML = '<div class="fb" style="border:2px solid var(--midden)">Dit mag gewoon. Zoek verder!</div>'; return; }
+      gev.add(i); addHappy(1); const c = `<div class="fb goed" style="margin-top:12px"><div class="head">✓ Klopt, dat mag niet!</div><b>Cees:</b> "${x.c}"</div>`;
+      const y = scrollY; teken(gev.size === moet ? c + '<div class="row"><button class="btn" id="go">Dit rooster kan niet, Cees!</button></div>' : c); window.scrollTo({ top:y });
+      if (gev.size === moet){ app().querySelectorAll('.srv').forEach(q => q.disabled = true); $('go').onclick = nextStep; $('go').scrollIntoView({ block:'center', behavior:'smooth' }); } });
+  };
+  teken();
+};
+
+// ===================== SPEL: ZOEK DE OVERTREDING =====================
+const WETTEN = [['ok', '👍 Dit is in orde'], ['arbo', '🦺 Arbowet'], ['tijd', '⏰ Arbeidstijdenwet'], ['loon', '💶 Minimumloon']];
+const PLEKKEN = [
+  { id:'olie', x:210, y:352, e:'💧', n:'De vloer', t:'Er ligt een grote plas olie op de vloer. Cees stapt er steeds overheen.', a:'arbo', w:'Je kunt uitglijden. De werkplek moet veilig zijn, en dat staat in de Arbowet.' },
+  { id:'snoer', x:330, y:300, e:'🔌', n:'Het snoer', t:'Het snoer van de friteuse is kapot. Er zit plakband omheen.', a:'arbo', w:'Een kapot snoer is gevaarlijk. Veilig werken staat in de Arbowet.' },
+  { id:'nadja', x:86, y:112, e:'📋', n:'Rooster van Nadja (14)', t:'Vrijdag: Nadja werkt van 15.00 tot 21.00 uur.', a:'tijd', w:'Nadja is 14. Ze mag in de vakantie tot 20.00 uur werken. Dat staat in de Arbeidstijdenwet.' },
+  { id:'rust', x:206, y:112, e:'🗓️', n:'Rooster van Daan (19)', t:'Daan werkt 14 dagen achter elkaar, zonder één vrije dag.', a:'tijd', w:'Ook een volwassene heeft recht op rust. Rusttijden staan in de Arbeidstijdenwet.' },
+  { id:'loon', x:560, y:236, e:'🧾', n:'Loonstrook van Daan (19)', t:() => `Uurloon: ${eur(DAAN_OUD)} bruto.`, a:'loon', w:() => `Iemand van 19 jaar moet minstens ${eur(MINLOON.b[19])} per uur verdienen.` },
+  { id:'blus', x:560, y:112, e:'🧯', n:'De brandblusser', t:'De brandblusser hangt aan de muur. Hij is dit jaar nog gecontroleerd.', a:'ok', w:'Precies zoals het hoort. Dat doet Cees goed!' },
+  { id:'hand', x:436, y:238, e:'🧤', n:'De handschoenen', t:'Cees draagt dikke handschoenen als hij de hete mand pakt.', a:'ok', w:'Zo verbrandt hij zich niet. Dat is veilig werken.' },
+  { id:'zout', x:96, y:236, e:'🍟', n:'Een bakje patat', t:'Op deze patat zit veel te veel zout. Bah!', a:'ok', w:'Het is niet lekker, maar het heeft niets met veilig of eerlijk werk te maken.' } ];
+const kraamSvg = klaar => `<svg class="zoeksvg" viewBox="0 0 640 420" role="group" aria-label="De kraam van Cees vanbinnen">
+  <rect width="640" height="420" fill="#F5E3B5"/>${Array.from({ length:8 }, (_, i) => `<rect x="${i * 80}" y="0" width="80" height="40" fill="${i % 2 ? '#fff' : '#E3171F'}"/>`).join('')}<rect y="40" width="640" height="6" fill="#14301F"/>
+  <rect y="290" width="640" height="130" fill="#C9B48A"/>${Array.from({ length:9 }, (_, i) => `<path d="M${i * 80} 290 L${i * 80 - 60} 420" stroke="#B39C6E" stroke-width="3"/>`).join('')}
+  <rect x="30" y="250" width="180" height="56" rx="6" fill="#B5553A" stroke="#14301F" stroke-width="4"/><rect x="24" y="240" width="192" height="16" rx="4" fill="#7A4A28" stroke="#14301F" stroke-width="4"/>
+  <rect x="256" y="196" width="130" height="110" rx="8" fill="#9AA3A8" stroke="#14301F" stroke-width="4"/><rect x="268" y="206" width="106" height="24" rx="4" fill="#F2C230" stroke="#14301F" stroke-width="3"/><circle cx="290" cy="262" r="8" fill="#E3171F" stroke="#14301F" stroke-width="3"/><circle cx="320" cy="262" r="8" fill="#22B45E" stroke="#14301F" stroke-width="3"/>
+  <g transform="translate(402 120)"><rect x="6" y="66" width="60" height="92" rx="12" fill="#fff" stroke="#14301F" stroke-width="4"/><rect x="14" y="16" width="44" height="50" rx="14" fill="#E8B48A" stroke="#14301F" stroke-width="4"/><rect x="10" y="4" width="52" height="18" rx="6" fill="#E3171F" stroke="#14301F" stroke-width="4"/><circle cx="28" cy="38" r="5" fill="none" stroke="#14301F" stroke-width="3"/><circle cx="46" cy="38" r="5" fill="none" stroke="#14301F" stroke-width="3"/><path d="M22 52 Q36 66 50 52 L46 64 H26 Z" fill="#5B3A1E"/></g>
+  <rect x="500" y="256" width="126" height="56" rx="6" fill="#B5553A" stroke="#14301F" stroke-width="4"/><rect x="494" y="246" width="138" height="16" rx="4" fill="#7A4A28" stroke="#14301F" stroke-width="4"/>
+  ${PLEKKEN.map((p, i) => { const k = klaar[p.id]; return `<g class="plek ${k == null ? '' : 'af'}" data-i="${i}" role="button" tabindex="${k == null ? 0 : -1}" aria-label="${esc(p.n)}${k == null ? '' : ', bekeken'}">${p.id === 'olie' ? `<ellipse cx="${p.x}" cy="${p.y}" rx="62" ry="22" fill="#6B5A1E" opacity=".8"/>` : ''}<circle cx="${p.x}" cy="${p.y}" r="42" fill="${p.id === 'olie' ? 'transparent' : '#FFFDF2'}" stroke="${k == null ? '#14301F' : k ? '#22B45E' : '#E3171F'}" stroke-width="${k == null ? (p.id === 'olie' ? 0 : 3) : 7}"/><text x="${p.x}" y="${p.y + 15}" text-anchor="middle" font-size="42">${p.e}</text>${k == null ? '' : `<text x="${p.x + 30}" y="${p.y - 20}" text-anchor="middle" font-size="30">${k ? '✅' : '❌'}</text>`}</g>`; }).join('')}</svg>`;
+STEP.zoek = function(s){
+  app().innerHTML = `${progressBar()}<div class="card"><div class="moment">Werknemer van de maand</div>${sayHtml('samira', 'Loop je even met me mee door de kraam? Jij werkt hier, dus jij weet waar je moet kijken.')}
+    ${lijst(13, true)}<p style="margin-top:14px"><b>Zo werkt het:</b> tik op acht plekken in de kraam. Lees wat je ziet. Is het in orde, of hoort er een regel bij? Er is geen klok.</p><div class="row"><button class="btn" id="start">Start Zoek de overtreding</button></div></div>`;
+  readDelay('start', 'x '.repeat(20));
+  const play = () => { stopSpeak(); const klaar = {}; let pts = 0;
+    const teken = () => { const n = Object.keys(klaar).length;
+      app().innerHTML = `<div class="game"><div class="stat"><span>Bekeken: ${n} van 8</span><span>${pts} punten</span></div>${kraamSvg(klaar)}<div id="zF" style="text-align:left"><p style="font-weight:800;text-align:center">${n ? (n === 7 ? 'Nog één plek!' : `Nog ${8 - n} plekken. Tik op de volgende.`) : 'Tik op een plek om hem van dichtbij te bekijken.'}</p></div></div>`;
+      app().querySelectorAll('.plek:not(.af)').forEach(g => { const f = () => kijk(+g.dataset.i); g.onclick = f; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); f(); } }; }); };
+    const kijk = i => { const p = PLEKKEN[i]; app().querySelectorAll('.plek').forEach(g => g.classList.toggle('nu', +g.dataset.i === i));
+      $('zF').innerHTML = `<div class="kijk"><span class="ke">${p.e}</span><div><b>${p.n}</b><div>${txt(p.t)}</div></div></div><p style="font-weight:900;margin:10px 0 0">Wat vind jij?</p><div class="wetten">${WETTEN.map(w => `<button class="taak" data-w="${w[0]}">${w[1]}</button>`).join('')}</div><div id="zG"></div>`;
+      $('zF').scrollIntoView({ block:'nearest', behavior:'smooth' });
+      app().querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const ok = b.dataset.w === p.a, w = p.a === 'ok' ? 10 : 14; klaar[p.id] = ok; if (ok) pts += w;
+        app().querySelectorAll('[data-w]').forEach(k => { k.disabled = true; if (k.dataset.w === p.a) k.classList.add('goed'); else if (k === b) k.classList.add('fout'); });
+        app().querySelectorAll('.plek').forEach(g => { g.onclick = null; g.onkeydown = null; });
+        const af = Object.keys(klaar).length === 8;
+        $('zG').innerHTML = `<div class="fb ${ok ? 'goed' : 'fout'}"><div class="head">${ok ? `✓ Goed gezien! ${w} punten` : '✗ Helaas'}</div>${txt(p.w)}</div><div class="row"><button class="btn" id="nx">${af ? 'Bekijk de uitslag' : 'Verder zoeken'}</button></div>`;
+        $('nx').onclick = () => { if (af) wvmEnd(run.day, s.key, pts, play); else { teken(); window.scrollTo({ top:0 }); } }; $('nx').scrollIntoView({ block:'nearest', behavior:'smooth' }); }); };
+    teken(); window.scrollTo({ top:0 }); };
+  $('start').onclick = play;
+};
+
+// ===================== KORT SPEL: MEMORY =====================
+const MEMO = [['✂️', 'Kapper', 'Kappers|opleiding'], ['👩‍🏫', 'Docent', 'Leraren|opleiding'], ['📱', 'App-bouwer', 'ICT-opleiding'], ['🩺', 'Verpleeg|kundige', 'Zorg|opleiding'], ['🥖', 'Bakker', 'Bakkers|opleiding'], ['🛒', 'Vakken|vuller', 'Geen opleiding nodig']]; // | = hier mag het woord afbreken
+STEP.memory = function(s){
+  const zacht = x => x.replace('|', '\u00ad');
+  app().innerHTML = `${progressBar()}<div class="card"><div class="moment">Minigame</div>${sayHtml('jerryzuil', 'Memory! Zoek steeds het beroep en de scholing die erbij hoort. Let op: bij één beroep heb je geen opleiding nodig.')}<div class="row"><button class="btn" id="start">Start memory</button></div></div>`;
+  readDelay('start', 'x '.repeat(16));
+  const play = () => { stopSpeak(); const K = shuffle(MEMO.flatMap((m, i) => [{ i, e:m[0], t:m[1] }, { i, e: m[2].startsWith('Geen') ? '🙌' : '🎓', t:m[2] }])), open = new Set(), klaar = new Set(); let beurt = 0, eerste = null, wacht = false; const rec = (state.records = state.records || {})[s.key + '_b'];
+    app().innerHTML = `<div class="game"><div class="stat"><span>Paren: <span id="mP">0</span> van 6</span><span>Beurten: <span id="mB">0</span></span></div><div class="memo">${K.map((k, j) => `<button class="mk" data-j="${j}" aria-label="Dichte kaart ${j + 1}"></button>`).join('')}</div><div id="mF" aria-live="polite"></div></div>`;
+    const toon = () => app().querySelectorAll('.mk').forEach((b, j) => { const o = open.has(j) || klaar.has(j); b.classList.toggle('open', o); b.classList.toggle('paar', klaar.has(j)); b.innerHTML = o ? `<span class="ke">${K[j].e}</span><b lang="nl">${zacht(K[j].t)}</b>` : '<span class="mv">?</span>'; b.setAttribute('aria-label', o ? K[j].t.replace('|', '') : 'Dichte kaart ' + (j + 1)); });
+    toon();
+    app().querySelectorAll('.mk').forEach(b => b.onclick = () => { const j = +b.dataset.j; if (wacht || open.has(j) || klaar.has(j)) return; open.add(j); toon();
+      if (eerste == null){ eerste = j; $('mF').innerHTML = ''; return; }
+      beurt++; $('mB').textContent = beurt; const e = eerste; eerste = null;
+      if (K[e].i === K[j].i){ klaar.add(e); klaar.add(j); open.clear(); $('mP').textContent = klaar.size / 2; toon(); const m = MEMO[K[j].i]; $('mF').innerHTML = `<div class="fb goed">✓ ${m[2].startsWith('Geen') ? 'Vakkenvuller is ongeschoold werk: je hebt er geen beroepsopleiding voor nodig.' : `${m[1].replace('|', '')} is geschoold werk: je volgt eerst een opleiding.`}</div>`;
+        if (klaar.size === 12){ const best = rec == null || beurt < rec; if (best) state.records[s.key + '_b'] = beurt; addHappy(4); state.answers.push({ dag:run.day, vraag:s.key, beurten:beurt, t:Date.now() }); run.games = (run.games || []).filter(g => g.key !== s.key); run.games.push({ key:s.key, score:beurt }); saveNow(); wacht = true; setTimeout(() => { if (!$('mF')) return; $('mF').innerHTML = `<div class="fb goed"><div class="head">🎉 Alle paren in ${beurt} beurten!${best && rec != null ? ' Nieuw record!' : ''}</div>${rec != null && !best ? `Je record is ${rec} beurten.` : 'Kun je het in nog minder beurten?'}</div><div class="row" style="justify-content:center"><button class="btn ghost" id="again">Nog een keer</button><button class="btn" id="go">Verder</button></div>`; $('again').onclick = play; $('go').onclick = nextStep; $('go').scrollIntoView({ block:'nearest', behavior:'smooth' }); }, 900); } }
+      else { wacht = true; setTimeout(() => { open.clear(); wacht = false; if ($('mB')) toon(); }, 1300); } }); };
+  $('start').onclick = play;
+};
+
+// ===================== LEVEL 3, MAAND 3 (dag 13) =====================
+TRAINERS.dag13 = () => {
+  const type = rnd(1, 6), l = rnd(15, 21), nm = l === 21 ? rnd(21, 45) : l, wie = ['Sem', 'Noor', 'Yusuf', 'Lotte', 'Milan', 'Aya'][rnd(0, 5)];
+  if (type <= 2){ const u = rnd(4, 20); return { q:`${wie} is <b>${nm} jaar</b> en werkt <b>${u} uur</b>. Het minimumloon voor deze leeftijd is <b>${eur(MINLOON.b[l])}</b> per uur. Hoeveel moet ${wie} minstens bruto verdienen?`, a:r2(u * MINLOON.b[l]), why:`${u} × ${eur(MINLOON.b[l])} = ${eur(r2(u * MINLOON.b[l]))}.` }; }
+  if (type === 3){ const t = [.5, .75, 1, 1.25, 1.5][rnd(0, 4)], u = rnd(5, 20), k = r2(MINLOON.b[l] - t); return { q:`${wie} moet minstens <b>${eur(MINLOON.b[l])}</b> per uur verdienen, maar krijgt <b>${eur(k)}</b>. Hoeveel krijgt ${wie} te weinig over <b>${u} uur</b>?`, a:r2(t * u), why:`Per uur: ${eur(MINLOON.b[l])} − ${eur(k)} = ${eur(t)}. Over ${u} uur: ${u} × ${eur(t)} = ${eur(r2(t * u))}.` }; }
+  if (type === 4){ const u = rnd(8, 30); return { q:`Je bent 14 en het is vakantie. Je mag hoogstens 35 uur per week werken. Je hebt al <b>${u} uur</b> gewerkt. Hoeveel uur mag je deze week nog werken?`, a:35 - u, unit:'uur', why:`35 − ${u} = ${35 - u} uur.` }; }
+  if (type === 5){ const van = rnd(9, 13), tot = van + rnd(4, 7), [t, w] = [['', tot - van], [' Daarvan heb je <b>1 uur</b> pauze.', tot - van - 1]][rnd(0, 1)]; return { q:`Je werkt op een vakantiedag van <b>${van}.00</b> tot <b>${tot}.00 uur</b>.${t} Hoeveel uur werk je?`, a:w, unit:'uur', why:`${tot} − ${van} = ${tot - van} uur.${t ? ` Min 1 uur pauze = ${w} uur.` : ''}` }; }
+  const dg = 6, ur = rnd(7, 10); return { q:`Je bent 14. Je baas maakt een rooster voor de vakantie: <b>${dg} dagen</b> van <b>${ur} uur</b>. Je mag hoogstens 35 uur per week werken. Hoeveel uur is dit te veel?`, a:dg * ur - 35, unit:'uur', why:`${dg} × ${ur} = ${dg * ur} uur. Te veel: ${dg * ur} − 35 = ${dg * ur - 35} uur.` };
+};
+const SECT = { agr:['agrarisch', 'een opleiding tot bijvoorbeeld dierverzorger, hovenier of teler', 'Boeren gebruiken nu drones om te zien welke planten water nodig hebben.'], ind:['industrieel', 'een opleiding tot bijvoorbeeld meubelmaker, lasser of monteur', 'In fabrieken doen robots steeds meer werk. Die moeten wel gebouwd en gerepareerd worden.'], dst:['dienstverlenend', 'een opleiding tot bijvoorbeeld verkoper, kapper of verzorgende', 'In winkels en snackbars komen steeds meer zelfscankassa\'s en bestelzuilen.'] };
+DAY_DEFS[13] = {
+  title:'Mag dat wel, Cees?',
+  after:'De bestelzuil staat klaar onder een zeil. Cees wrijft in zijn handen. Maar wat betekent dat voor Daan, Nadja en jou?',
+  savePart: r => clamp((r.flags.saved || 0) / (r.flags.goal || 80), 0, 1),
+  steps: () => [
+    { t:'recap', lead:'Eerst twee vragen over vorige maand. ', items:[
+      { q:'Daan werkt 20 uur per week. Een volledige week is 38 uur. Wat voor baan heeft hij?', o:['Een deeltijdbaan','Een voltijdbaan','Een tijdelijke baan'], a:'Een deeltijdbaan', why:'20 uur is minder dan de volledige 38 uur. Dat is een deeltijdbaan.' },
+      { q:'Cees bakt, Daan doet de kassa en jij pakt in. Hoe heet dat?', o:['Arbeidsverdeling','Arbeidsovereenkomst','Proeftijd'], a:'Arbeidsverdeling', why:'Bij arbeidsverdeling heeft ieder zijn eigen taak.' } ] },
+    { t:'talk', moment:'Week 1 · maandag, vakantie!', narr:'Zomervakantie! Het is 30 graden. Het asfalt van het schoolplein is zo heet dat je er een ei op kunt bakken.', lines:[
+      { who:'nadja', text:'Zes weken vrij! Zwemmen, uitslapen, ijsjes…', effect: () => { addMoney('bank', MAANDGELD); betaal(15, ['bank', 'cash', 'spaar']); } },
+      { who:'cees', text:'Vakantie? Mooi! Dan hebben jullie alle tijd om te werken. Ik heb alvast een rooster gemaakt. Zes dagen, negen uur per dag. Gezellig!' },
+      { who:'me', text:'Zes dagen?! Mag dat eigenlijk wel?' } ] },
+    { t:'teach', word:'Arbeidstijdenwet', def:'Wet met regels voor werk- en rusttijden.', intro:'Goede vraag! Daar is een wet voor.', ex:'Voor jongeren zijn de regels extra streng. Jullie groeien nog, hebben minder ervaring, en school gaat voor.' },
+    { t:'rooster' },
+    { t:'say', who:'cees', moment:'Week 1 · maandag, vakantie!', text:'Goed, goed! Dan houden we de zaterdag aan, net als altijd. Vier uur. Regels, regels… Regels zijn voor frikandellen!', note:{ word:'Werktijden als je 13 of 14 bent', def:'In een schoolweek hoogstens 12 uur, en geen licht werk op een schooldag. In een vakantieweek hoogstens 35 uur. Nooit meer dan 7 uur per dag en 5 dagen per week.' } },
+    { t:'choice', who:'cees', stay:true, moment:'Week 1 · maandag, vakantie!', text:'Maar luister. Ik zoek nog iemand voor twee extra dagen, dinsdag en donderdag. Vijf uur per dag, met pauze. Dat mag toch wel?', options:[
+      { label:'Ja, dat mag! 10 uur extra is € 50,00 bruto', happy:1, flag:'extra', effect: r => r.flags.uren = 26, reply:{ who:'cees', text:'Kijk, zo hoor ik het graag. Neem water mee, want het wordt heet!' } },
+      { label:'Nee, ik ga met vrienden naar het strand', cost:8, pay:'auto', happy:12, flag:'strand', effect: r => r.flags.uren = 16, reply:{ who:'nadja', text:'Ik heb nu nog zand in mijn schoenen. En in mijn oren!' } },
+      { label:'Nee, ik ga lekker uitslapen', happy:6, flag:'slaap', effect: r => r.flags.uren = 16, reply:{ who:'karin', text:'Groot gelijk. Vakantie is ook om uit te rusten.' } } ] },
+    { t:'choice', who:'neef', moment:'Je plan voor deze maand', text:'Hoeveel wil jij deze maand overhouden voor je kraam?', options:[
+      { label:'€ 75,00: rustig aan', effect: r => r.flags.goal = 75, reply:{ who:'neef', text:'Het is tenslotte vakantie!' } },
+      { label:'€ 85,00: een mooi plan', effect: r => r.flags.goal = 85, reply:{ who:'neef', text:'Een mooi plan. Let op de ijscoman!' } },
+      { label:'€ 130,00: zo veel mogelijk', effect: r => r.flags.goal = 130, reply:{ who:'neef', text: 'Dat lukt alleen met extra uren. Ik ben benieuwd!' } } ] },
+    { t:'month', from:1, to:2, msgs:['Het is 31 graden. De mayo moet in de koelkast.','Nadja wappert met een menukaart. Het helpt een beetje.','Daan draagt zijn zonnebril. Voor het eerst is dat logisch.'] },
+    { t:'choice', who:'cees', stay:true, moment:'Week 2 · zaterdagmiddag, aan het werk', text:'Pfff, wat een hitte! Ik ga even in de schaduw zitten. Sta jij zolang bij de friteuse? Vijf minuutjes maar!', options:[
+      { label:'Nee, dat mag niet. Ik ben 14', happy:3, flag:'nee', reply:{ who:'cees', text:'Je begint op De Neef te lijken, weet je dat?' } },
+      { label:'Ik vraag of Daan het wil doen', happy:3, flag:'daan', reply:{ who:'daan', text:'Geef mij die schep maar. Jij blijft daar ver vandaan!' } },
+      { label:'Vooruit, vijf minuutjes dan…', happy:-6, flag:'bak', reply:{ who:'me', text:'Au! Een spetter heet vet, precies op mijn shirt! Gelukkig heb ik zelf niks.' } } ] },
+    { t:'say', if: r => r.flags.bak, who:'karin', moment:'Week 2 · zaterdagavond, thuis', text:'Een vetvlek op je shirt? Heb jij bij de friteuse gestaan?! Je bent 14! Dat is veel te gevaarlijk. Ik ga eens goed met Cees praten.' },
+    { t:'teach', word:'Arbowet', def:'Wet met regels voor veilige en gezonde arbeidsomstandigheden.', intro:'Werken moet veilig en gezond zijn. Ook daar is een wet voor.', ex:'Een helm op de bouwplaats, een goede stoel op kantoor, handschoenen bij heet vet. Ezelsbruggetje: <b class="ez">Arbo</b> komt van <b class="ez">arb</b>eids<b class="ez">o</b>mstandigheden.' },
+    { t:'say', who:'neef', text:'Twee wetten dus. Haal ze niet door elkaar! De <b>Arbeidstijdenwet</b> gaat over <b>wanneer</b> en <b>hoe lang</b> je werkt. De <b>Arbowet</b> gaat over <b>hoe veilig</b> je werkt.', note:{ word:'Twee wetten die je beschermen', def:'Arbeidstijdenwet: hoe lang en wanneer je werkt, en je rust. Arbowet: veilig en gezond werken.' } },
+    { t:'month', from:2, to:3, msgs:['Cees hangt een ventilator op. Alle servetjes waaien weg.','Er loopt een vrouw met een klembord langs de kraampjes in de buurt.','Zaterdag. De vrouw met het klembord staat nu stil. Bij jullie.'] },
+    { t:'talk', moment:'Week 3 · zaterdagmiddag, bij de kraam', lines:[
+      { who:'samira', text:'Goedemiddag. Ik ben Samira, van de Arbeidsinspectie. Deze week controleer ik alle kraampjes in de buurt.' },
+      { who:'cees', text:'Een inspecteur? Maar Ben is al geweest! Mijn frikandellen zijn nu helemaal gaar!' },
+      { who:'samira', text:'Ben kijkt of het eten veilig is. Ik kijk of het <b>werk</b> veilig en eerlijk is. Dat is iets heel anders, meneer Patat.' } ] },
+    { t:'choice', who:'samira', moment:'Week 3 · zaterdagmiddag, bij de kraam', text:'Jij werkt hier, toch? Vertel eens: gaat hier alles volgens de regels?', options:[
+      { label:'Eerlijk? Niet alles', happy:4, flag:'eerlijk', reply:{ who:'samira', text:'Dank je. Goed dat je dat zegt. Daar krijg je geen problemen mee.' } },
+      { label:'Eh… ja hoor, alles prima!', happy:-4, flag:'dekte', reply:{ who:'samira', text:'O ja? En wat hangt daar dan aan de muur? Een rooster tot 21.00 uur? Ik zie het toch wel, hoor.' } },
+      { label:'Dat kunt u beter zelf bekijken', happy:2, flag:'zelf', reply:{ who:'samira', text:'Slim antwoord. Dat ga ik ook doen.' } } ] },
+    { t:'teach', word:'Minimumloon', def:'Het brutoloon dat een werknemer van 21 jaar en ouder minstens per uur moet verdienen.', intro:'Samira pakt eerst de loonstroken erbij. Want ook over loon staat iets in de wet.', ex: `Vanaf ${MINLOON.vanaf} is het ${eur(MINLOON.b[21])} bruto per uur. Meer mag altijd, minder niet.` },
+    { t:'say', who:'neef', text:'Ben je tussen de 15 en 21 jaar? Dan geldt het <b>minimumjeugdloon</b>. Hoe jonger je bent, hoe lager het bedrag.', html: () => minTabel(), note:{ word:'Minimumjeugdloon', def:'Het laagste loon per uur voor jongeren van 15 tot en met 20 jaar. Hoe jonger je bent, hoe lager het bedrag. Onder de 15 jaar bestaat er geen minimumloon.' } },
+    { t:'say', who:'neef', text:'En jij dan? Jij bent 14. Onder de 15 jaar bestaat er <b>geen</b> minimumloon. Dan spreek je je loon samen af. Maar goed dus dat jij € 5,00 per uur in je contract liet zetten!' },
+    { t:'q', practice:true, id:'d13_opzoek', kind:'num', who:'samira', moment:'Reken mee', text:'Daan is 19 jaar. Hoeveel moet hij minstens per uur verdienen? Zoek het op in de tabel.', answer: () => MINLOON.b[19], html: () => minTabel(), tip:'Zoek de rij met 19 jaar.', hint:'Kijk in de rij van 19 jaar, niet bij 21 jaar.', explain: () => `Iemand van 19 jaar moet minstens ${eur(MINLOON.b[19])} bruto per uur krijgen.` },
+    { t:'say', who:'daan', moment:'Week 3 · zaterdagmiddag, bij de kraam', text: () => `${eur(MINLOON.b[19])}?! Maar ik krijg maar ${eur(DAAN_OUD)}! Deze maand heb ik al 40 uur gewerkt. Hoeveel krijg ik dan nog?` },
+    { t:'q', practice:true, id:'d13_tekort', kind:'num', who:'daan', moment:'Reken mee', text: () => `Ik kreeg ${eur(DAAN_OUD)} per uur, maar het moest ${eur(MINLOON.b[19])} zijn. Ik werkte deze maand 40 uur. Hoeveel krijg ik nog van Cees?`, answer: () => r2(daanTekort() * 40), tip:'Reken eerst uit hoeveel Daan per uur te weinig kreeg. Doe dat keer 40.', hint: r => Math.abs(r.lastVal - daanTekort()) < .005 ? 'Dat is het tekort per uur. Hij werkte 40 uur!' : `Per uur: ${eur(MINLOON.b[19])} − ${eur(DAAN_OUD)}. Doe dat × 40.`, explain: () => `Per uur: ${eur(MINLOON.b[19])} − ${eur(DAAN_OUD)} = ${eur(daanTekort())}. Over 40 uur: 40 × ${eur(daanTekort())} = ${eur(r2(daanTekort() * 40))}.` },
+    { t:'zoek', key:'d13_zoek' },
+    { t:'talk', moment:'Week 3 · zaterdagmiddag, bij de kraam', lines:[
+      { who:'samira', text: () => `Meneer Patat, u betaalt Daan die ${eur(r2(daanTekort() * 40))}. U maakt een nieuw rooster, repareert het snoer en dweilt de vloer. En u krijgt een boete.` },
+      { who:'cees', text:'Een boete?! Maar… de brandblusser was toch goed?' },
+      { who:'samira', text:'Zeker. Daarom is het er ook maar één.' },
+      { who:'daan', text:'Voortaan verdien ik € 1.000,00 bruto per maand. Eindelijk kan ik mijn huur én mijn boodschappen betalen!' } ] },
+    { t:'month', from:3, to:4, msgs:['Cees dweilt de vloer. Hij fluit er niet bij.','Er hangt een nieuw rooster. Nadja is om 19.00 uur klaar.','Er stopt een busje bij de kraam. Er staat BESTELZUIL op…'] },
+    { t:'talk', moment:'Week 4 · zaterdagmiddag, bij de kraam', lines:[
+      { who:'jerryzuil', text:'Hoi! Kennen jullie mij nog? Jerry! Ik heb ooit de patat van Cees getest. Een 5,5 was het.', effect: r => r.flags.zuil = 1 },
+      { who:'nadja', text:'Jerry! Wat doe jij hier? En wat is dat voor ding onder dat zeil?' },
+      { who:'jerryzuil', text:'Een bestelzuil! Klanten tikken zelf hun bestelling in en betalen meteen. Nooit moe, nooit ziek, nooit pauze.' },
+      { who:'cees', text:'Nooit pauze? En hij is sneller en goedkoper dan een mens achter de kassa? Die wil ik!' } ] },
+    { t:'teach', word:'Technologische ontwikkelingen', def:'Nieuwe kennis van de techniek en nieuwe uitvindingen.', intro:'Een kassa die zelf bestellingen opneemt. Dat is een voorbeeld van iets groters.', ex:'Robots, drones, zelfscankassa\'s en bestelzuilen. Ze doen werk dat eerst door mensen werd gedaan, vaak sneller en goedkoper.' },
+    { t:'say', who:'neef', text:'Door technologische ontwikkelingen <b>verdwijnen</b> er banen, zoals werk achter de kassa. Maar er <b>ontstaan</b> ook nieuwe, zoals robotmonteur en dronepiloot. Kijk maar naar Jerry!', note:{ word:'Techniek verandert het werk', def:'Machines en robots nemen werk van mensen over: sneller en goedkoper. Sommige banen verdwijnen. Er komen ook nieuwe beroepen bij, zoals robotmonteur en dronepiloot.' } },
+    { t:'q', practice:true, id:'d13_techniek', moment:'Even checken', text:'Welk beroep is er juist bijgekomen door nieuwe techniek?', answer:'a', options:[ { v:'a', l:'Monteur van bestelzuilen' }, { v:'b', l:'Kassamedewerker' }, { v:'c', l:'Bakker' } ], hint:'Wie heb je pas nodig sinds er bestelzuilen zijn?', explain:'Zonder bestelzuilen geen monteur van bestelzuilen. Het werk achter de kassa wordt juist minder.' },
+    { t:'say', who:'jerryzuil', moment:'Week 4 · zaterdagmiddag, bij de kraam', text:'Klopt! Vroeger testte ik producten. Toen volgde ik een cursus over bestelzuilen. Nu verkoop en repareer ik ze.' },
+    { t:'teach', word:'Scholing', def:'Een beroepsopleiding of cursus volgen waarin je leert voor een baan.', intro:'Wat Jerry deed, heeft ook een naam.', ex:'Kapper, loodgieter of docent word je niet zomaar. Daar volg je eerst een opleiding voor.' },
+    { t:'say', who:'neef', text:'Werk waarvoor je een opleiding nodig hebt, heet <b>geschoold werk</b>. Heb je geen opleiding nodig, dan is het <b>ongeschoold werk</b>, zoals vakken vullen. En leer je bij terwijl je al een baan hebt? Dat is <b>bijscholing</b>.', note:{ word:'Geschoold en ongeschoold werk', def:'Geschoold werk: je hebt er een beroepsopleiding of cursus voor nodig (kapper, loodgieter, docent). Ongeschoold werk: geen opleiding nodig (vakkenvuller, folderbezorger). Bijscholing: bijleren als je al een baan hebt.' } },
+    { t:'say', who:'neef', text: () => { const x = SECT[state.sector] || SECT.dst; return `${state.sector ? `Weet je nog? Op de beroepenmarkt koos jij voor <b>${x[0]}</b> werk.` : `Neem nou <b>${x[0]}</b> werk.`} Daarvoor kun je ${x[1]} volgen. En ook daar verandert er veel. ${x[2]}`; } },
+    { t:'memory', key:'d13_memory' },
+    { t:'choice', who:'jerryzuil', moment:'Week 4 · zaterdagmiddag, na het werk', text:'Ik geef straks een gratis cursus: "Slim omgaan met je bestelzuil". Heb jij zin om mee te doen?', options:[
+      { label:'Ja, ik leer graag iets nieuws', happy:3, flag:'cursus', effect: () => state.cursus = true, reply:{ who:'jerryzuil', text:'Top! Nu weet jij hoe je hem moet herstarten. Onthoud dat, je weet maar nooit…' } },
+      { label:'Nee, het is 32 graden. Ik ga zwemmen', cost:4, pay:'auto', happy:10, flag:'zwem', effect: () => state.cursus = false, reply:{ who:'nadja', text:'Wie het laatst in het water ligt, trakteert!' } },
+      { label:'Nee, ik ga naar huis', happy:3, flag:'huis', effect: () => state.cursus = false, reply:{ who:'karin', text:'Je bent helemaal rood! Eerst een glas water.' } } ] },
+    { t:'q', practice:true, id:'d13_bruto', kind:'num', who:'nadja', moment:'Week 4 · zaterdagavond', text: r => `Loon! Jij werkte deze maand ${r.flags.uren || 16} uur. Je verdient € 5,00 per uur. Wat is je brutoloon?`, answer: r => (r.flags.uren || 16) * 5, tip:'Uren × uurloon.', hint: r => `Reken uit: ${r.flags.uren || 16} × 5.`, explain: r => `${r.flags.uren || 16} × € 5,00 = ${eur((r.flags.uren || 16) * 5)}.` },
+    { t:'q', practice:true, id:'d13_inh', kind:'num', who:'neef', moment:'Week 4 · zaterdagavond', text: r => `Van je brutoloon van ${eur((r.flags.uren || 16) * 5)} wordt 10% ingehouden. Hoeveel euro is dat?`, answer: r => r2((r.flags.uren || 16) * .5),
+      tip: r => 'Maak een verhoudingstabel. Ga eerst naar 1%, dan naar 10%.' + vtab(10, (r.flags.uren || 16) * 5, true), hint: r => `1% van ${eur((r.flags.uren || 16) * 5)} is ${eur((r.flags.uren || 16) * .05)}. Doe dat × 10.`, explain: r => vtab(10, (r.flags.uren || 16) * 5) },
+    { t:'say', who:'samira', moment:'Week 4 · zaterdagavond', text:'Ik kom nog even controleren of alles nu klopt. Laat jouw loonstrook eens zien? Mooi: brutoloon, inhoudingen, nettoloon. Helemaal in orde!', html: r => { const u = r.flags.uren || 16, b = u * 5, i = r2(b / 10); return loonstrook({ naam:esc(voornaam()), uren:u, uur:5, bruto:b, inh:i, netto:r2(b - i) }); }, effect: r => { const n = r2((r.flags.uren || 16) * 4.5); r.flags.loon = n; addMoney('bank', n); } },
+    { t:'fn', if: () => (state.schuld || 0) + (state.opa || 0) > 0, who:'karin', run: schuldTerug },
+    { t:'say', who:'neef', text: r => { const s = r2(waarde() - r.startTotal); r.flags.saved = s; return s >= r.flags.goal ? `Je wilde deze maand ${eur(r.flags.goal)} overhouden. Dat is gelukt: het werd ${eur(s)}!` : `Je wilde deze maand ${eur(r.flags.goal)} overhouden. Het werd ${eur(Math.max(0, s))}. ${r.flags.extra ? 'Bijna!' : 'Met de extra vakantiedagen had je meer verdiend. Maar vakantie vieren is ook wat waard!'}`; } },
+    { t:'say', who:'neef', text:'Tijd voor de vragen! Vijf stuks, en fout betekent nog één kans.', btn:'Start de vragen' },
+    { t:'q', nr:1, id:'d13_arbo', text:'In welke wet staan regels over veilig en gezond werken?', answer:'a', options:[ { v:'a', l:'De Arbowet' }, { v:'b', l:'De Arbeidstijdenwet' }, { v:'c', l:'De Warenwet' }, { v:'d', l:'De cao' } ],
+      hint:'Arbo is een afkorting van arbeidsomstandigheden.', explain:'De Arbowet gaat over veilige en gezonde arbeidsomstandigheden. De Arbeidstijdenwet gaat over werk- en rusttijden.' },
+    { t:'q', nr:2, id:'d13_tijd', text:'Sem is 14. In een gewone schoolweek moet hij op dinsdagavond vakken vullen. Aan welke wet houdt de winkel zich niet?', answer:'a', options:[ { v:'a', l:'De Arbeidstijdenwet' }, { v:'b', l:'De Arbowet' }, { v:'c', l:'De Warenwet' } ],
+      hint:'Gaat dit over hoe veilig hij werkt, of over wanneer hij werkt?', explain:'Op een schooldag mag je dit werk niet doen als je 14 bent. Regels over werktijden staan in de Arbeidstijdenwet.' },
+    { t:'q', nr:3, id:'d13_min', text:'Voor wie geldt het volledige minimumloon?', answer:'a', options:[ { v:'a', l:'Voor werknemers van 21 jaar en ouder' }, { v:'b', l:'Voor alle werknemers vanaf 15 jaar' }, { v:'c', l:'Alleen voor mensen met een opleiding' }, { v:'d', l:'Alleen voor mensen met een voltijdbaan' } ],
+      hint:'Daan is 19. Kreeg hij het hele bedrag of een lager bedrag?', explain:'Vanaf 21 jaar geldt het volledige minimumloon. Van 15 tot en met 20 jaar geldt het lagere minimumjeugdloon.' },
+    { t:'q', nr:4, id:'d13_gevolg', text:'Wat gebeurt er met het werk door technologische ontwikkelingen?', answer:'a', options:[ { v:'a', l:'Sommige banen verdwijnen en er komen nieuwe beroepen bij' }, { v:'b', l:'Alle banen verdwijnen' }, { v:'c', l:'Er verandert niets' }, { v:'d', l:'Niemand hoeft nog een opleiding te volgen' } ],
+      hint:'Denk aan de kassa van Daan én aan het nieuwe werk van Jerry.', explain:'Machines nemen werk over, dus sommige banen verdwijnen. Maar er is ook nieuw werk, zoals machines maken en repareren.' },
+    { t:'q', nr:5, id:'d13_loon', kind:'num', text:'Rekenen! Finn is 17 jaar. Hij werkt 8 uur in een winkel. Hoeveel moet hij daarvoor minstens bruto verdienen? Gebruik de tabel.', answer: () => r2(8 * MINLOON.b[17]), html: () => minTabel(),
+      tip:'Zoek eerst het bedrag per uur bij 17 jaar. Doe dat keer het aantal uren.', hint: r => Math.abs(r.lastVal - 8 * MINLOON.b[21]) < .01 ? 'Je pakte het bedrag van 21 jaar. Finn is 17!' : Math.abs(r.lastVal - MINLOON.b[17]) < .01 ? 'Dat is het loon voor één uur. Finn werkt 8 uur.' : 'Bedrag per uur bij 17 jaar × 8 uur.', explain: () => `Bij 17 jaar hoort ${eur(MINLOON.b[17])} per uur. 8 × ${eur(MINLOON.b[17])} = ${eur(r2(8 * MINLOON.b[17]))}.` },
+    { t:'fn', run: () => { state.zuil = true; nextStep(); } },
+    { t:'trainer', kind:'dag13', intro:'Goed gewerkt, ondanks de hitte! In de rekentrainer reken je met het minimumloon en met werktijden. Elke 5 goede sommen is 1 extra ster.' }
+  ]
+};
+STORY_DEFAULT[13] = { goal:85, saved:89.5, uren:16, slaap:1, daan:1, eerlijk:1, huis:1 };
+STORY[13] = (f, n) => ({
+  title:'Jouw maand 3', unit:'maand',
+  html: panels([
+    { who:['cees'], props:'☀️📅', html:`<p>Het was zomervakantie. Cees maakte een rooster van 54 uur per week. Dat mag niet van de ${B('Arbeidstijdenwet', 'Arbeidstijdenwet')}. In de vakantie mag je op je 14e hoogstens 35 uur per week werken. ${f.extra ? 'Je werkte wel twee dagen extra, en dat mocht gewoon.' : f.strand ? 'Je hield je aan je zaterdagen en ging met vrienden naar het strand.' : 'Je hield je aan je zaterdagen en sliep lekker uit.'}</p>` },
+    { who:[f.bak ? 'karin' : f.daan ? 'daan' : 'me'], props:'🔥🍟', html:`<p>In week 2 vroeg Cees of jij bij de friteuse wilde staan. ${f.bak ? 'Je deed het, en kreeg een spetter heet vet op je shirt. Karin was boos.' : f.daan ? 'Je vroeg of Daan het wilde doen.' : 'Je zei nee, want dat mag niet als je 14 bent.'} Regels over veilig werken staan in de ${B('Arbowet', 'Arbowet')}.</p>` },
+    { who:['samira'], props:'📋🔍', html:`<p>Toen kwam Samira van de Arbeidsinspectie langs. ${f.dekte ? 'Je zei eerst dat alles in orde was, maar ze zag de fouten toch.' : f.eerlijk ? 'Je vertelde haar eerlijk dat niet alles klopte.' : 'Je liet haar zelf rondkijken.'} Samen vonden jullie vijf fouten in de kraam. Cees kreeg een boete.</p>` },
+    { who:['daan'], props:'🧾💶', html:`<p>Daan verdiende ${eur(DAAN_OUD)} per uur. Dat was te weinig. Voor iemand van 19 jaar is het minimumjeugdloon ${eur(MINLOON.b[19])}. Het volledige ${B('Minimumloon', 'minimumloon')} krijg je vanaf 21 jaar. Cees moest Daan nog ${eur(r2(daanTekort() * 40))} betalen.</p>` },
+    { who:['jerryzuil', 'cees'], props:'🤖📦', html:`<p>In week 4 kwam Jerry een bestelzuil brengen. Door ${B('Technologische ontwikkelingen', 'technologische ontwikkelingen')} verdwijnen er banen, maar komen er ook nieuwe bij. Jerry volgde ${B('Scholing', 'scholing')} en kreeg zo ander werk.</p>` },
+    { who:[f.cursus ? 'jerryzuil' : f.zwem ? 'nadja' : 'karin'], props: f.cursus ? '🎓💡' : f.zwem ? '🏊💦' : '🏠🥛', html:`<p>${f.cursus ? 'Jij volgde de gratis cursus. Nu weet je hoe je de zuil moet herstarten.' : f.zwem ? 'Jij sloeg de cursus over en ging zwemmen met Nadja.' : 'Jij sloeg de cursus over en ging naar huis.'} Je hield deze maand ${eur(Math.max(0, f.saved || 0))} over voor je kraam.</p>` } ]),
+  qs:[
+    { q:'Wat controleert Samira?', o:['Of het werk veilig en eerlijk is','Of de patat lekker is','Of het eten veilig is'], a:'Of het werk veilig en eerlijk is' },
+    { q:'Waarom moest Cees nog geld aan Daan betalen?', o:['Daan kreeg te weinig loon per uur','Daan had te veel uren vrij','Daan had de zuil gekocht'], a:'Daan kreeg te weinig loon per uur' } ]
 });
 
 // ===================== LEREN VOOR HET CHECKPOINT =====================
