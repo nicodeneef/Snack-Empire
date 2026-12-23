@@ -35,6 +35,8 @@ h2{font-size:24px;margin:0 0 10px;font-weight:900}
 .btn.ghost{background:transparent;border:2px solid var(--midden);color:var(--donker)}
 .btn.ghost:hover{background:var(--mint)}
 .btn.small{min-height:36px;padding:6px 12px;font-size:15px}
+.tkbalk{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#FFF6D6;border:3px dashed var(--donker);border-radius:14px;padding:8px 14px;margin-bottom:12px;font-weight:900}.tkbalk .btn{margin:0}
+.tklijst{display:grid;gap:6px;margin-top:12px}.tklijst button{display:flex;gap:10px;align-items:center;text-align:left;width:100%;background:var(--bg);border:2px solid var(--mint);border-radius:12px;padding:8px 12px;font:inherit;color:inherit;cursor:pointer}.tklijst button:hover,.tklijst button:focus-visible{border-color:var(--knop)}.tklijst b{display:block}.tklijst i{font-style:normal;font-size:15px;color:var(--midden)}.tkm{font-weight:900;font-size:14px;color:var(--midden);margin-top:10px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 label{display:block;font-weight:800;margin:12px 0 4px}
 input[type=text],input[type=password],input[type=number],select{font-family:inherit;font-size:20px;padding:10px 12px;border:2px solid var(--mint);border-radius:10px;width:100%;max-width:320px;background:#fff;color:var(--donker)}
@@ -667,7 +669,8 @@ const scene = (() => {
     if (i.rain) drops.forEach(dp => { dp.y += dp.s * 2; dp.x -= .5; if (dp.y > H){ dp.y = -4; dp.x = Math.random() * W; } R(dp.x, dp.y, 1, 3, 'rgba(220,235,245,.8)'); });
     t++;
   }
-  function loop(){ if (!on) return; draw(); raf = setTimeout(() => requestAnimationFrame(loop), 70); }
+  let beurt = 0; // zo loopt er nooit meer dan één tekenlus
+  function loop(b){ if (!on || b !== beurt) return; draw(); raf = setTimeout(() => requestAnimationFrame(() => loop(b)), 70); }
   return {
     mood(m){ mood = m; moodT = t + 55; },
     coins(naar){ const T = naar === 'cees' ? [KX + 44, 36] : [385, 40]; for (let k = 0; k < 7; k++) coins.push({ k: -k * .12, x0: px + 2, y0: 60, x1: T[0], y1: T[1] }); },
@@ -675,7 +678,7 @@ const scene = (() => {
       goalBar.show(v);
       cv = cv || $('scene'); if (!cv) return; cx = cx || cv.getContext('2d'); cx.imageSmoothingEnabled = false;
       cv.classList.toggle('hidden', !v);
-      if (v && !on){ on = true; loop(); } if (!v){ on = false; clearTimeout(raf); }
+      if (v && !on){ on = true; loop(++beurt); } if (!v){ on = false; clearTimeout(raf); }
     }
   };
 })();
@@ -734,7 +737,7 @@ function freshState(){
            dayStart:{}, days:{}, answers:[] };
 }
 async function saveNow(){
-  if (!state) return;
+  if (!state || terug) return; // tijdens het terugkijken wordt niets opgeslagen
   if (session.trial){ try { localStorage.setItem(LOCAL_KEY + SAVE_KEY, JSON.stringify(state)); } catch(e){} return; }
   if (!sb || !session.student) return;
   try {
@@ -879,6 +882,7 @@ async function loadRanking(){
     <p class="small">Extra sterren van de rekentrainer tellen hier niet mee. Gelijk aantal sterren? Dan telt het totaal aantal punten. Speel iets opnieuw om hoger te komen!</p></div>`;
 }
 async function openMenu(){
+  terugStop();
   stopSpeak(); $('meters').classList.remove('geheim'); document.body.classList.remove('study-on');
   app().innerHTML = `<div class="card"><h2>Laden…</h2></div>`;
   try { state = await loadState(); } catch(e){ console.error(e); app().innerHTML = `<div class="card"><h2>Je spel kon niet geladen worden.</h2><p>Controleer je internet en probeer het opnieuw.</p><button class="btn" onclick="openMenu()">Opnieuw</button></div>`; return; }
@@ -914,6 +918,7 @@ async function openMenu(){
       <div class="tile"><div class="l">Beste minigame</div><div class="v">${bestGame}</div></div>
     </div>
   </div>
+  ${session.trial ? terugKaart() : ''}
   ${lvOpen.slice().reverse().map(L => `<div class="card">
     <div class="banner">Level ${L.n} · ${L.title} <small>★ ${DAYS.filter(d => d.n >= L.van && d.n <= L.tot).reduce((t, d) => t + ((state.days[d.n] || {}).bestStars || 0), 0)} / ${L.max}</small></div>
     ${L.n === 2 && state.duel ? `<div class="sub" style="margin-bottom:6px">⚔️ Duel: ${esc(first)} ${duelStand().ik} – Cees ${duelStand().cees}</div>` : ''}
@@ -929,12 +934,74 @@ async function openMenu(){
   <div id="rankBox"></div>
   <div class="row"><button class="btn ghost small" onclick="logout()">Uitloggen</button></div>`;
   loadRanking();
+  if ($('tkOpen')) $('tkOpen').onclick = () => terugLijst();
   if ($('avEdit')) $('avEdit').onclick = () => { run = null; scene.show(false); notes.show(false); chooseAvatar(); };
   if ($('studyBtn')) $('studyBtn').onclick = () => { study = null; openStudy('lijst', 1); };
   [2, 3].forEach(n => { if ($('studyBtn' + n)) $('studyBtn' + n).onclick = () => { study = null; openStudy('lijst', n); }; });
   app().querySelectorAll('.day').forEach(b => b.onclick = () => startDay(+b.dataset.day));
 }
-function logout(){ stopSpeak(); session = { student:null, pin:null, trial:false }; state = null; showLogin(); }
+function logout(){ terugStop(); stopSpeak(); session = { student:null, pin:null, trial:false }; state = null; showLogin(); }
+
+// ===================== TERUGKIJKEN (alleen met de proeflogin) =====================
+// Tijdelijk, voor collega's die testen. Weghalen: dit blok, de stijl .tkbalk/.tklijst en elke regel met 'terug' in saveNow, openMenu, logout en nextStep.
+let terug = null; // { bron: kopie van de voortgang, dag, t0: eerste klok van dit onderdeel }
+const TK_SOORT = { recap:'Terugblik', prevstory:'Verhaal van vorige keer', story:'Het verhaal en de leesvragen', trainer:'Rekentrainer', compare:'Koptelefoons vergelijken', change:'Spel: Wisselgeld', balans:'Spel: Begroting in balans', red:'Spel: Red je spaargeld', jager:'Spel: De leningjager', polis:'Spel: De kleine lettertjes', honderd:'Honderd fietsen', servet:'Het contract op het servet', staaf:'Staafdiagram', vetvlek:'Spel: De vetvlek', braderie:'Spel: De drukke braderie', cirkel:'Cirkeldiagram', rooster:'Het rooster van Cees', zoek:'Spel: Zoek de overtreding', memory:'Spel: Memory', lijn:'Lijndiagram', stempel:'Spel: De stempel van het UWV', bordspel:'Spel: Van ontslag naar werk' };
+const TK_FN = [[/^chooseAvatar/, 'Je poppetje maken'], [/priceBoard/, 'Het prijsbord van Cees'], [/lucky/, 'Dinsdag: geluk of pech'], [/niveauSlot|class="card lvl"/, 'Het verhaal van het level'], [/karinTafel/, 'De uitgaven van Karin'], [/functiesTafel/, 'Wat doe je met geld?'], [/maakBegroting|tekortBegroting/, 'Je begroting maken'], [/kiesSpaar/, 'Hoeveel ga je sparen?'], [/friteuseKeuze/, 'Een friteuse kopen'], [/termijnKarin|klaarMetKarin|schuldTerug/, 'Je lening terugbetalen'], [/andereFiets/, 'Een andere fiets'], [/pakketKeuze/, 'Het startpakket kopen']];
+const tkPlat = h => String(h == null ? '' : h).replace(/<table[\s\S]*?<\/table>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const tkKort = h => { const p = tkPlat(h); return p.length > 64 ? p.slice(0, 62).replace(/\s\S*$/, '') + '…' : p; };
+function tkLabel(s){ // [plaatje, titel, begin van de tekst] of null als er niets te zien is
+  const probeer = x => { try { return tkKort(txt(x)); } catch(e){ return ''; } };
+  const wie = s.who === 'me' ? 'Jij' : s.who && PEOPLE[s.who] ? PEOPLE[s.who].name.replace(/ \(.*/, '') : '';
+  if (s.t === 'clock' || s.t === 'month') return null;
+  if (s.t === 'teach') return ['📒', 'Uitleg: ' + s.word, ''];
+  if (s.t === 'say') return ['💬', wie, probeer(s.text)];
+  if (s.t === 'talk') return ['💬', 'Gesprek', probeer((s.lines[0] || {}).text)];
+  if (s.t === 'choice' || s.t === 'argue') return ['👉', 'Keuze: ' + wie, probeer(s.text)];
+  if (s.t === 'q') return s.practice ? ['🧮', s.moment === 'Even checken' ? 'Even checken' : 'Reken mee', probeer(s.text)] : ['❓', 'Vraag ' + s.nr, probeer(s.text)];
+  if (s.t === 'sort') return ['🎮', 'Spel: ' + s.title, ''];
+  if (s.t === 'fn'){ const b = s.run.name + ' ' + String(s.run), k = TK_FN.find(f => f[0].test(b)); if (k) return ['📌', k[1], '']; if (/STEP\.say/.test(b)) return ['💬', wie, '']; return null; }
+  const n = TK_SOORT[s.t] || s.title || s.t; return [n.startsWith('Spel') ? '🎮' : s.t.includes('story') ? '📖' : '📌', n, ''];
+}
+const terugKaart = () => `<div class="card" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:220px"><b style="font-size:20px">🔎 Terugkijken</b><div class="small">Ga direct naar een onderdeel van een les. Je eigen sterren en geld veranderen niet. Alleen zichtbaar met de proeflogin.</div></div><button class="btn" id="tkOpen">Kies een onderdeel</button></div>`;
+function terugStop(){ // klokken van een half gespeeld onderdeel stoppen
+  const b = $('tkBalk'); if (b) b.remove();
+  if (terug && terug.t0){ scene.show(false); const nu = setTimeout(() => {}, 0); for (let i = terug.t0; i <= nu; i++) try { clearTimeout(i); clearInterval(i); } catch(e){} }
+  terug = null;
+}
+function terugKlaar(n){ // les n klaarzetten met een kopie van de voortgang
+  const bron = terug ? terug.bron : JSON.stringify(state); terugStop(); state = JSON.parse(bron); terug = { bron, dag:n, t0:0 };
+  const def = DAY_DEFS[n], echt = def.steps; let st = null;
+  def.steps = () => { st = echt(); return []; };              // startDay zet alleen de startstand klaar
+  const fd = nextStep; nextStep = () => {}; try { startDay(n); } finally { def.steps = echt; nextStep = fd; }
+  const extra = run.steps, eerst = extra.filter(x => x.t === 'prevstory'), verhaal = extra.find(x => x.t === 'story'), ti = st.findIndex(x => x.t === 'trainer');
+  if (verhaal) st.splice(ti < 0 ? st.length : ti, 0, verhaal);
+  run.steps = [...eerst, ...st];
+  if (n >= 6) state.l2 = true; if (n >= 11){ state.l3 = true; state.sector = state.sector || 'dst'; }
+  Object.assign(run.flags, STORY_DEFAULT[n], (state.days[n] || {}).flags);  // eigen keuzes, of een voorbeeld
+  const krijgt = n > 5 ? MAANDGELD : n === 4 ? 47.5 : ZAKGELD; addMoney(n === 1 ? 'cash' : 'bank', krijgt);
+}
+function terugLijst(n){
+  if (!session.trial) return;
+  const dagen = DAYS.filter(d => DAY_DEFS[d.n] && !d.soon).map(d => d.n);
+  n = n || (terug && terug.dag) || dagen.filter(d => (state.days[d] || {}).done).pop() || dagen[0];
+  terugKlaar(n); const items = run.steps.map((s, i) => { let ok = true; try { ok = !s.if || !!s.if(run); } catch(e){ ok = false; } const l = ok && tkLabel(s); return l ? { i, l, m: s.moment || '' } : null; }).filter(Boolean);
+  run = null; state = JSON.parse(terug.bron); shown = { cash:null, bank:null, spaar:null, happy:null }; // in de lijst weer de echte stand
+  $('meters').classList.remove('geheim'); scene.show(false); notes.show(false); updateMeters(); let m = '';
+  app().innerHTML = `<div class="card"><h2>🔎 Terugkijken</h2><p class="sub">Kies een les en tik daarna op een onderdeel. Er wordt niets opgeslagen.</p>
+    ${LEVELS.map(L => `<div class="small" style="margin-top:8px;font-weight:900">Level ${L.n}</div><div class="row" style="margin-top:4px">${dagen.filter(d => d >= L.van && d <= L.tot).map(d => `<button class="btn ${d === n ? '' : 'ghost '}small" data-les="${d}">Les ${d}</button>`).join('')}</div>`).join('')}
+    <div class="row"><button class="btn ghost small" id="tkMenu">Terug naar het menu</button></div></div>
+    <div class="card"><div class="banner">Les ${n} · ${DAYS.find(d => d.n === n).title}</div><div class="tklijst">${items.map(x => { const kop = x.m && x.m !== m && !/^(Reken mee|Even checken)$/.test(x.m) ? `<div class="tkm">${x.m}</div>` : ''; if (kop) m = x.m; return `${kop}<button data-stap="${x.i}"><span aria-hidden="true">${x.l[0]}</span><span><b>${esc(x.l[1])}</b>${x.l[2] ? `<i>${esc(x.l[2])}</i>` : ''}</span></button>`; }).join('')}</div></div>`;
+  window.scrollTo({ top:0 });
+  $('tkMenu').onclick = () => openMenu();
+  app().querySelectorAll('[data-les]').forEach(b => b.onclick = () => terugLijst(+b.dataset.les));
+  app().querySelectorAll('[data-stap]').forEach(b => b.onclick = () => terugNaar(n, +b.dataset.stap));
+}
+function terugNaar(n, i){
+  terugKlaar(n); terug.t0 = setTimeout(() => {}, 0);
+  const b = document.createElement('div'); b.id = 'tkBalk'; b.className = 'tkbalk'; b.innerHTML = `<span>🔎 Terugkijken · les ${n}</span><button class="btn small" id="tkLijst">Naar de lijst</button>`;
+  app().before(b); $('tkLijst').onclick = () => terugLijst(n);
+  run.i = i; nextStep();
+}
 
 // ===================== DAG-MOTOR =====================
 let run = null; // { day, steps, i, quiz:{points,max}, log:[] }
@@ -956,7 +1023,7 @@ function startDay(n){
 function nextStep(){
   stopSpeak(); $('meters').classList.remove('geheim');
   if (!run) return;
-  if (run.i >= run.steps.length) return finishDay();
+  if (run.i >= run.steps.length) return terug ? terugLijst(run.day) : finishDay();
   const step = run.steps[run.i++];
   if (step.if && !step.if(run)) return nextStep();
   window.scrollTo({ top:0, behavior:'smooth' });

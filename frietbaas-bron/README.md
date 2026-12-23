@@ -25,3 +25,5 @@ Minimumloon (les 13): alle bedragen staan in `MINLOON` in de template. Elk half 
 Pdf's level 3: `lesbrieven/level3.py <map>` + `lesbrieven/level3/*.md` en `noodopdrachten/level3.py <map>`. De minimumloonbedragen staan daar ook in (`ML` in `noodopdrachten/level3.py`).
 
 Stofkamcontrole level 1 (23-12-2026): bij een rekenvraag met `geheim:true` staat er "€ ?" in de scorebalk tot de vraag klaar is. Maak in checkpointvragen de foute antwoorden even lang als het goede, en laat een kennisvraag geen open vraag weggeven.
+
+Terugkijken (23-12-2026, tijdelijk): met de proeflogin staat in het menu de knop "Terugkijken", waarmee je naar elk onderdeel van elke les springt. Leerlingen zien hem niet en er wordt niets opgeslagen. Weghalen: het blok `TERUGKIJKEN` in de template, de stijl `.tkbalk`/`.tklijst`/`.tkm`, de regels met `terug`/`tkOpen` in `saveNow`, `openMenu`, `logout` en `nextStep`, en `if (terug)` in `testversie/staart_spel_level3.html`. Testen: `test/terugkijken.py <breedte> <leeg|gespeeld> [map of -] [lessen]`.
