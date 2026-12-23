@@ -334,6 +334,7 @@ main:has([data-pin]){max-width:1180px}
 .ploeg{display:flex;gap:14px;align-items:center;text-align:left;border:3px solid var(--donker);border-radius:16px;background:var(--bg);padding:10px 12px;margin-top:10px}.ploeg .face{width:76px;height:76px;flex-basis:76px;border-width:5px}.ploeg .face svg{width:100%;height:100%}.pt{flex:1}.pt>b{font-family:'Lilita One',sans-serif;font-weight:400;font-size:20px}.pt>span{display:block;font-weight:700;line-height:1.3}.taken{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.taak{border:2px solid var(--donker);border-radius:12px;background:#fff;color:var(--donker);font:800 16px Nunito,sans-serif;padding:8px 11px;min-height:44px}.taak.op{opacity:.45}.taak.sel{background:var(--geel)}.taak.goed{background:#8FE0AE;opacity:1}.taak.fout{background:#FAD4D0;opacity:1}
 .bestel{font-family:'Lilita One',sans-serif;font-size:25px;line-height:1.2;background:var(--bg);border:3px solid var(--donker);border-radius:16px;padding:14px;margin:8px 0 14px;min-height:92px;display:flex;align-items:center;justify-content:center}.spullen{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 @media (max-width:560px){.reis{flex-direction:column;align-items:center}.reis>div{width:100%;max-width:none}.reis em{transform:rotate(90deg)}.spullen{grid-template-columns:repeat(3,1fr)}.rijtje i{font-size:21px;line-height:27px}.rijtje{min-height:56px;margin:6px 0}.bestel{font-size:21px;min-height:78px;padding:10px;margin:4px 0 10px}.ploeg{align-items:flex-start;padding:8px}.ploeg .face{width:50px;height:50px;flex-basis:50px;border-width:4px}.legenda{grid-template-columns:1fr 1fr;gap:8px 18px}}
+.geheim #mCash,.geheim #mBank{font-size:0!important}.geheim #mCash::after,.geheim #mBank::after{content:'€ ?';font-size:21px}
 .neer{font-family:'Lilita One',sans-serif;font-size:17px;margin-top:14px}.npanel summary{padding:5px 0;line-height:1.25}
 .strook{background:#fff;border:3px solid var(--donker);border-radius:12px;padding:12px 16px;margin:16px auto;max-width:430px;width:100%;box-shadow:0 5px 0 rgba(20,48,31,.15);text-align:left}.sk{display:flex;justify-content:space-between;gap:10px;border-bottom:3px solid var(--donker);padding-bottom:6px;margin-bottom:4px}.sk b{font-family:'Lilita One',sans-serif;font-weight:400;font-size:20px}.sk span{font-weight:800;color:var(--midden)}
 .sr{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:6px 0;border-bottom:1px dashed #C9D6CC;font-weight:700}.sr b{text-align:right}.sr.g{font-size:19px}.sr.n{border:0;border-top:3px solid var(--donker);font-size:20px;margin-top:2px}
@@ -878,7 +879,7 @@ async function loadRanking(){
     <p class="small">Gelijk aantal sterren? Dan telt het totaal aantal punten. Speel iets opnieuw om hoger te komen!</p></div>`;
 }
 async function openMenu(){
-  stopSpeak(); document.body.classList.remove('study-on');
+  stopSpeak(); $('meters').classList.remove('geheim'); document.body.classList.remove('study-on');
   app().innerHTML = `<div class="card"><h2>Laden…</h2></div>`;
   try { state = await loadState(); } catch(e){ console.error(e); app().innerHTML = `<div class="card"><h2>Je spel kon niet geladen worden.</h2><p>Controleer je internet en probeer het opnieuw.</p><button class="btn" onclick="openMenu()">Opnieuw</button></div>`; return; }
   if (!state) state = freshState();
@@ -952,7 +953,7 @@ function startDay(n){
   updateMeters(); nextStep();
 }
 function nextStep(){
-  stopSpeak();
+  stopSpeak(); $('meters').classList.remove('geheim');
   if (!run) return;
   if (run.i >= run.steps.length) return finishDay();
   const step = run.steps[run.i++];
@@ -1035,6 +1036,7 @@ const STEP = {
     if (!s.practice) run.quiz.max += 2;
     let tries = 0;
     const id = s.id;
+    const geheim = v => $('meters').classList.toggle('geheim', !!(v && s.geheim)); // het antwoord staat anders bovenin
     const render = () => {
       const qText = txt(s.text);
       let body = '';
@@ -1052,6 +1054,7 @@ const STEP = {
         $('qGo').onclick = () => check($('qIn').value);
         if (s.tip) $('qTip').onclick = () => { $('qTipBox').innerHTML = `<div class="tip">💡 ${nb(txt(s.tip))}</div>`; };
       } else app().querySelectorAll('.opt').forEach(b => b.onclick = () => check(b.dataset.v, b));
+      geheim(true);
     };
     const check = (val, btn) => {
       let ok;
@@ -1063,6 +1066,7 @@ const STEP = {
       tries++;
       const got = ok ? (tries === 1 ? 2 : 1) : 0;
       if (ok || tries >= 2){
+        geheim(false);
         if (!s.practice) run.quiz.points += got; else if (ok) addHappy(2);
         if (!s.practice) state.answers.push({ dag: run.day, vraag: id, goed: ok, pogingen: tries, t: Date.now() });
         if (state.answers.length > 400) state.answers = state.answers.slice(-400);
@@ -1553,9 +1557,9 @@ DAY_DEFS[1] = {
     { t:'q', nr:4, id:'d1_overheid', text:'Wat doet de overheid in de economie?', answer:'a', options:[
       { v:'a', l:'Wetten en regels maken en belasting heffen' }, { v:'b', l:'Patat bakken op het schoolplein' }, { v:'c', l:'De prijzen in alle winkels bepalen' }, { v:'d', l:'Alle kinderen zakgeld geven' } ],
       explain:'De overheid maakt wetten en regels, heft belasting en betaalt bijvoorbeeld kinderbijslag.' },
-    { t:'q', nr:5, id:'d1_rekenen', kind:'num', text: r => `Rekenen! Deze week kwam er in totaal ${eur(r.received)} bij en ging er ${eur(r.spent)} af. Hoeveel geld heb je nu over?`,
+    { t:'q', nr:5, id:'d1_rekenen', kind:'num', geheim:true, text: r => `Rekenen! Deze week kwam er in totaal ${eur(r.received)} bij en ging er ${eur(r.spent)} af. Hoeveel geld heb je nu over?`,
       answer: r => r2(r.received - r.spent), tip: r => `Begin met wat erbij kwam: ${eur(r.received)}. Haal daar af wat eraf ging: ${eur(r.received)} − ${eur(r.spent)}.`,
-      hint:'Kijk ook even bovenin bij "Contant".', explain: r => `${eur(r.received)} − ${eur(r.spent)} = ${eur(r2(r.received - r.spent))}.` },
+      hint:'Reken uit: wat erbij kwam − wat eraf ging.', explain: r => `${eur(r.received)} − ${eur(r.spent)} = ${eur(r2(r.received - r.spent))}.` },
     { t:'trainer', kind:'dag1', intro:'Goed gedaan! Heb je nog tijd over? Dan kun je in de rekentrainer extra sterren verdienen: bedragen uitspreken, goed noteren en uitrekenen wat je overhoudt. Elke 5 goede sommen is 1 extra ster.' }
   ]
 };
@@ -1628,7 +1632,7 @@ DAY_DEFS[2] = {
     { t:'q', nr:4, id:'d2_automaat', text:'Wat doe je bij een geldautomaat?', answer:'a', options:[
       { v:'a', l:'Contant geld opnemen van je rekening' }, { v:'b', l:'In een winkel betalen met je pas' }, { v:'c', l:'Je pincode veranderen' }, { v:'d', l:'Munten ruilen voor goud' } ],
       explain:'Bij een geldautomaat neem je contant geld op. Bij een betaalautomaat in de winkel betaal je met je pas.' },
-    { t:'q', nr:5, id:'d2_saldo', kind:'num', text: r => { const st = (state.dayStart[2] || {bank:0}).bank, inn = (r.bankLog || []).filter(x => x > 0).reduce((a, b) => a + b, 0), out = -(r.bankLog || []).filter(x => x < 0).reduce((a, b) => a + b, 0); return `Rekenen! Je oude saldo was ${eur(st)}. Deze week kwam er ${eur(inn)} op je rekening en ging er ${eur(out)} af. Wat is je nieuwe saldo?`; },
+    { t:'q', nr:5, id:'d2_saldo', kind:'num', geheim:true, text: r => { const st = (state.dayStart[2] || {bank:0}).bank, inn = (r.bankLog || []).filter(x => x > 0).reduce((a, b) => a + b, 0), out = -(r.bankLog || []).filter(x => x < 0).reduce((a, b) => a + b, 0); return `Rekenen! Je oude saldo was ${eur(st)}. Deze week kwam er ${eur(inn)} op je rekening en ging er ${eur(out)} af. Wat is je nieuwe saldo?`; },
       answer: () => state.bank, tip: r => 'Nieuw saldo = oud saldo + ontvangsten − uitgaven.', hint:'Gebruik: oud saldo + ontvangsten − uitgaven.',
       explain: r => { const st = (state.dayStart[2] || {bank:0}).bank, inn = (r.bankLog || []).filter(x => x > 0).reduce((a, b) => a + b, 0), out = -(r.bankLog || []).filter(x => x < 0).reduce((a, b) => a + b, 0); return `${eur(st)} + ${eur(inn)} − ${eur(out)} = ${eur(state.bank)}.`; } },
     { t:'trainer', kind:'dag2', intro:'Goed gedaan! Nog tijd over? In de rekentrainer oefen je afronden op 5 cent, wisselgeld, saldo berekenen en directe of indirecte ruil. Elke 5 goede sommen is 1 extra ster.' }
@@ -1721,7 +1725,7 @@ DAY_DEFS[3] = {
     { t:'clock', from:{d:5,h:11,m:0}, to:{d:6,h:19,m:0}, msgs:['Zaterdagmiddag: nog wat patat over.','Zondagavond: je doet wat patat in een bakje voor morgen.'] },
     { t:'say', who:'nadja', moment:'Maandagpauze', text:'Wat heb jij daar? Zelfgebakken patat? Mag ik proeven? … Wauw! Dit is lekkerder dan bij Cees!' },
     { t:'say', who:'cees', text:'Hé! Wat hoor ik daar? Lekkerder dan Cees Patat? Dat bestaat niet!' },
-    { t:'say', who:'nadja', text:'Ik geef mijn zakgeld trouwens heel anders uit dan jij. Ik spaar voor paardrijles en koop bijna nooit patat. En mijn broer van 17 geeft alles uit aan zijn scooter.' },
+    { t:'say', who:'nadja', text:'Ik geef mijn zakgeld trouwens heel anders uit dan jij. Ik spaar voor paardrijles en koop bijna nooit patat. En mijn broer Daan van 19 geeft alles uit aan zijn scooter.' },
     { t:'say', who:'neef', text:'Iedereen heeft andere behoeften. Dat komt door hoeveel geld je hebt, je leeftijd, je gender (jongen, meisje of anders), waar je woont en je smaak.', note:{ word:'Waarom behoeften verschillen', def:'Behoeften verschillen door: geld (hoeveel je kunt uitgeven), leeftijd, gender, woonplaats en smaak.' } },
     { t:'say', who:'neef', text:'Tijd voor de vragen! Vijf stuks, en fout betekent nog één kans.', btn:'Start de vragen' },
     { t:'q', nr:1, id:'d3_basis', text:'Welke van deze is een basisbehoefte?', answer:'a', options:[
@@ -4050,36 +4054,36 @@ function studyTest(){
 const CP_GAME = { 1:'klas2_cp1', 2:'klas2_cp2', 3:'klas2_cp3' };
 const cpKennis = bank => shuffle(bank.map(v => v[rnd(0, v.length - 1)])).map((q, i) => ({ ...q, id:'k' + (i + 1), o: q.t === 'mc' ? shuffle(q.o) : q.o, items: q.items ? shuffle(q.items) : undefined }));
 const CP1_KENNIS = [
-  [ { t:'mc', q:'Wat zijn behoeften?', o:['Alles wat je nodig hebt of graag wilt hebben','Alleen eten en drinken','Het geld dat je elke week krijgt','Dingen die je in een winkel koopt'], a:'Alles wat je nodig hebt of graag wilt hebben' },
+  [ { t:'mc', q:'Wat zijn behoeften?', o:['Alles wat je nodig hebt of graag wilt hebben','Alleen eten, drinken, kleding en een huis om in te wonen','Het geld dat je elke week van je ouders krijgt','Alle spullen die je in een winkel kunt kopen'], a:'Alles wat je nodig hebt of graag wilt hebben' },
     { t:'tf', q:'Een nieuwe telefoon willen hebben is ook een behoefte.', a:'Juist' } ],
-  [ { t:'mc', q:'Welke omschrijving past bij economie?', o:['Economie gaat over de behoeften die mensen hebben en hoe zij die kunnen vervullen','Economie gaat alleen over banken en geld','Economie gaat over de natuur en het milieu','Economie gaat over hoe winkels eruitzien'], a:'Economie gaat over de behoeften die mensen hebben en hoe zij die kunnen vervullen' },
-    { t:'tf', q:'Omdat je niet genoeg geld en tijd hebt voor al je behoeften, moet je keuzes maken.', a:'Juist' } ],
+  [ { t:'mc', q:'Waar gaat economie over?', o:['Over de behoeften van mensen en hoe zij die vervullen','Alleen over banken, geld en de rente die je krijgt','Over de natuur en hoe je het milieu kunt beschermen','Over hoe winkels eruitzien en hoe je ze mooi inricht'], a:'Over de behoeften van mensen en hoe zij die vervullen' },
+    { t:'tf', q:'Economie gaat alleen over geld.', a:'Onjuist' } ],
   [ { t:'mc', q:'Nadja koopt een frikandel bij Cees. Wie is de producent?', o:['Cees','Nadja','Allebei','Niemand'], a:'Cees' },
-    { t:'mc', q:'Wat doe je als je consumeert?', o:['Je gebruikt producten om in je behoeften te voorzien','Je maakt producten voor anderen','Je verkoopt spullen op de markt','Je zet geld op de bank'], a:'Je gebruikt producten om in je behoeften te voorzien' } ],
+    { t:'mc', q:'Wat doe je als je consumeert?', o:['Je koopt iets voor je eigen behoeften','Je maakt producten en verkoopt die aan anderen','Je zet elke maand geld op je bankrekening','Je geeft geld aan iemand die het nodig heeft'], a:'Je koopt iets voor je eigen behoeften' } ],
   [ { t:'sort', q:'Chartaal of giraal geld?', left:'Chartaal', right:'Giraal', items:[['Een briefje van € 10','l'],['Geld op je bankrekening','r'],['Muntjes in je portemonnee','l'],['Betalen met je telefoon','r']] },
-    { t:'mc', q:'Wat is giraal geld?', o:['Geld op je bankrekening waarmee je kunt betalen','Munten en bankbiljetten','Geld dat je van de overheid krijgt','Goud en zilver'], a:'Geld op je bankrekening waarmee je kunt betalen' } ],
+    { t:'mc', q:'Welk geld is chartaal geld?', o:['Het muntje van € 2 in je broekzak','Het bedrag op je bankrekening','Het geld waarmee je online betaalt','Het zakgeld dat Karin op je rekening zet'], a:'Het muntje van € 2 in je broekzak' } ],
   [ { t:'sort', q:'Directe of indirecte ruil?', left:'Directe ruil', right:'Indirecte ruil', items:[['Een frikandel ruilen voor cola','l'],['Patat kopen bij Cees','r'],['Een sticker ruilen voor een kaartje','l'],['Een game kopen in de winkel','r']] },
-    { t:'mc', q:'Wat is directe ruil?', o:['Een product ruilen voor een ander product, zonder geld','Iets kopen met je bankpas','Iets kopen met munten','Geld lenen van de bank'], a:'Een product ruilen voor een ander product, zonder geld' } ],
-  [ { t:'mc', q:'Welk kenmerk hoort bij een goed ruilmiddel?', o:['Je kunt het in stukjes verdelen','Het is zwaar','Het bederft snel','Bijna niemand wil het hebben'], a:'Je kunt het in stukjes verdelen' },
+    { t:'mc', q:'Wat is directe ruil?', o:['Een product ruilen voor een ander product, zonder geld','Iets kopen in een winkel en betalen met munten of biljetten','Iets kopen op internet en betalen met je telefoon','Geld lenen van de bank en het later terugbetalen'], a:'Een product ruilen voor een ander product, zonder geld' } ],
+  [ { t:'mc', q:'Welk kenmerk hoort bij een goed ruilmiddel?', o:['Je kunt het in stukjes verdelen','Het is zwaar en moeilijk mee te nemen','Het bederft als je het lang bewaart','Bijna niemand wil het graag hebben'], a:'Je kunt het in stukjes verdelen' },
     { t:'tf', q:'Verse vis was vroeger een goed ruilmiddel, want je kunt het lang bewaren.', a:'Onjuist' } ],
   [ { t:'mc', q:'Welke manier van betalen is elektronisch betalen?', o:['Betalen met iDEAL','Betalen met een briefje van € 5','Een frikandel ruilen voor cola','Betalen met muntjes'], a:'Betalen met iDEAL' },
-    { t:'mc', q:'Wat doe je bij een geldautomaat?', o:['Contant geld opnemen van je rekening','In de winkel betalen met je pas','Geld ruilen voor goud','Je saldo verhogen'], a:'Contant geld opnemen van je rekening' } ],
-  [ { t:'mc', q:'Wat is je saldo?', o:['Het bedrag dat op je bankrekening staat','Het bedrag dat je elke week krijgt','Je pincode','Wat je bij Cees betaalt'], a:'Het bedrag dat op je bankrekening staat' },
+    { t:'mc', q:'Wat doe je bij een geldautomaat?', o:['Contant geld opnemen van je rekening','In de winkel betalen met je bankpas','Een aankoop op internet doen met je pas','Munten en biljetten ruilen voor goud'], a:'Contant geld opnemen van je rekening' } ],
+  [ { t:'mc', q:'Wat is je saldo?', o:['Het bedrag dat op je bankrekening staat','Het bedrag dat je elke week aan zakgeld krijgt','De geheime code die bij je bankpas hoort','Het bedrag dat je bij Cees moet betalen'], a:'Het bedrag dat op je bankrekening staat' },
     { t:'tf', q:'Een bank kan je in een appje om je pincode vragen.', a:'Onjuist' } ],
   [ { t:'sort', q:'Basisbehoefte of overige behoefte?', left:'Basisbehoefte', right:'Overige behoefte', items:[['Brood','l'],['Een spelcomputer','r'],['Een winterjas','l'],['Een bioscoopkaartje','r']] },
     { t:'mc', q:'Welke van deze is een basisbehoefte?', o:['Drinkwater','Een game','Snoep','Een concertkaartje'], a:'Drinkwater' } ],
   [ { t:'sort', q:'Goed of dienst?', left:'Goed', right:'Dienst', items:[['Een schrift','l'],['Knippen bij de kapper','r'],['Een fiets','l'],['Les van een rij-instructeur','r']] },
     { t:'sort', q:'Gebruiksgoed of verbruiksgoed?', left:'Gebruiksgoed', right:'Verbruiksgoed', items:[['Een airfryer','l'],['Aardappelen','r'],['Een laptop','l'],['Tandpasta','r']] } ],
-  [ { t:'mc', q:'Je plakt zelf je fietsband. Hoe heet dat?', o:['Zelfvoorziening','Consumeren','Een dienst','Indirecte ruil'], a:'Zelfvoorziening' },
+  [ { t:'mc', q:'Je plakt zelf je fietsband. Hoe heet dat?', o:['Zelfvoorziening','Consumeren','Een dienst kopen','Indirecte ruil'], a:'Zelfvoorziening' },
     { t:'tf', q:'Zelf patat bakken om in je eigen behoefte te voorzien is zelfvoorziening.', a:'Juist' } ],
-  [ { t:'mc', q:'Waarom is de Consumentenbond onafhankelijk?', o:['Hij krijgt geld van zijn leden en niet van bedrijven','Hij is van de overheid','Hij krijgt geld van winkels','Hij maakt zelf producten'], a:'Hij krijgt geld van zijn leden en niet van bedrijven' },
-    { t:'mc', q:'Welke informatie is het betrouwbaarst?', o:['Een test van de Consumentenbond','Reclame op tv','Eén review met een 10','De tekst op de doos'], a:'Een test van de Consumentenbond' } ],
-  [ { t:'mc', q:'Wat is een vergelijkend warenonderzoek?', o:['Een test waarin producten van verschillende merken met elkaar worden vergeleken','Een reclame voor één product','Een controle van de NVWA','Een review van een klant'], a:'Een test waarin producten van verschillende merken met elkaar worden vergeleken' },
+  [ { t:'mc', q:'Waarom is de Consumentenbond onafhankelijk?', o:['Hij krijgt geld van zijn leden en niet van bedrijven','Hij is van de overheid en krijgt geld van de belasting','Hij krijgt geld van winkels en fabrieken om te testen','Hij maakt zelf producten en verkoopt die goedkoop'], a:'Hij krijgt geld van zijn leden en niet van bedrijven' },
+    { t:'mc', q:'Welke informatie is het betrouwbaarst?', o:['Een test van de Consumentenbond','Een reclame op tv van een bekend merk','Eén review met een 10 op een webshop','De tekst van de maker op de doos'], a:'Een test van de Consumentenbond' } ],
+  [ { t:'mc', q:'Wat is een vergelijkend warenonderzoek?', o:['Een test van producten van verschillende merken','Een reclame waarin één merk zijn product laat zien','Een controle of het eten in een snackbar veilig is','Een review van een klant over één product'], a:'Een test van producten van verschillende merken' },
     { t:'tf', q:'Bij een vergelijkend warenonderzoek wordt maar één merk getest.', a:'Onjuist' } ],
-  [ { t:'mc', q:'Je nieuwe koptelefoon gaat na een maand kapot bij normaal gebruik. Wat geldt?', o:['Het is geen deugdelijk product, dus de winkel moet helpen','Pech gehad, dat is je eigen schuld','De Consumentenbond moet hem repareren','De NVWA geeft je een nieuwe'], a:'Het is geen deugdelijk product, dus de winkel moet helpen' },
+  [ { t:'mc', q:'Alle producten hieronder zijn normaal gebruikt. Welk product was <b>niet</b> deugdelijk?', o:['Een jas met een rits die na een week stuk is','Fietsbanden die na vier jaar versleten zijn','Een wasmachine die na twaalf jaar kapotgaat','Schoenen die na drie jaar gaten hebben'], a:'Een jas met een rits die na een week stuk is' },
     { t:'mc', q:'Hoe lang heb je in de Europese Unie minstens garantie op elektronica?', o:['Twee jaar','Twee maanden','Twee weken','Tien jaar'], a:'Twee jaar' } ],
   [ { t:'mc', q:'Wie controleert of eten veilig is?', o:['De NVWA','De Consumentenbond','De bank','De winkelier'], a:'De NVWA' },
-    { t:'mc', q:'Wat doet de overheid in de economie?', o:['Ze maakt wetten en heft belasting','Ze bakt patat','Ze test koptelefoons','Ze bepaalt je zakgeld'], a:'Ze maakt wetten en heft belasting' } ]
+    { t:'mc', q:'Wat doet de overheid in de economie?', o:['Ze maakt wetten en heft belasting','Ze bepaalt hoeveel zakgeld kinderen krijgen','Ze test welke koptelefoon het beste is','Ze verkoopt producten in winkels'], a:'Ze maakt wetten en heft belasting' } ]
 ];
 const CP1_OPEN = [
   { id:'o1', q: f => `Op dag 1 ${f.film ? 'ging jij met Nadja naar de film' : f.skin ? 'kocht jij de game-skin' : 'keek jij met Nadja alleen rond in de stad'}. Leg uit waarom je bij economie keuzes moet maken. Gebruik het woord <b>behoeften</b>.`,
@@ -4107,13 +4111,13 @@ function cpBuild(){
   const kennis = shuffle(CP1_KENNIS.map(v => v[rnd(0, v.length - 1)])).map((q, i) => ({ ...q, id:'k' + (i + 1), o: q.t === 'mc' ? shuffle(q.o) : q.o, items: q.items ? shuffle(q.items) : undefined }));
   // rekenen met eigen cijfers
   const tot = r2(state.cash + state.bank);
-  let amt = tot >= 1 && tot < 100 ? tot : r2(rnd(150, 4999) / 100);
-  if (Math.round(amt * 100) % 100 === 0) amt = r2(amt + .35);
+  const eigen = tot >= 1 && tot < 100 && Math.round(tot * 100) % 100 !== 0; // een rond bedrag is te makkelijk
+  const amt = eigen ? tot : r2(rnd(1, 49) + [.35, .45, .6, .85][rnd(0, 3)]);
   const e = Math.floor(amt), c = Math.round((amt - e) * 100);
   const words = `${numWords(e)} euro ${numWords(c)}`;
   const cs = String(c).padStart(2, '0');
   const r = [];
-  r.push({ id:'r1', t:'mc', q:`${tot >= 1 && tot < 100 ? 'Jij hebt in het spel nu' : 'Je hebt'} <b>${words}</b>. Hoe schrijf je dat bedrag goed op?`, o: shuffle([`€ ${e},${cs}`, `${e},${cs} euro`, `€ ${e}.${cs}`, `€ ${e},${String(c / 10).replace('.', '')}`.replace(/,(\d)$/, ',$1')]).filter((x, i, a) => a.indexOf(x) === i), a:`€ ${e},${cs}` });
+  r.push({ id:'r1', t:'mc', q:`${eigen ? 'Jij hebt in het spel nu' : 'Je hebt'} <b>${words}</b>. Hoe schrijf je dat bedrag goed op, met het euroteken?`, o: shuffle([`€ ${e},${cs}`, `${e},${cs} euro`, `€ ${e}.${cs}`, `€ ${e},${String(c / 10).replace('.', '')}`.replace(/,(\d)$/, ',$1')]).filter((x, i, a) => a.indexOf(x) === i), a:`€ ${e},${cs}` });
   if (r[0].o.length < 4) r[0].o.push(`${e}${cs} €`);
   const base = rnd(100, 900) / 100, last = [1, 2, 3, 4, 6, 7, 8, 9][rnd(0, 7)]; const pr = r2(Math.floor(base * 10) / 10 + last / 100);
   const rounded = r2(Math.round(pr * 20) / 20);
