@@ -147,7 +147,7 @@ h1{font-size:40px} h2{font-size:28px}
 @keyframes bump{50%{transform:scale(1.25)}}
 #meters{gap:8px}
 /* scene */
-#scene{display:block;width:100%;height:170px;border:3px solid var(--donker);border-radius:22px;box-shadow:0 7px 0 rgba(20,48,31,.18);margin-bottom:16px;image-rendering:pixelated;background:#9BD3F0}
+#scene{display:block;width:100%;height:170px;border:3px solid var(--donker);border-radius:22px;box-shadow:0 7px 0 rgba(20,48,31,.18);margin-bottom:16px;background:#9BD3F0}
 /* speaker */
 .face{width:112px;height:112px;flex:0 0 112px;border-width:6px;box-shadow:0 5px 0 rgba(20,48,31,.2)}
 .nametag{display:inline-block;background:var(--c,var(--knop));color:#fff;font-family:'Lilita One',sans-serif;font-size:17px;padding:3px 12px;border-radius:10px;border:3px solid var(--donker);text-shadow:0 2px 0 rgba(0,0,0,.25)}
@@ -518,7 +518,15 @@ const scene = (() => {
   let coins = [], mood = null, moodT = 0;
   const drops = Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * H, s: 2 + Math.random() * 2 }));
   let px = 206, nx = -16, nVis = false;
-  const R = (x, y, w, h, c) => { cx.fillStyle = c; cx.fillRect(Math.round(x), Math.round(y), w, h); };
+  // het plein is 420 × 80 pixelblokjes, maar wordt getekend op de echte schermpixels: zo blijven de letters scherp
+  let sx = 1, sy = 1;
+  function fit(){
+    const d = Math.min(3, Math.max(2, window.devicePixelRatio || 1)), w = Math.round((cv.clientWidth || W) * d), h = Math.round((cv.clientHeight || H) * d);
+    if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
+    sx = w / W; sy = h / H; cx.setTransform(sx, 0, 0, sy, 0, 0); cx.imageSmoothingEnabled = false; cx.clearRect(0, 0, W, H);
+  }
+  const R = (x, y, w, h, c) => { x = Math.round(x); y = Math.round(y); const a = Math.round(x * sx), b = Math.round(y * sy); cx.fillStyle = c; cx.fillRect(a / sx, b / sy, (Math.round((x + w) * sx) - a) / sx, (Math.round((y + h) * sy) - b) / sy); };
+  const past = (s, max, z) => { cx.font = z + 'px "Lilita One", sans-serif'; while (cx.measureText(s).width > max && z > 4){ z -= .5; cx.font = z + 'px "Lilita One", sans-serif'; } return z; }; // grootste letter die past
   const TXT = (s, x, y, c, size) => { cx.fillStyle = c; cx.font = (size || 7) + 'px "Lilita One", sans-serif'; cx.textBaseline = 'top'; cx.fillText(s, x, y); };
   function person(x, y, k, frame, o){
     o = o || {}; const leg = frame % 2;
@@ -571,7 +579,7 @@ const scene = (() => {
     return ['#24365F','#2F4473','#3B5287','#48619B'];
   }
   function draw(){
-    const i = info(); const evening = !i.rain && i.time.h >= 19;
+    fit(); const i = info(); const evening = !i.rain && i.time.h >= 19;
     skyFor(i).forEach((c, k) => R(0, k * 9, W, 9, c));
     if (evening){ R(370, 6, 8, 8, '#FFF6C8'); R(372, 6, 6, 6, '#24365F'); }
     clouds.forEach(c => { c.x += .08; if (c.x > W + 10) c.x = -c.w; const col = i.rain ? '#C9D3D8' : evening ? '#5B6E9E' : '#fff'; R(c.x, c.y, c.w, 5, col); R(c.x + 5, c.y - 3, c.w - 12, 4, col); });
@@ -640,7 +648,7 @@ const scene = (() => {
     if (i.vlag) for (let k = 0; k < 30; k++){ const x = 118 + k * 10, y = 3 + Math.round(Math.sin((k % 10) / 10 * Math.PI) * 4); R(x, y, 10, 1, '#14301F'); R(x + 2, y + 1, 5, 2, ['#E3171F', '#F2C230', '#22B45E', '#1B6FB5'][k % 4]); R(x + 3, y + 3, 3, 2, ['#E3171F', '#F2C230', '#22B45E', '#1B6FB5'][k % 4]); }
     const bt = i.board[Math.floor(t / 40) % i.board.length];
     R(KX + 2, 46, 86, 10, bt.includes('%') || bt.includes('10/10') || bt.includes('BESTE') ? '#F2C230' : '#E3171F');
-    cx.font = '7px "Lilita One", sans-serif'; const tw = cx.measureText(bt).width; TXT(bt, KX + 45 - tw / 2, 47, bt.includes('%') || bt.includes('10/10') || bt.includes('BESTE') ? '#14301F' : '#fff');
+    const bz = past(bt, 82, 8.5), tw = cx.measureText(bt).width; TXT(bt, KX + 45 - tw / 2, 51.2 - bz / 2, bt.includes('%') || bt.includes('10/10') || bt.includes('BESTE') ? '#14301F' : '#fff', bz);
     if (i.inspect){
       person(KX - 16, 58, { skin:'#C98E5C', hair:'#1A120C', shirt:'#22B45E' }, 0, { clip:true });
       person(KX + 96, 58, { skin:'#F2C9A0', hair:'#9AA0A6', shirt:'#F2C230' }, 0, { clip:true, cap:'#14301F' });
