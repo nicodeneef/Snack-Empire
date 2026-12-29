@@ -522,12 +522,12 @@ const lijnBlok = o => `<div class="grafk"><b>${o.titel}</b>${lijnSvg(o)}</div>`;
 
 // ===================== ONDERWERPEN =====================
 const TOPICS = [
-  { id:'noteren', h:1,   name:'Geldbedrag noteren', em:'✍️', max:2, blz:34 },
-  { id:'afronden', h:1,  name:'Afronden op 5 cent', em:'🪙', max:2, blz:34 },
-  { id:'saldo', h:1,     name:'Nieuw saldo',        em:'💳', max:2, blz:34 },
-  { id:'procenten', h:1, name:'Procenten',          em:'%',  max:3, blz:35 },
-  { id:'gemiddelde', h:1,name:'Gemiddelde',         em:'📊', max:2, blz:35 },
-  // hoofdstuk 2: zichtbaar zodra de les (dag) voor de klas open is
+  { id:'noteren', h:1, dag:1,   name:'Geldbedrag noteren', em:'✍️', max:2, blz:34 },
+  { id:'afronden', h:1, dag:2,  name:'Afronden op 5 cent', em:'🪙', max:2, blz:34 },
+  { id:'saldo', h:1, dag:2,     name:'Nieuw saldo',        em:'💳', max:2, blz:34 },
+  { id:'procenten', h:1, dag:3, name:'Procenten',          em:'%',  max:3, blz:35 },
+  { id:'gemiddelde', h:1, dag:4,name:'Gemiddelde',         em:'📊', max:2, blz:35 },
+  // alle hoofdstukken: zichtbaar zodra de les (dag) voor de klas open is
   { id:'maand',  h:2, dag:6, name:'Week en maand',      em:'🗓️', max:3, blz:66 },
   { id:'rente',  h:2, dag:7, name:'Rente',              em:'🏦', max:3, blz:67 },
   { id:'lening', h:2, dag:8, name:'Kosten van een lening', em:'💸', max:3, blz:67 },
@@ -1020,7 +1020,7 @@ async function doLogin(){
     m.textContent = t.includes('wrong_login') ? 'Deze inlogcode en pincode horen niet bij elkaar. Kijk goed op je kaartje.' : 'Inloggen lukt nu niet. Vraag je begeleider om hulp.';
   }
 }
-async function loadOpen(){ // welke lessen vanaf hoofdstuk 2 staan open voor deze klas?
+async function loadOpen(){ // welke lessen staan open voor deze klas?
   const d = [...new Set(TOPICS.filter(x => x.dag).map(x => x.dag))];
   if (session.trial) return new Set(d);
   const r = await Promise.all(d.map(async n => { try { const { data } = await sb.rpc('game_is_unlocked', { p_class: session.student.class, p_game: 'klas2_dag' + n }); return data ? n : 0; } catch(e){ console.error(e); return 0; } }));
@@ -1040,6 +1040,9 @@ function home(){
   window.scrollTo(0, 0);
   const pct = state.n ? Math.round(100 * state.g / state.n) : 0, op = openTopics(), groen = op.filter(x => state.t[x.id].m).length, hs = [...new Set(op.map(x => x.h))].sort((a, b) => b - a);
   const tegel = x => { const t = state.t[x.id]; return `<button class="tile2" data-t="${x.id}"><span class="em">${x.em}</span><span style="flex:1"><span class="tt">${x.name}</span><br><span class="ts">Stap ${t.lv} van ${x.max} · ${t.n ? `${t.g} van ${t.n} goed` : 'nog niet geoefend'}</span></span><span class="dot ${dotCls(t)}" title="${t.m ? 'beheerst' : t.n ? 'bezig' : 'nog niet gedaan'}"></span></button>`; };
+  if (!op.length){ // nog geen enkele les open
+    app().innerHTML = `<div class="card" style="text-align:center"><div style="font-size:54px">🔒</div><h2>Nog even geduld!</h2><p>De oefeningen gaan open als je klas met de lessen begint.</p></div><div class="row"><button class="btn ghost small" id="out">Uitloggen</button></div>`;
+    $('out').onclick = () => showLogin(); return; }
   app().innerHTML = `<div class="card">
     <h2>Wat ga je oefenen?</h2>
     <p class="reken-note">🧮 Je mag je rekenmachine gebruiken. De onderwerpen horen bij de rekenpagina’s in je boek.</p>
