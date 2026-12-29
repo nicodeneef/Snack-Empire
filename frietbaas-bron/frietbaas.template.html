@@ -55,6 +55,12 @@ h2{font-size:24px;margin:0 0 10px;font-weight:900}
 .k4lijn{display:grid;gap:9px;margin:12px 0}.k4lijn .stap{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:3px solid var(--donker);border-radius:14px;padding:9px 12px;font:800 17px Nunito,sans-serif;color:var(--donker);cursor:pointer}.k4lijn .stap:disabled{cursor:default;opacity:1}.k4lijn .pl{font-size:30px;flex:none}.k4lijn .tx{flex:1;min-width:0;display:block}.k4lijn .tx b{display:block}.k4lijn .balk{display:block;position:relative;height:16px;border:2px solid var(--donker);border-radius:9px;background:#E9EFEB;overflow:hidden;margin:3px 0}.k4lijn .balk i{display:block;height:100%;background:#22B45E;transition:width .3s}.k4lijn .balk u{position:absolute;top:0;bottom:0;width:3px;background:var(--donker)}.k4lijn em{font-style:normal;font-size:15px}.k4lijn .traag{background:#FDE3E3}.k4lijn .traag .balk i{background:#E3171F}.k4lijn .nieuw{background:#E3F5E8;border-color:var(--knop)}.k4lijn .kp{flex:none;width:112px;text-align:center;font-size:14px;line-height:1.25;border-left:2px dashed #B9CDBF;padding-left:10px}.k4lijn .kp b{display:block;font-size:18px}.k4geld{margin:0 auto;width:max-content;max-width:100%;background:#FFF3C4;border:3px solid var(--donker);border-radius:12px;padding:6px 16px;font-weight:800}.k4geld.min{background:#F7C6C6}
 .face{position:relative}.k4snor{position:absolute;left:41%;top:55%;width:44%;transform:rotate(8deg)}
 @media (max-width:560px){.k4bordjes{grid-template-columns:1fr 1fr}.k4los{grid-template-columns:1fr;gap:8px}.k4kratten{gap:6px}.k4kratten b{font-size:16px}.k4kratten span{font-size:20px;line-height:26px}.k4bord b{font-size:23px}}
+.k5zak{display:block;width:150px;height:170px;margin:14px auto}
+.k5rij{background:#fff;border:3px solid var(--donker);border-radius:14px;padding:8px 12px;margin-top:8px;text-align:left}.k5rij>b{font-family:'Lilita One',sans-serif;font-weight:400;font-size:19px}.k5rij>span{font-weight:700;font-size:15px}.k5ic{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));height:32px;align-items:center}.k5ic i{font-style:normal;font-size:22px;line-height:1;text-align:center}.k5ic i.over{background:#F7C6C6;border-radius:6px;box-shadow:0 0 0 2px #E3171F inset;padding:3px 0}
+.k5stand{margin-top:10px;padding:8px 12px;border-radius:12px;background:#FDE3E3;border:3px solid #E3171F;font-weight:900;text-align:center}.k5stand.gelijk{background:#E3F5E8;border-color:var(--knop)}
+.k5prijs{display:flex;justify-content:center;align-items:center;gap:16px;margin:14px 0 0}.k5prijs .btn{margin:0;min-width:64px;font-size:28px;line-height:1}.k5prijs>div{min-width:130px;text-align:center}.k5prijs small{display:block;font-weight:800}.k5prijs b{font-family:'Lilita One',sans-serif;font-weight:400;font-size:32px}
+.k5mkt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.k5mkt .aan{background:#BFE8C9;border-color:#22B45E}
+@media (max-width:560px){.k5mkt{grid-template-columns:1fr}.k5ic i{font-size:16px}}
 .tkbalk{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#FFF6D6;border:3px dashed var(--donker);border-radius:14px;padding:8px 14px;margin-bottom:12px;font-weight:900}.tkbalk .btn{margin:0}
 .tklijst{display:grid;gap:6px;margin-top:12px}.tklijst button{display:flex;gap:10px;align-items:center;text-align:left;width:100%;background:var(--bg);border:2px solid var(--mint);border-radius:12px;padding:8px 12px;font:inherit;color:inherit;cursor:pointer}.tklijst button:hover,.tklijst button:focus-visible{border-color:var(--knop)}.tklijst b{display:block}.tklijst i{font-style:normal;font-size:15px;color:var(--midden)}.tkm{font-weight:900;font-size:14px;color:var(--midden);margin-top:10px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
@@ -588,7 +594,7 @@ const scene = (() => {
     const l2 = (d >= 6) || (!r && state && state.l2);
     if (d === 6) board = r.weekNr === 1 ? ['STEMPELKAART!', '10 PATAT + 1 GRATIS'] : ['PATAT € 2,60'];
     if (!r && l2) board = ['PATAT € 2,60'];
-    const sz = !l2 ? '' : { 6:'herfst', 7:'winter', 8:'kaal', 9:'lente', 11:'lente', 12:'zomer', 13:'zomer', 14:'herfst', 16:'herfst', 17:'winter', 18:'winter', 19:'kaal' }[r ? d : Math.max(6, ...Object.keys(state.days).map(Number).filter(n => n >= 6 && n < 20 && n % 5 && state.days[n].done))] || 'herfst', k4 = !!state && isL4(), o4 = k4 && (r ? d > 16 || !!(r.flags && r.flags.open) : true);
+    const sz = !l2 ? '' : { 6:'herfst', 7:'winter', 8:'kaal', 9:'lente', 11:'lente', 12:'zomer', 13:'zomer', 14:'herfst', 16:'herfst', 17:'winter', 18:'winter', 19:'kaal', 21:'lente' }[r ? d : Math.max(6, ...Object.keys(state.days).map(Number).filter(n => n >= 6 && n < 25 && n % 5 && state.days[n].done))] || 'herfst', k4 = !!state && isL4(), o4 = k4 && (r ? d > 16 || !!(r.flags && r.flags.open) : true);
     if (d === 7) board = r.weekNr >= 2 ? ['MEGA-CEES-MENU!', 'NU € 9,50'] : ['PATAT € 2,60'];
     if (d === 8) board = ['GELD NODIG?', 'VRAAG CEES!'];
     if (d === 9) board = r.brief ? ['MEDEWERKER GEZOCHT'] : r.weekNr === 2 ? ['PATATVERZEKERING!', 'MAAR € 2,00'] : ['PATAT € 2,60'];
@@ -597,8 +603,10 @@ const scene = (() => {
     if (d === 12) board = (r.weekNr || 1) < 3 ? ['PATAT € 2,60', 'BRADERIE: WEEK 4'] : ['BRADERIE!', 'ALLES MOET OP!'];
     if (d === 13) board = r.flags && r.flags.zuil ? ['NIEUW: DE TOEKOMST!', 'BESTEL STRAKS ZELF'] : ['PATAT € 2,60', 'OOK LEKKER IN DE ZON'];
     const kl = !r && l2 && state.days[14] && state.days[14].done, f14 = d === 14 && r.flags || {}; if (d === 14 || kl) board = f14.vast || kl ? ['STORING!', 'NIET BEGREPEN: 1 PATAT'] : ['BESTEL BIJ DE ZUIL', 'PATAT € 2,60'];
-    if (k4) board = d === 17 ? (r.flags && r.flags.boete ? ['SORRY, EENDEN', 'PATAT € 2,60'] : ['KERSTPATAT!', 'BESTEL BIJ DE ZUIL']) : d === 18 ? ['ALLES GAAT VANZELF', 'PATAT € 2,60'] : d === 19 || (!r && state.days[19] && state.days[19].done) ? (!r || r.flags.doek ? ['NIEUW!', 'GOEDKOOPSTE PATAT'] : ['PATAT € 2,60']) : ['EVEN GEDULD', 'BESTEL BIJ DE ZUIL'];
-    return { k4, o4, doek: d === 19 ? !!r.flags.doek : !r && !!state.days[19] && !!state.days[19].done, storm: !!(step && step.storm), robot: d === 18, snijder: !!(state && state.machine) && (d !== 18 || !!(r && r.flags.snijder)) || d === 19, kerst: d === 17, rommel: d === 17 ? (r.flags.schoon ? (r.flags.zwerf ? 5 : 0) : 26) : 0, sloot: !!(step && step.sloot), balv: who === 'balv', snor: who === 'snor', zuil2: (d === 14 || kl || k4) && !(d === 19 ? r.flags.zuilweg : !r && state.days[19] && state.days[19].done), vast: !!f14.vast || (!!kl && !k4), oudkr: !!f14.schuur || !!kl || k4, rijk: !!f14.vast, team14: d === 14 && !f14.schuur, zon: d === 13, sam: (d === 13 || k4) && who === 'samira', team: d === 13, jz: who === 'jerryzuil', zuil: r ? (d === 13 && r.flags && r.flags.zuil) : !!(state && state.zuil && !kl), vlag: d === 12, crew: d === 12 && !!(step && step.crew), werk: !!(step && step.werk), lijst: d >= 11 || (!r && !!(state && state.l3)), lente: sz === 'lente', tent: !!(state && state.partytent && l2), bord: !!(state && state.bord && l2 && !k4), rij: !!(step && step.rij) || (!r && !!(state && state.partytent && l2)), l2, herfst: sz === 'herfst', winter: sz === 'winter', kaal: sz === 'kaal', friteuse: !!(state && state.friteuse && l2), meter: !!(state && state.hasSpaar && l2), plek: !!(state && state.l2 && l2), time, who, d, board, rain: (d === 3 && time.d === 1) || !!(step && step.storm), puddles: (d === 3 && time.d === 2) || sz === 'kaal', inspect: d === 4 && time.d >= 6,
+    const v5 = d === 21 || (!r && !!(state && state.days[21] && state.days[21].done)); // na les 19 gaat het verhaal van Cees verder
+    if (k4) board = v5 ? (!r || r.flags.weet ? ['30% KORTING!', 'PATAT € 1,82'] : ['30% KORTING!']) : d === 17 ? (r.flags && r.flags.boete ? ['SORRY, EENDEN', 'PATAT € 2,60'] : ['KERSTPATAT!', 'BESTEL BIJ DE ZUIL']) : d === 18 ? ['ALLES GAAT VANZELF', 'PATAT € 2,60'] : d === 19 || (!r && state.days[19] && state.days[19].done) ? (!r || r.flags.doek ? ['NIEUW!', 'GOEDKOOPSTE PATAT'] : ['PATAT € 2,60']) : ['EVEN GEDULD', 'BESTEL BIJ DE ZUIL'];
+    const mk = v5 && (r ? r.flags : (state.days[21] || {}).flags) || {};
+    return { k4, o4, mk, rijC: d === 21 && !(step && step.rij) ? 7 : v5 ? 4 : 0, doek: d === 19 ? !!r.flags.doek : v5 || !r && !!state.days[19] && !!state.days[19].done, storm: !!(step && step.storm), robot: d === 18, snijder: !!(state && state.machine) && (d !== 18 || !!(r && r.flags.snijder)) || d === 19 || d >= 21, kerst: d === 17, rommel: d === 17 ? (r.flags.schoon ? (r.flags.zwerf ? 5 : 0) : 26) : 0, sloot: !!(step && step.sloot), balv: who === 'balv', snor: who === 'snor', zuil2: (d === 14 || kl || k4) && !v5 && !(d === 19 ? r.flags.zuilweg : !r && state.days[19] && state.days[19].done), vast: !!f14.vast || (!!kl && !k4), oudkr: !!f14.schuur || !!kl || k4, rijk: !!f14.vast, team14: d === 14 && !f14.schuur, zon: d === 13, sam: (d === 13 || k4) && who === 'samira', team: d === 13, jz: who === 'jerryzuil', zuil: r ? (d === 13 && r.flags && r.flags.zuil) : !!(state && state.zuil && !kl), vlag: d === 12, crew: d === 12 && !!(step && step.crew), werk: !!(step && step.werk), lijst: d >= 11 || (!r && !!(state && state.l3)), lente: sz === 'lente', tent: !!(state && state.partytent && l2), bord: !!(state && state.bord && l2 && !k4), rij: !!(step && step.rij) || (!r && !!(state && state.partytent && l2)), l2, herfst: sz === 'herfst', winter: sz === 'winter', kaal: sz === 'kaal', friteuse: !!(state && state.friteuse && l2), meter: !!(state && state.hasSpaar && l2), plek: !!(state && state.l2 && l2), time, who, d, board, rain: (d === 3 && time.d === 1) || !!(step && step.storm), puddles: (d === 3 && time.d === 2) || sz === 'kaal', inspect: d === 4 && time.d >= 6,
       toKraam: who === 'cees' && step && step.t === 'choice' && !step.stay };
   }
   function skyFor(i){
@@ -698,8 +706,12 @@ const scene = (() => {
     if (i.bord){ R(KX - 66, 44, 3, 16, '#5B3A1E'); R(KX - 16, 44, 3, 16, '#5B3A1E'); R(KX - 72, 21, 64, 27, '#5B3A1E'); R(KX - 70, 23, 60, 23, '#F5E3B5');
       const nm = voornaam().toUpperCase(); let fs = 8; const mid = (tx, y, c, z) => { cx.font = z + 'px "Lilita One", sans-serif'; TXT(tx, KX - 40 - cx.measureText(tx).width / 2, y, c, z); }; cx.font = fs + 'px "Lilita One", sans-serif'; while (cx.measureText(nm).width > 57 && fs > 4){ fs -= .5; cx.font = fs + 'px "Lilita One", sans-serif'; }
       mid(nm, 24, '#C8201F', fs); mid('KAN BETER SPAREN', 33, '#14301F', 6); mid('DAN CEES', 39, '#14301F', 6); }
+    if (i.mk.mk_poster) [[128, 38], [226, 38]].forEach(([x, y]) => { R(x + 6, y + 14, 2, 8, '#14301F'); R(x, y - 4, 14, 19, '#14301F'); R(x + 1, y - 3, 12, 17, '#FFF3C4'); R(x + 1, y - 3, 12, 4, kraam4().k); [3, 5, 7, 9].forEach((a, q) => R(x + a, y + 3 - q % 2, 1, 5, '#F2C230')); R(x + 3, y + 7, 8, 5, '#E3171F'); });
+    if (i.mk.mk_tafel){ person(80, 52, { skin:'#8D5A36', hair:'#120C08', shirt:kraam4().k, style:'krul' }, Math.floor(t / 7), { wave:true }); R(74, 61, 22, 2, '#A97B4A'); R(76, 63, 2, 6, '#6B4A2E'); R(92, 63, 2, 6, '#6B4A2E'); R(88, 57, 5, 4, '#F2C230'); }
+    if (i.mk.mk_bank){ R(300, 60, 26, 2, '#A97B4A'); R(300, 65, 26, 2, '#A97B4A'); R(302, 60, 2, 11, '#6B4A2E'); R(322, 60, 2, 11, '#6B4A2E'); }
+    if (i.rijC) for (let q = 0; q < i.rijC; q++) person(KX - 14 - q * 13, 61, { skin:AV_SKIN[(q * 3 + 2) % 6], hair:AV_HAIRC[(q * 2 + 1) % 4], shirt:AV_SHIRT[(q * 3 + 2) % 8], style:['staart','kort','lang','krul'][q % 4] }, Math.floor(t / 9 + q) % 4 === 0 ? 1 : 0);
     // kinderen
-    if ((i.rij || i.rijk) && i.tent){ for (let q = 0; q < 6; q++) person((i.k4 ? 318 : 340) - q * 13, 62, { skin:AV_SKIN[(q * 2 + 1) % 6], hair:AV_HAIRC[(q * 3) % 4], shirt:AV_SHIRT[(q * 5 + 1) % 8], style:['kort','staart','krul','lang'][q % 4] }, Math.floor(t / 9 + q) % 4 === 0 ? 1 : 0); }
+    if ((i.rij || i.rijk) && i.tent){ for (let q = 0; q < 6; q++) person((i.k4 ? 318 : 340) - q * 13, 62, { skin:AV_SKIN[(q * 2 + 1) % 6], hair:AV_HAIRC[(q * 3) % 4], shirt:AV_SHIRT[(q * 5 + 1) % 8], style:['kort','staart','krul','lang'][q % 4] }, Math.floor(t / 9 + q) % 4 === 0 ? 1 : 0); if (i.mk.mk_zak) for (let q = 0; q < 6; q += 2){ const x = 325 - q * 13; R(x, 68, 5, 6, kraam4().k); R(x, 66, 1, 2, '#F2C230'); R(x + 2, 65, 1, 3, '#F2C230'); R(x + 4, 66, 1, 2, '#F2C230'); } }
     else if (i.rij) for (let q = 0; q < 6; q++) person(156 - q * 13, 60, { skin:AV_SKIN[(q * 2 + 1) % 6], hair:AV_HAIRC[(q * 3) % 4], shirt:AV_SHIRT[(q * 5 + 1) % 8], style:['kort','staart','krul','lang'][q % 4] }, Math.floor(t / 9 + q) % 4 === 0 ? 1 : 0);
     kids.forEach((k, n) => { if (i.rij && !i.tent){ const d = 192 - n * 12 - k.x; if (Math.abs(d) > 1.5) k.x += Math.sign(d) * 1.6; person(k.x, 60, k, Math.abs(d) > 1.5 ? Math.floor(t / 4) : 0); return; } k.x += k.sp * k.dir; if (k.x > W - 10 || k.x < 2) k.dir *= -1; person(k.x, 58 + (n % 2) * 4, k, Math.floor(t / 6 + n)); });
     // Nadja
@@ -914,9 +926,14 @@ const DAYS = [
   { n:17, title:'Schoon of goedkoop?', par:'4.2 Wat kost productie?' },
   { n:18, title:'Sneller snijden', par:'4.3 Kun je meer produceren?' },
   { n:19, title:'Winst of verlies?', par:'4.4 Hoe maak je winst?' },
-  { n:20, title:'Checkpoint 4', par:'Heb jij level 4 begrepen?' }
+  { n:20, title:'Checkpoint 4', par:'Heb jij level 4 begrepen?' },
+  { n:21, title:'Waar zijn mijn klanten?', par:'5.1 Hoe verkoop je je product?' },
+  { n:22, title:'Wat vraag ik voor een blikje?', par:'5.2 Wat wordt de prijs?', soon:true },
+  { n:23, title:'Van wie is dit geld?', par:'5.3 Wat betaalt de consument?', soon:true },
+  { n:24, title:'Wat houd ik echt over?', par:'5.4 Wat houd je echt over?', soon:true },
+  { n:25, title:'Checkpoint 5', par:'Heb jij level 5 begrepen?', soon:true }
 ];
-const LEVELS = [ { n:1, title:'Klant met zakgeld', van:1, tot:5, max:12 }, { n:2, title:'Sparen voor je kraam', van:6, tot:10, max:12 }, { n:3, title:'Bijbaantje bij Cees', van:11, tot:15, max:12 }, { n:4, title:'Je eigen kraam', van:16, tot:20, max:12 } ];
+const LEVELS = [ { n:1, title:'Klant met zakgeld', van:1, tot:5, max:12 }, { n:2, title:'Sparen voor je kraam', van:6, tot:10, max:12 }, { n:3, title:'Bijbaantje bij Cees', van:11, tot:15, max:12 }, { n:4, title:'Je eigen kraam', van:16, tot:20, max:12 }, { n:5, title:'Handelen en concurreren', van:21, tot:25, max:12 } ];
 const lvDagen = lv => [1, 2, 3, 4].map(k => k + 5 * (lv - 1));
 const lesNr = n => n % 5 === 0 ? '✓' : n > 5 ? (n - 1) % 5 + 1 : n;
 const lesNaam = n => n % 5 === 0 ? 'checkpoint ' + n / 5 : (n > 5 ? 'maand ' : 'dag ') + lesNr(n);
@@ -980,6 +997,7 @@ async function openMenu(){
     ${L.n === 2 && state.duel ? `<div class="sub" style="margin-bottom:6px">⚔️ Duel: ${esc(first)} ${duelStand().ik} – Cees ${duelStand().cees}</div>` : ''}
     ${L.n === 3 && state.wvm ? `<div class="sub" style="margin-bottom:6px">🖼️ Werknemer van de maand: ${Object.values(state.wvm).filter(p => p >= 60).length} keer</div>` : ''}
     ${L.n === 4 && state.bordjes ? `<div class="sub" style="margin-bottom:6px">🪧 Bordjes van opa Willem: ${Object.values(state.bordjes).filter(p => p >= 60).length} van 4</div>` : ''}
+    ${L.n === 5 && state.frietjes ? `<div class="sub" style="margin-bottom:6px">🍟 Gouden frietjes: ${frietAantal()} van 4</div>` : ''}
     <div class="days">${DAYS.map((d, i) => { if (d.n < L.van || d.n > L.tot) return '';
       const st = state.days[d.n]; const ok = opens[i] && built[d.n];
       const cls = ['day', d.n % 5 === 0 ? 'cp' : '', st && st.done ? 'done' : '', d.soon ? 'soon' : '', nextDay && nextDay.n === d.n ? 'next' : ''].join(' ');
@@ -994,7 +1012,7 @@ async function openMenu(){
   if ($('tkOpen')) $('tkOpen').onclick = () => terugLijst();
   if ($('avEdit')) $('avEdit').onclick = () => { run = null; scene.show(false); notes.show(false); chooseAvatar(); };
   if ($('studyBtn')) $('studyBtn').onclick = () => { study = null; openStudy('lijst', 1); };
-  [2, 3, 4].forEach(n => { if ($('studyBtn' + n)) $('studyBtn' + n).onclick = () => { study = null; openStudy('lijst', n); }; });
+  [2, 3, 4, 5].forEach(n => { if ($('studyBtn' + n)) $('studyBtn' + n).onclick = () => { study = null; openStudy('lijst', n); }; });
   app().querySelectorAll('.day').forEach(b => b.onclick = () => startDay(+b.dataset.day));
 }
 function logout(){ terugStop(); stopSpeak(); session = { student:null, pin:null, trial:false }; state = null; showLogin(); }
@@ -1002,8 +1020,8 @@ function logout(){ terugStop(); stopSpeak(); session = { student:null, pin:null,
 // ===================== TERUGKIJKEN (alleen met de proeflogin) =====================
 // Tijdelijk, voor collega's die testen. Weghalen: dit blok, de stijl .tkbalk/.tklijst en elke regel met 'terug' in saveNow, openMenu, logout en nextStep.
 let terug = null; // { bron: kopie van de voortgang, dag, t0: eerste klok van dit onderdeel }
-const TK_SOORT = { recap:'Terugblik', prevstory:'Verhaal van vorige keer', story:'Het verhaal en de leesvragen', trainer:'Rekentrainer', compare:'Koptelefoons vergelijken', change:'Spel: Wisselgeld', balans:'Spel: Begroting in balans', red:'Spel: Red je spaargeld', jager:'Spel: De leningjager', polis:'Spel: De kleine lettertjes', honderd:'Honderd fietsen', servet:'Het contract op het servet', staaf:'Staafdiagram', vetvlek:'Spel: De vetvlek', braderie:'Spel: De drukke braderie', cirkel:'Cirkeldiagram', rooster:'Het rooster van Cees', zoek:'Spel: Zoek de overtreding', memory:'Spel: Memory', lijn:'Lijndiagram', stempel:'Spel: De stempel van het UWV', bordspel:'Spel: Van ontslag naar werk', ketting:'Spel: De ketting', kratten:'Spel: Drie kratten', kiesvak:'Kort spel', rondje:'Spel: Rondje maken', volgorde:'Op volgorde zetten', traag:'Spel: De traagste schakel', markt:'Spel: De marktdag' };
-const TK_FN = [[/^kiesKraam/, 'Naam en kleur van je kraam'], [/^kasVullen/, 'De kas'], [/marktdag1[6789]/, 'De marktdag'], [/^maandTotaal|function maandTotaal/, 'De hele maand optellen'], [/^opaTerug|function opaTerug/, 'Opa terugbetalen'], [/doelen1[78]/, 'Je kasdoel kiezen'], [/^koopMachine|function koopMachine/, 'De snijmachine kopen'], [/^chooseAvatar/, 'Je poppetje maken'], [/priceBoard/, 'Het prijsbord van Cees'], [/lucky/, 'Dinsdag: geluk of pech'], [/niveauSlot|class="card lvl"/, 'Het verhaal van het level'], [/karinTafel/, 'De uitgaven van Karin'], [/functiesTafel/, 'Wat doe je met geld?'], [/maakBegroting|tekortBegroting/, 'Je begroting maken'], [/kiesSpaar/, 'Hoeveel ga je sparen?'], [/friteuseKeuze/, 'Een friteuse kopen'], [/termijnKarin|klaarMetKarin|schuldTerug/, 'Je lening terugbetalen'], [/andereFiets/, 'Een andere fiets'], [/pakketKeuze/, 'Het startpakket kopen']];
+const TK_SOORT = { recap:'Terugblik', prevstory:'Verhaal van vorige keer', story:'Het verhaal en de leesvragen', trainer:'Rekentrainer', compare:'Koptelefoons vergelijken', change:'Spel: Wisselgeld', balans:'Spel: Begroting in balans', red:'Spel: Red je spaargeld', jager:'Spel: De leningjager', polis:'Spel: De kleine lettertjes', honderd:'Honderd fietsen', servet:'Het contract op het servet', staaf:'Staafdiagram', vetvlek:'Spel: De vetvlek', braderie:'Spel: De drukke braderie', cirkel:'Cirkeldiagram', rooster:'Het rooster van Cees', zoek:'Spel: Zoek de overtreding', memory:'Spel: Memory', lijn:'Lijndiagram', stempel:'Spel: De stempel van het UWV', bordspel:'Spel: Van ontslag naar werk', ketting:'Spel: De ketting', kratten:'Spel: Drie kratten', kiesvak:'Kort spel', rondje:'Spel: Rondje maken', volgorde:'Op volgorde zetten', traag:'Spel: De traagste schakel', markt:'Spel: De marktdag', prijsmeester:'Spel: De prijsmeester' };
+const TK_FN = [[/^kiesKraam/, 'Naam en kleur van je kraam'], [/^kasVullen/, 'De kas'], [/marktdag(1[6789]|21)/, 'De marktdag'], [/^kiesMarketing|function kiesMarketing/, 'Je marketing kiezen'], [/^maandTotaal|function maandTotaal/, 'De hele maand optellen'], [/^opaTerug|function opaTerug/, 'Opa terugbetalen'], [/doelen(1[78]|21)/, 'Je kasdoel kiezen'], [/^koopMachine|function koopMachine/, 'De snijmachine kopen'], [/^chooseAvatar/, 'Je poppetje maken'], [/priceBoard/, 'Het prijsbord van Cees'], [/lucky/, 'Dinsdag: geluk of pech'], [/niveauSlot|class="card lvl"/, 'Het verhaal van het level'], [/karinTafel/, 'De uitgaven van Karin'], [/functiesTafel/, 'Wat doe je met geld?'], [/maakBegroting|tekortBegroting/, 'Je begroting maken'], [/kiesSpaar/, 'Hoeveel ga je sparen?'], [/friteuseKeuze/, 'Een friteuse kopen'], [/termijnKarin|klaarMetKarin|schuldTerug/, 'Je lening terugbetalen'], [/andereFiets/, 'Een andere fiets'], [/pakketKeuze/, 'Het startpakket kopen']];
 const tkPlat = h => String(h == null ? '' : h).replace(/<table[\s\S]*?<\/table>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const tkKort = h => { const p = tkPlat(h); return p.length > 64 ? p.slice(0, 62).replace(/\s\S*$/, '') + '…' : p; };
 function tkLabel(s){ // [plaatje, titel, begin van de tekst] of null als er niets te zien is
@@ -1068,10 +1086,10 @@ function startDay(n){
   if (n % 5 === 0) return openCheckpoint(n / 5);
   const def = DAY_DEFS[n]; if (!def) return openMenu();
   // startstand vastleggen of terugzetten (opnieuw spelen)
-  if (n >= 6 && !state.dayStart[n]) state.dayStart[n] = n >= 16 ? startL4(n) : n >= 11 ? startL3(n) : startL2(n);
+  if (n >= 6 && !state.dayStart[n]) state.dayStart[n] = n >= 21 ? startL5(n) : n >= 16 ? startL4(n) : n >= 11 ? startL3(n) : startL2(n);
   if (!state.dayStart[n]) state.dayStart[n] = { cash: state.cash, bank: state.bank, happy: 50, hasBank: state.hasBank };
   const s0 = state.dayStart[n];
-  state.cash = s0.cash; state.bank = s0.bank; state.spaar = s0.spaar || 0; state.hasSpaar = !!s0.hasSpaar; if (n >= 6){ state.friteuse = !!s0.friteuse; state.schuld = s0.schuld || 0; state.partytent = !!s0.partytent; state.bord = !!s0.partytent; state.opa = s0.opa || 0; } if (n >= 16){ state.l4 = true; state.kas = s0.kas || 0; } state.happy = s0.happy; state.hasBank = s0.hasBank || n >= 2;
+  state.cash = s0.cash; state.bank = s0.bank; state.spaar = s0.spaar || 0; state.hasSpaar = !!s0.hasSpaar; if (n >= 6){ state.friteuse = !!s0.friteuse; state.schuld = s0.schuld || 0; state.partytent = !!s0.partytent; state.bord = !!s0.partytent; state.opa = s0.opa || 0; } if (n >= 16){ state.l4 = true; state.kas = s0.kas || 0; } if (n >= 21) state.l5 = true; state.happy = s0.happy; state.hasBank = s0.hasBank || n >= 2;
   const steps = def.steps();
   if (n > 1 && n % 5 !== 1 && STORY[n - 1]) steps.unshift({ t:'prevstory' });
   if (STORY[n]){ const ti = steps.findIndex(x => x.t === 'trainer'); steps.splice(ti < 0 ? steps.length : ti, 0, { t:'story' }); }
@@ -1279,12 +1297,12 @@ function finishDay(){
     <div class="card"><div class="tiles">
       <div class="tile"><div class="l">Vragen</div><div class="v">${run.quiz.points}/${run.quiz.max}</div></div>
       ${run.lees ? `<div class="tile"><div class="l">Leesvragen</div><div class="v">${run.lees.good}/${run.lees.max}</div></div>` : ''}
-      ${d > 15 ? `<div class="tile geld"><div class="l">In de kas</div><div class="v">${eur(state.kas || 0)}</div>${run.flags.goal ? `<div class="small">doel: ${eur(run.flags.goal)}</div>` : d === 19 ? `<div class="small">winst deze maand: ${eur(run.flags.winst || 0)}</div>` : ''}</div>` : run.flags.goal ? `<div class="tile geld"><div class="l">Gespaard</div><div class="v">${eur(Math.max(0, run.flags.saved || 0))}</div><div class="small">doel: ${eur(run.flags.goal)}</div></div>` : ''}<div class="tile ${d >= 6 ? 'geld' : ''}"><div class="l">${d > 15 ? 'Je eigen geld' : d >= 6 ? 'Voor je kraam' : 'Geld over'}</div><div class="v">${eur(d > 15 ? totaal() : d >= 6 ? Math.max(0, waarde()) : left)}</div></div>
+      ${d > 15 ? `<div class="tile geld"><div class="l">In de kas</div><div class="v"${(state.kas || 0) >= 1000 ? ' style="font-size:19px"' : ''}>${eur(state.kas || 0)}</div>${run.flags.goal ? `<div class="small">doel: ${eur(run.flags.goal)}</div>` : d === 19 ? `<div class="small">winst deze maand: ${eur(run.flags.winst || 0)}</div>` : ''}</div>` : run.flags.goal ? `<div class="tile geld"><div class="l">Gespaard</div><div class="v">${eur(Math.max(0, run.flags.saved || 0))}</div><div class="small">doel: ${eur(run.flags.goal)}</div></div>` : ''}<div class="tile ${d >= 6 ? 'geld' : ''}"><div class="l">${d > 15 ? 'Je eigen geld' : d >= 6 ? 'Voor je kraam' : 'Geld over'}</div><div class="v">${eur(d > 15 ? totaal() : d >= 6 ? Math.max(0, waarde()) : left)}</div></div>
       <div class="tile"><div class="l">Blijheid</div><div class="v">${Math.round(state.happy)}</div></div>
       <div class="tile"><div class="l">Score</div><div class="v">${score}</div></div>
       ${run.bonus ? `<div class="tile"><div class="l">Extra sterren</div><div class="v" style="color:var(--geel)">${'★'.repeat(run.bonus)}</div></div>` : ''}
     </div>
-    ${(run.games || []).length ? `<h2 style="margin-top:18px">Minigames</h2><div class="tiles">${run.games.map(g => `<div class="tile"><div class="l">${esc({d1_consprod:'Consument of producent', d1_tekoop:'Te koop?', d1_kassa:'Kassa-check', d2_ruilmiddel:'Goed ruilmiddel?', d2_wissel:'Wisselgeld', d2_chartaal:'Chartaal of giraal?', d3_basis:'Basis of overig?', d3_goeddienst:'Goed of dienst?', d3_gebruik:'Gebruik of verbruik?', d4_info:'Betrouwbaar?', d4_deugdelijk:'Deugdelijk?', d4_bond:'Bond of NVWA?', d6_soort:'Welke uitgave?', d6_balans:'Duel: begroting in balans', d7_reden:'Waarom spaar je?', d7_red:'Duel: red je spaargeld', d8_los:'Aflossing of rente?', d8_jager:'Duel: de leningjager', d9_plicht:'Verplicht of vrijwillig?', d9_polis:'Duel: de kleine lettertjes', d11_werk:'Werkgever of werknemer?', d11_vetvlek:'De vetvlek', d12_sector:'In welke sector?', d12_braderie:'De drukke braderie', d13_zoek:'Zoek de overtreding', d13_memory:'Memory (beurten)', d14_bordspel:'Van ontslag naar werk', d14_stempel:'De stempel (van 6)', d19_wie:'Ondernemer of werknemer?', d19_weeg:'De weegschaal', d19_markt:'De marktdag', d18_machine:'Machine of computer?', d18_traag:'De traagste schakel', d17_schade:'Welke schade?', d17_betaalt:'Wie betaalt?', d17_rondje:'Rondje maken', d16_ketting:'De ketting', d16_kratten:'Drie kratten (van 9)'}[g.key] || g.key)}</div><div class="v">${g.score}</div></div>`).join('')}</div>` : ''}
+    ${(run.games || []).length ? `<h2 style="margin-top:18px">Minigames</h2><div class="tiles">${run.games.map(g => `<div class="tile"><div class="l">${esc({d21_prijs:'De prijsmeester', d21_invloed:'Wie praat jou om?', d1_consprod:'Consument of producent', d1_tekoop:'Te koop?', d1_kassa:'Kassa-check', d2_ruilmiddel:'Goed ruilmiddel?', d2_wissel:'Wisselgeld', d2_chartaal:'Chartaal of giraal?', d3_basis:'Basis of overig?', d3_goeddienst:'Goed of dienst?', d3_gebruik:'Gebruik of verbruik?', d4_info:'Betrouwbaar?', d4_deugdelijk:'Deugdelijk?', d4_bond:'Bond of NVWA?', d6_soort:'Welke uitgave?', d6_balans:'Duel: begroting in balans', d7_reden:'Waarom spaar je?', d7_red:'Duel: red je spaargeld', d8_los:'Aflossing of rente?', d8_jager:'Duel: de leningjager', d9_plicht:'Verplicht of vrijwillig?', d9_polis:'Duel: de kleine lettertjes', d11_werk:'Werkgever of werknemer?', d11_vetvlek:'De vetvlek', d12_sector:'In welke sector?', d12_braderie:'De drukke braderie', d13_zoek:'Zoek de overtreding', d13_memory:'Memory (beurten)', d14_bordspel:'Van ontslag naar werk', d14_stempel:'De stempel (van 6)', d19_wie:'Ondernemer of werknemer?', d19_weeg:'De weegschaal', d19_markt:'De marktdag', d18_machine:'Machine of computer?', d18_traag:'De traagste schakel', d17_schade:'Welke schade?', d17_betaalt:'Wie betaalt?', d17_rondje:'Rondje maken', d16_ketting:'De ketting', d16_kratten:'Drie kratten (van 9)'}[g.key] || g.key)}</div><div class="v">${g.score}</div></div>`).join('')}</div>` : ''}
     </div>
     <div class="card"><h2>Dit heb je ${d > 5 ? 'deze les' : 'vandaag'} geleerd</h2><div class="chips">${learned}</div>${def.after ? `<p style="font-weight:700;margin-top:14px">${def.after}</p>` : ''}</div>
     <div class="row"><button class="btn" id="go">Naar het menu</button><button class="btn ghost" id="again">${Hoofd(lesNaam(d))} opnieuw spelen</button></div>`;
@@ -2187,7 +2205,7 @@ STEP.talk = function(s){
 
 // maandkalender tussen de weken
 STEP.month = function(s){
-  const msgs = s.msgs || []; let k = 0; const steps = 28, per = (s.ms || 6500) / steps;
+  const msgs = (typeof s.msgs === 'function' ? s.msgs(run, state) : s.msgs) || []; let k = 0; const steps = 28, per = (s.ms || 6500) / steps;
   app().innerHTML = `${progressBar()}<div class="card"><div class="moment">De maand gaat verder…</div>
     <div class="mweeks">${[1, 2, 3, 4].map(w => `<div class="mw ${w < s.to ? 'past' : ''}" id="mw${w}"><b>Week ${w}</b><div class="mdots">${WEEKDAYS.map((d, j) => `<i id="md${w}_${j}" class="${w < s.from ? 'on' : ''}"></i>`).join('')}</div></div>`).join('')}</div>
     <div class="small">Ondertussen…</div><div class="ticker" id="tick"></div>
@@ -3996,7 +4014,7 @@ STORY[14] = (f, n) => ({
 
 // ===================== LEVEL 4: JE EIGEN KRAAM =====================
 // kas = geld van de kraam (los van je eigen geld). Kosten per marktdag: € 0,60 per bakje + € 92,00 vast.
-const KAS_START = 350, VERGUNNING = 150, KASDOEL = { 16:425, 17:700, 18:0, 19:0 }; // 0 = nog geen doel gekozen
+const KAS_START = 350, VERGUNNING = 150, KASDOEL = { 16:425, 17:700, 18:0, 19:0, 21:0, 22:0, 23:0, 24:0 }; // 0 = nog geen doel gekozen
 const isL4 = () => run ? run.day > 15 : !!(state && state.days[16] && state.days[16].done);
 const PRIJS16 = { 2.5:115, 2.75:100, 3:80 }; // prijs → verkochte bakjes per marktdag in maand 1
 const prijs16 = r => ((r || run).flags || {}).prijs || 2.75, aantal16 = r => PRIJS16[prijs16(r)];
@@ -5038,8 +5056,244 @@ STORY[19] = f => { const p = f.prijs || 2.75, c = cijf19(p, !!f.duurzaam); retur
     { q:'Hoe werd het verlies van Cees kleiner?', o:['Jerry nam de bestelzuil mee, dus daalden zijn kosten','Cees kocht nog een robotarm voor zijn kraam','Cees gaf zijn patat een week lang gratis weg'], a:'Jerry nam de bestelzuil mee, dus daalden zijn kosten' } ]
 }; };
 
+// ===================== LEVEL 5: HANDELEN EN CONCURREREN =====================
+// De Gouden Puntzak: per les één gouden frietje, vanaf 60 punten in het grote spel (state.frietjes)
+const FRIETJES = [21, 22, 23, 24], frietOk = d => !!(state.frietjes && state.frietjes[d] >= 60), frietAantal = () => FRIETJES.filter(frietOk).length;
+const puntzakHtml = () => { const F = [[20, -12], [47, -4], [75, 4], [102, 12]];
+  return `<svg class="k5zak" viewBox="0 0 150 170" role="img" aria-label="De Gouden Puntzak: ${frietAantal()} van de 4 gouden frietjes">${FRIETJES.map((d, i) => { const ok = frietOk(d), [x, a] = F[i]; return `<rect x="${x}" y="${i % 3 ? 12 : 26}" width="21" height="92" rx="3" transform="rotate(${a} ${x + 8} 100)" fill="${ok ? '#F2C230' : '#E9EFEB'}" stroke="${ok ? '#14301F' : '#8FA096'}" stroke-width="4" ${ok ? '' : 'stroke-dasharray="7 6"'}/>`; }).join('')}<path d="M18 74 Q75 98 132 74 L92 158 Q75 168 58 158Z" fill="#E0A93B" stroke="#14301F" stroke-width="5" stroke-linejoin="round"/><path d="M34 92 Q75 108 116 92" fill="none" stroke="#FFE99A" stroke-width="6" stroke-linecap="round"/><path d="M75 112l5 10 11 1-8 8 2 11-10-5-10 5 2-11-8-8 11-1z" fill="#FFF3C4" stroke="#14301F" stroke-width="3" stroke-linejoin="round"/></svg>`; };
+function frietEnd(day, key, pts, again){
+  const win = pts >= 60, old = (state.frietjes = state.frietjes || {})[day]; state.frietjes[day] = Math.max(old == null ? 0 : old, pts);
+  const rec = (state.records = state.records || {})[key] || 0; if (pts > rec) state.records[key] = pts;
+  if (old == null) addHappy(win ? 5 : 0);
+  state.answers.push({ dag:day, vraag:key, score:pts, t:Date.now() });
+  run.games = (run.games || []).filter(g => g.key !== key || g.score > pts); if (!run.games.some(g => g.key === key)) run.games.push({ key, score:pts });
+  saveNow(); const heeft = frietOk(day);
+  app().innerHTML = `<div class="card" style="text-align:center"><div class="moment">De Gouden Puntzak</div><h1>${pts} van 100 punten</h1>${puntzakHtml()}
+    <p><b>${win ? (pts === 100 ? 'Alles goed! Een gouden frietje voor jou.' : 'Goed gedaan! Een gouden frietje voor jou.') : heeft ? 'Deze keer ging het minder. Maar je gouden frietje mag blijven.' : 'Nog geen gouden frietje. Probeer het gerust nog een keer!'}</b><br>Je hebt er nu ${frietAantal()} van de 4.</p>
+    <p class="small">Vanaf 60 punten is het gouden frietje van jou. Dit telt niet mee voor je sterren. Je beste score blijft staan.</p>
+    <div class="row" style="justify-content:center"><button class="btn ghost" id="again">Nog een keer</button><button class="btn" id="go">Verder</button></div></div>`;
+  if (win) confetti();
+  $('again').onclick = again; $('go').onclick = nextStep; window.scrollTo({ top:0 });
+}
+// startstand van een les in level 5, ook voor wie lessen miste
+function startL5(n){
+  if (state.dayStart[n]) return state.dayStart[n];
+  if (n === 21){
+    if (state.dayStart[20]) return { ...state.dayStart[20], happy:50 };
+    const v = { ...startL4(19) }, c = cijf19(keus18('prijs') || 2.75, !!keus18('duurzaam')), kas = r2((v.kas || 703.75) + c.W - c.V), terug = Math.min(v.opa || 0, kas); // les 19 gemist: de maand en de lening van opa zijn verrekend
+    return { ...v, bank:r2(v.bank + 17.5), opa:r2((v.opa || 0) - terug), kas:r2(kas - terug), happy:50, gemist:true };
+  }
+  return { ...startL5(n - 1), happy:50 };
+}
+
+// ===================== SPEL: DE PRIJSMEESTER =====================
+// p = [prijs, vraag]; aanbod = hoeveel er te koop is; start = prijs waarmee je begint
+const PRIJSRONDES = [
+  { e:'🎟️', ding:'kaartjes', w:'leerlingen', kop:'Het schoolfeest', sit:'De school verkoopt 60 kaartjes voor het schoolfeest. Ze kosten nu € 5,00. Maar 100 leerlingen willen erheen!', aanbod:60, start:1, p:[[3, 120], [5, 100], [8, 80], [10, 60], [15, 30]], dir:'stijgt', w1:'Er willen meer leerlingen een kaartje dan er kaartjes zijn. Dat is een tekort. Dan stijgt de prijs.' },
+  { e:'🍦', ding:'ijsjes', w:'mensen', kop:'Een hete dag', sit:'Het wordt morgen 34 graden. Iedereen wil een ijsje! De ijskar heeft er 80. Een ijsje kost nu € 2,00.', aanbod:80, start:1, p:[[1.5, 140], [2, 120], [2.5, 100], [3, 80], [3.5, 50]], dir:'stijgt', w1:'Door de hitte stijgt de vraag. Er zijn te weinig ijsjes voor iedereen. Dan stijgt de prijs.' },
+  { e:'🍓', ding:'bakjes aardbeien', w:'mensen', kop:'Een topjaar voor aardbeien', sit:'De zon scheen veel, dus er zijn dit jaar 120 bakjes aardbeien te koop. Een bakje kost nu € 4,00.', aanbod:120, start:4, p:[[2, 140], [2.5, 120], [3, 90], [3.5, 70], [4, 50]], dir:'daalt', w1:'Er zijn veel meer bakjes aardbeien dan mensen die ze willen kopen. Dat is een overschot. Dan daalt de prijs.' },
+  { e:'🧥', ding:'winterjassen', w:'mensen', kop:'De winter is voorbij', sit:'Het is lente. In de winkel hangen nog 50 winterjassen. Een jas kost nu € 80,00, maar bijna niemand wil er nog een.', aanbod:50, start:4, p:[[40, 70], [50, 50], [60, 30], [70, 20], [80, 10]], dir:'daalt', w1:'In de lente daalt de vraag naar winterjassen. Er blijven jassen over: een overschot. Dan daalt de prijs. Daarom is er dan uitverkoop!' },
+  { e:'🥔', ding:'kisten aardappels', w:'kopers', kop:'De natte winter', sit:'Door de regen zijn er veel aardappels verrot. Er zijn nog maar 70 kisten te koop. Een kist kost nu € 25,00.', aanbod:70, start:1, p:[[20, 110], [25, 90], [30, 70], [35, 50], [40, 30]], dir:'stijgt', w1:'Er zijn minder aardappels, maar bijna iedereen wil ze nog. Het aanbod is te klein: een tekort. Dan stijgt de prijs.' } ];
+STEP.prijsmeester = function(s){
+  app().innerHTML = `${progressBar()}<div class="card"><div class="moment">Minigame · De Gouden Puntzak</div>${sayHtml('willem', 'Vroeger was ik ook marktmeester. Dan liep ik de hele dag te kijken: staan er te veel mensen, of blijft er te veel over? Kun jij de juiste prijs vinden?')}
+    <p style="margin-top:14px"><b>Zo werkt het:</b> er zijn vijf rondes. Je zegt eerst of de prijs gaat stijgen of dalen. Daarna maak je de prijs hoger of lager, tot de vraag en het aanbod <b>precies even groot</b> zijn. Elk goed antwoord is 10 punten. Er is geen klok. Bij 60 punten krijg je een gouden frietje.</p>
+    <div class="row"><button class="btn" id="start">Start De prijsmeester</button></div></div>`;
+  readDelay('start', 'x '.repeat(35));
+  const play = () => {
+    stopSpeak(); let n = 0, pts = 0;
+    const kop = () => `<div class="stat"><span>Ronde ${n + 1}/${PRIJSRONDES.length}</span><span>${pts} punten</span></div>`;
+    const raad = () => { const Z = PRIJSRONDES[n];
+      app().innerHTML = `<div class="game">${kop()}<div class="item">${itemHtml({ e:Z.e, t:Z.kop })}</div><p style="font-weight:700;text-align:center">${Z.sit.replace(/€ /g, '€\u00a0')}</p><p style="font-weight:900;text-align:center;margin-bottom:0">Wat gaat er met de prijs gebeuren?</p>
+        <div class="opts"><button class="opt" data-d="stijgt"><span>📈 De prijs stijgt</span></button><button class="opt" data-d="daalt"><span>📉 De prijs daalt</span></button></div><div id="kF" role="status"></div></div>`;
+      app().querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const ok = b.dataset.d === Z.dir; if (ok) pts += 10;
+        app().querySelectorAll('[data-d]').forEach(x => { x.disabled = true; if (x.dataset.d === Z.dir) x.classList.add('goed'); }); if (!ok) b.classList.add('fout');
+        $('kF').innerHTML = `<div class="fb ${ok ? 'goed' : 'fout'}" style="text-align:left"><div class="head">${ok ? '✓ Goed! 10 punten' : `✗ Nee, de prijs ${Z.dir}`}</div>${Z.w1}</div><div class="row" style="justify-content:center"><button class="btn" id="nx">Zoek de juiste prijs</button></div>`;
+        $('nx').onclick = () => { schuif(); window.scrollTo({ top:0 }); }; $('nx').focus({ preventScroll:true }); }); };
+    const schuif = () => { const Z = PRIJSRONDES[n]; let i = Z.start, af = false;
+      app().innerHTML = `<div class="game">${kop()}<h2 style="text-align:center;margin:4px 0 10px">${Z.e} ${Z.kop}</h2><div id="pmV"></div>
+        <div class="k5prijs"><button class="btn" id="min" aria-label="Prijs omlaag">−</button><div><small>De prijs</small><b id="pmP" aria-live="polite"></b></div><button class="btn" id="plus" aria-label="Prijs omhoog">+</button></div>
+        <div class="row" style="justify-content:center"><button class="btn" id="vG">Dit is de juiste prijs</button></div><div id="kF" role="status"></div></div>`;
+      const rij = (naam, k, icoon, tekst, extra) => `<div class="k5rij"><b>${naam}: ${k}</b><div class="k5ic" aria-hidden="true">${Array.from({ length:k / 10 }, (_, q) => `<i class="${q * 10 >= extra ? 'over' : ''}">${icoon}</i>`).join('')}</div><span>${tekst}</span></div>`;
+      const teken = () => { const [p, v] = Z.p[i], a = Z.aanbod, d = v - a;
+        $('pmP').textContent = eur(p); $('min').disabled = af || i === 0; $('plus').disabled = af || i === Z.p.length - 1;
+        $('pmV').innerHTML = rij('Vraag', v, '🙋', `${v} ${Z.w} willen kopen`, a) + rij('Aanbod', a, Z.e, `${a} ${Z.ding} te koop`, v) + `<div class="k5stand ${d ? '' : 'gelijk'}">${d > 0 ? `Tekort: ${d} ${Z.w} krijgen niets` : d < 0 ? `Overschot: er blijven ${-d} ${Z.ding} over` : 'Vraag en aanbod zijn even groot'}</div>`; };
+      $('min').onclick = () => { i--; teken(); }; $('plus').onclick = () => { i++; teken(); };
+      $('vG').onclick = () => { const [p, v] = Z.p[i], ok = v === Z.aanbod, g = Z.p.findIndex(x => x[1] === Z.aanbod); if (ok) pts += 10; af = true; if (!ok) i = g; teken(); $('vG').disabled = true;
+        $('kF').innerHTML = `<div class="fb ${ok ? 'goed' : 'fout'}" style="text-align:left"><div class="head">${ok ? '✓ Precies goed! 10 punten' : '✗ Nog niet gelijk'}</div>${ok ? '' : `Bij ${eur(p)} was er een ${v > Z.aanbod ? 'tekort' : 'overschot'}. `}Bij <b>${eur(Z.p[g][0])}</b> willen ${Z.aanbod} ${Z.w} kopen, en er zijn ${Z.aanbod} ${Z.ding}. Iedereen die deze prijs wil betalen, krijgt er een. En er blijft niets over.</div><div class="row" style="justify-content:center"><button class="btn" id="nx">${n + 1 < PRIJSRONDES.length ? 'Volgende ronde' : 'Bekijk de uitslag'}</button></div>`;
+        $('nx').onclick = () => { n++; window.scrollTo({ top:0 }); if (n < PRIJSRONDES.length) raad(); else frietEnd(run.day, s.key, pts, play); }; $('nx').focus({ preventScroll:true }); };
+      teken(); };
+    raad();
+  };
+  $('start').onclick = play;
+};
+
+// ===================== LEVEL 5, MAAND 1 (dag 21) =====================
+const AFZET21 = { 2.5:[125, 165], 2.75:[120, 160], 3:[100, 135] }, CEES_KORT = 1.82, SORTEER = 12, MKT_PRIJS = 25; // afzet op marktdag 1 en 2
+const prijs21 = r => { const f = (r || run).flags || {}, g = (state.days[19] || {}).flags || {}; return f.prijs || g.prijs || state.prijs || 2.75; };
+const duur21 = r => { const f = (r || run).flags || {}, g = (state.days[19] || {}).flags || {}; return !!(f.duurzaam != null ? f.duurzaam : g.duurzaam != null ? g.duurzaam : state.duurzaam); };
+const cijf21 = (nr, r) => { const p = prijs21(r), n = AFZET21[p][nr - 1], O = r2(n * p), C = kosten4(n, duur21(r), true); return { n, O, C, W:r2(O - C) }; };
+const MKT = { // manieren om meer te verkopen: [plaatje, tekst, hoort bij, wat gebeurt er]
+  poster:['🖼️', 'Posters van je kraam in het dorp', 'reclame', 'Overal in Lekkerkerk hangt nu een poster van jouw kraam.'],
+  zak:['🎉', 'Een vrolijke puntzak met de naam van je kraam', 'verpakking', 'Klanten lopen over het plein met een puntzak in jouw kleur.'],
+  bank:['🪑', 'Een bankje en gratis servetten', 'service', 'Klanten blijven gezellig zitten. En ze komen terug.'],
+  tafel:['🚪', 'Een besteltafel vlak bij de ingang van de school', 'plaats', 'Een klasgenoot neemt nu bestellingen op bij de ingang. Daar loopt iedereen langs.'] };
+const mktLijst = f => Object.keys(MKT).filter(k => f && f['mk_' + k]);
+function marktdag21(nr){
+  const c = cijf21(nr), feb = AFZET19[prijs21()]; run.flags.prijs = prijs21(); run.flags.duurzaam = duur21(); run.flags['w' + nr] = c.W; run.flags['md' + nr] = 1;
+  app().innerHTML = `${progressBar()}<div class="card"><div class="moment">Week ${nr === 1 ? 1 : 4} · zaterdagmiddag, na de marktdag</div>${sayHtml('willem', nr === 1 ? `${c.n} bakjes patat. Op die zonnige dag in februari waren het er nog ${feb}! We houden wel geld over, maar veel minder dan toen.` : `${c.n} bakjes patat! Dat zijn er ${c.n - cijf21(1).n} meer dan op de vorige marktdag. Mijn schort zit weer lekker onder.`)}
+    <div class="strook"><div class="sk"><b>MARKTDAG ${nr}</b><span>${esc(kraamNaam())}</span></div><div class="sr"><span>Afzet</span><b>${c.n} bakjes patat</b></div><div class="sr"><span>Verkoopprijs</span><b>${eur(prijs21())}</b></div><div class="sr g"><span>Omzet</span><b>${eur(c.O)}</b></div><div class="sr"><span>Kosten</span><b>${eur(c.C)}</b></div><div class="sr n"><span>Winst</span><b>${eur(c.W)}</b></div></div>
+    <p class="small">De winst gaat in de kas.</p><div class="row"><button class="btn" id="go">Verder</button></div></div>`;
+  addKas(c.W); run.flags.kas = state.kas; scene.coins('plek'); if (nr === 2){ addHappy(5); confetti(); } readDelay('go', 'x '.repeat(20)); $('go').onclick = nextStep;
+}
+function kiesMarketing(){
+  const kies = new Set();
+  app().innerHTML = `${progressBar()}<div class="card"><div class="moment">Week 3 · woensdagmiddag, bij jouw kraam</div>${sayHtml('willem', `We hebben <b>€ 50,00</b> voor marketing. Elk idee kost ${eur(MKT_PRIJS)}. Kies er dus <b>twee</b>, baas! Ze werken allemaal even goed.`)}
+    <div class="k5mkt">${Object.entries(MKT).map(([k, m]) => `<button class="k4bedrijf" data-m="${k}" aria-pressed="false"><span>${m[0]}</span><div><b>${m[1]}</b><i>${eur(MKT_PRIJS)}</i></div></button>`).join('')}</div>
+    <p class="small" id="mkN" style="text-align:center" role="status">Nog 2 kiezen. Nog een keer tikken = toch niet.</p><div class="row"><button class="btn" id="go" disabled>Dit gaan we doen!</button></div></div>`;
+  app().querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const k = b.dataset.m; if (kies.has(k)) kies.delete(k); else if (kies.size < 2) kies.add(k); else { $('mkN').textContent = 'Je hebt er al twee. Tik er eerst een uit.'; return; }
+    app().querySelectorAll('[data-m]').forEach(x => { const a = kies.has(x.dataset.m); x.classList.toggle('aan', a); x.setAttribute('aria-pressed', a); });
+    $('mkN').textContent = kies.size === 2 ? 'Twee gekozen!' : `Nog ${2 - kies.size} kiezen. Nog een keer tikken = toch niet.`; $('go').disabled = kies.size !== 2; });
+  $('go').onclick = () => {
+    Object.keys(MKT).forEach(k => delete run.flags['mk_' + k]); kies.forEach(k => run.flags['mk_' + k] = 1); state.marketing = mktLijst(run.flags); addKas(-2 * MKT_PRIJS); addHappy(4);
+    app().innerHTML = `${progressBar()}<div class="card"><div class="moment">Week 3 · woensdagmiddag, bij jouw kraam</div>${sayHtml('neef', 'Goed plan! Kijk maar eens op het schoolplein. Allebei je ideeën zijn <b>marketing</b>, want je doet het om meer te verkopen.')}
+      <table class="cmp" style="margin-top:14px"><tr><th>Jouw idee</th><th>Hoort bij</th></tr>${state.marketing.map(k => `<tr><td>${MKT[k][0]} ${MKT[k][1]}</td><td><b>${MKT[k][2]}</b></td></tr>`).join('')}</table>
+      <p>${state.marketing.map(k => MKT[k][3]).join(' ')}</p><p class="small">Uit de kas: ${eur(2 * MKT_PRIJS)}</p><div class="row"><button class="btn" id="go">Verder</button></div></div>`;
+    window.scrollTo({ top:0 }); readDelay('go', 'x '.repeat(30)); $('go').onclick = nextStep; };
+}
+const doelen21 = () => { const e = Math.floor(r2(state.kas + cijf21(2).W) / 10) * 10; return [e - 50, e - 20, e + 10]; }; // de hoogste lukt alleen met het sorteren bij Boer Balluf
+const TEKORT = '<table class="cmp" style="margin-top:14px"><tr><th>Wat zie je?</th><th>Hoe heet dat?</th><th>De prijs…</th></tr><tr><td>🙋🙋🙋🙋 🥔🥔<br>De vraag is <b>groter</b> dan het aanbod</td><td><b>Tekort</b><br>er is te weinig</td><td>📈 stijgt</td></tr><tr><td>🙋🙋 🥔🥔🥔🥔<br>De vraag is <b>kleiner</b> dan het aanbod</td><td><b>Overschot</b><br>er blijft over</td><td>📉 daalt</td></tr></table>';
+const MKT_TABEL = '<table class="cmp" style="margin-top:14px"><tr><th>Manier</th><th>Voorbeeld</th></tr><tr><td>💶 <b>Prijs</b></td><td>Cees geeft 30% korting</td></tr><tr><td>⭐ <b>Kwaliteit</b></td><td>jij gebruikt verse aardappels van Boer Balluf</td></tr><tr><td>🎁 <b>Verpakking</b></td><td>parfum in een mooi flesje</td></tr><tr><td>📍 <b>Plaats</b></td><td>snoep vlak naast de kassa</td></tr><tr><td>😊 <b>Service</b></td><td>een verkoper die je goed helpt</td></tr></table>';
+const stijgTab = hide => gtab([{ a:'€ 25', b:'100%' }, { a:'€ 1', b:'4%', op:'÷ 25' }, { a:'€ 5', b: hide ? '?' : '20%', op:'× 5' }], '€', '%');
+TRAINERS.dag21 = () => {
+  const type = rnd(1, 6), W = [['een trui', 25, 60], ['een spijkerbroek', 40, 95], ['een game', 30, 70], ['een rugzak', 20, 65], ['een paar sneakers', 60, 140], ['een koptelefoon', 25, 120]][rnd(0, 5)];
+  const P = rnd(W[1], W[2]), pc = [10, 15, 20, 30, 35, 40, 45, 60, 65, 70][rnd(0, 9)], k = r2(P * pc / 100);
+  if (type <= 2) return { q:`Je krijgt <b>${pc}% korting</b> op ${W[0]} van <b>${eur(P)}</b>. Hoeveel euro is de korting?`, a:k, why:vtab(pc, P) };
+  if (type <= 4) return { q:`Je krijgt <b>${pc}% korting</b> op ${W[0]} van <b>${eur(P)}</b>. Hoeveel moet je betalen?`, a:r2(P - k), why:`Eerst de korting: ${pc}% van ${eur(P)} = ${eur(k)}. Dan wat je betaalt: ${eur(P)} − ${eur(k)} = ${eur(r2(P - k))}.` };
+  if (type === 5) return { q:`De winkel geeft <b>${eur(k)}</b> korting op ${W[0]} van <b>${eur(P)}</b>. Hoeveel moet je betalen?`, a:r2(P - k), why:`${eur(P)} − ${eur(k)} = ${eur(r2(P - k))}.` };
+  const A = [['1 + 1 gratis', '50%', 'Je krijgt er 2 en betaalt er 1. De helft is gratis: 100% ÷ 2 = 50%.'], ['3 halen, 2 betalen', '33%', 'Je krijgt er 3, en 1 daarvan is gratis: 100% ÷ 3 = 33%.'], ['4 halen, 3 betalen', '25%', 'Je krijgt er 4, en 1 daarvan is gratis: 100% ÷ 4 = 25%.'], ['Tweede voor de halve prijs', '25%', 'Je krijgt er 2. Alleen op de tweede krijg je 50% korting. Over allebei samen is dat 50% ÷ 2 = 25%.']][rnd(0, 3)];
+  return { q:`In de folder staat: <b>${A[0]}</b>. Hoeveel procent korting krijg je dan?`, opts:['25%', '33%', '50%', '75%'], a:A[1], why:A[2] };
+};
+DAY_DEFS[21] = {
+  title:'Waar zijn mijn klanten?',
+  after:'De rij is terug. Maar Fenna blijft het vragen: "Heb je al cola?" Volgende maand ga je handelen!',
+  savePart: r => { const s = ((state.dayStart || {})[21] || {}).kas || 0; return clamp(((r.flags.kas || 0) - s) / Math.max(1, (r.flags.goal || s + 250) - s), 0, 1); },
+  steps: () => [
+    { t:'fn', run: () => {
+      state.l2 = state.l3 = state.l4 = state.l5 = true; state.machine = true; run.flags.prijs = prijs21(); run.flags.duurzaam = duur21(); state.prijs = run.flags.prijs; state.duurzaam = run.flags.duurzaam;
+      app().innerHTML = `<div class="card lvl"><div class="banner">Level 5 <small>Handelen en concurreren</small></div><p class="sub" style="margin:4px 0 12px">Wat vooraf ging…</p>
+        ${hydrate(panels([{ who:['willem', 'me'], props:'🍟💶', html:'<p>Vier maanden lang was jij de baas van je eigen patatkraam. Je leerde rekenen met kosten, omzet en winst. En je maakte winst!</p>' }, { who:['cees'], props:'📉🪧', html:'<p>Cees had verlies. Jij gaf hem een tip: zorg voor meer omzet. Toen hing hij een groot doek op: "Nieuw! Goedkoopste patat van Lekkerkerk!"</p>' }]))}
+        <div class="row"><button class="btn" id="go">Start level 5</button></div></div>`;
+      updateMeters(); goalBar.show(true); readDelay('go', 'x '.repeat(30)); $('go').onclick = nextStep; } },
+    { t:'recap', lead:'Eerst twee vragen over level 4. ', items:[
+      { q:'Een bakker verkoopt 90 broden voor € 3,00 per stuk. Hoeveel is de omzet?', o:['€ 270,00','€ 30,00','€ 93,00'], a:'€ 270,00', why:'Omzet = afzet × verkoopprijs: 90 × € 3,00 = € 270,00.' },
+      { q:'Wat is winst?', o:['Wat overblijft als je alle kosten van de omzet aftrekt','Al het geld dat je van je klanten krijgt','Het aantal producten dat je verkoopt'], a:'Wat overblijft als je alle kosten van de omzet aftrekt', why:'Winst = omzet − kosten. Al het geld van je klanten samen is de omzet. Het aantal producten is de afzet.' } ] },
+    { t:'fn', run:kiesKraam, if: () => !state.kraam },
+    { t:'talk', rijCees:1, moment:'Week 1 · zaterdagochtend, marktdag', narr:'Het is maart. De narcissen bloeien. Bij Cees staat een lange rij. Bij jouw kraam staan drie mensen.', lines:[
+      { who:'willem', text:'In februari stonden ze tot voorbij de gymzaal. Waar is iedereen gebleven?' },
+      { who:'balv', text:'Mogguh! Ik kom niks kopen, hoor. Ik kom alleen even mogguh zeggen.' },
+      { who:'nadja', text:'Dan zijn het er dus twee. Kijk eens naar Cees. Daar krijg je <b>30% korting</b>!' } ] },
+    { t:'q', practice:true, id:'d21_korting', kind:'num', who:'nadja', moment:'Reken mee', text:'Een bakje patat bij Cees kostte € 2,60. Nu geeft hij 30% korting. Hoeveel euro is die korting?', answer:.78, tip: () => 'Maak een verhoudingstabel. Ga eerst naar 1%, dan naar 30%.' + vtab(30, 2.6, true), hint:'1% van € 2,60 is € 0,026. Doe dat × 30.', explain: () => vtab(30, 2.6) },
+    { t:'q', practice:true, id:'d21_nieuw', kind:'num', who:'nadja', moment:'Reken mee', text:'Een bakje patat bij Cees kostte € 2,60. De korting is € 0,78. Wat betaal je nu voor een bakje patat?', answer:1.82, tip:'Nieuwe prijs = oude prijs − korting.', hint: r => r.lastVal === 3.38 ? 'Bij korting wordt de prijs lager, niet hoger.' : 'Reken uit: 2,60 − 0,78.', explain:'€ 2,60 − € 0,78 = € 1,82.' },
+    { t:'talk', rijCees:1, moment:'Week 1 · zaterdagmiddag, marktdag', lines:[
+      { who:'cees', text:'€ 1,82! Goedkoopste patat van Lekkerkerk! Helemaal zelf bedacht!', effect: r => { r.flags.weet = 1; } },
+      { who:'me', text:'Zelf bedacht? Dat van die omzet had je van míj!' },
+      { who:'cees', text:'Klopt. Maar het doek heb ik zelf opgehangen. Ik viel er maar twee keer af.' } ] },
+    { t:'fn', run: () => marktdag21(1), md:1 },
+    { t:'teach', word:'Vraag', def:'Alles wat mensen willen kopen.', intro:'Waarom loopt iedereen naar Cees? Daar hebben we twee nieuwe woorden voor nodig. Dit is het eerste.', ex:'Wil jij een nieuwe telefoon kopen? Dan zorg jij voor <b>vraag</b> naar telefoons. Het gaat hier dus niet om een vraag die je stelt! Hoe groot de vraag is, hangt af van hoeveel geld mensen kunnen en willen uitgeven. Wordt iets goedkoper? Dan <b>willen</b> meer mensen het kopen, en <b>kunnen</b> meer mensen het betalen. Dus <b>stijgt de vraag</b>. Wordt iets duurder? Dan is het precies andersom: <b>de vraag daalt</b>.' },
+    { t:'say', who:'neef', rijCees:1, moment:'Week 1 · zondagmiddag, op het schoolplein', text:'Kijk maar naar de rij! Cees maakte zijn patat goedkoper. Dus steeg de vraag naar de patat van <b>Cees</b>. Veel van die mensen kochten eerst bij jou. Daardoor daalde de vraag naar <b>jouw</b> patat.', note:{ word:'Waardoor verandert de vraag?', def:'De vraag stijgt als iets goedkoper wordt, of als mensen meer geld hebben. De vraag daalt als iets duurder wordt, of als mensen minder geld hebben.' } },
+    { t:'q', practice:true, id:'d21_loon', moment:'Even checken', text:'In een dorp krijgen veel mensen meer loon. Wat gebeurt er met de vraag naar nieuwe fietsen?', answer:'a', options:[ { v:'a', l:'De vraag stijgt, want mensen hebben meer geld' }, { v:'b', l:'De vraag daalt, want mensen hebben meer geld' }, { v:'c', l:'De vraag blijft gelijk, want een fiets blijft een fiets' } ], hint:'Wat doe jij als je meer geld hebt? Koop je dan meer of minder?', explain:'Met meer loon kunnen mensen meer kopen. Dan stijgt de vraag naar producten, zoals fietsen.' },
+    { t:'teach', word:'Aanbod', def:'Alles wat producenten te koop aanbieden.', intro:'Dit is het tweede woord. Vraag komt van de kopers. Aanbod komt van de verkopers.', ex:'Jij en Cees verkopen allebei patat. Samen zorgen jullie voor het <b>aanbod</b> van patat op het plein. Is er veel aanbod, dan kan de klant kiezen. Hij vergelijkt dan de prijs en de kwaliteit.' },
+    { t:'say', who:'neef', text:'Alles wat één winkel verkoopt, noem je het <b>assortiment</b>. In het assortiment van Cees zitten patat en frikandellen. Een slimme winkelier neemt producten waar veel vraag naar is. Fenna vroeg laatst om cola, weet je nog?', note:{ word:'Assortiment', def:'Alle producten die een winkel verkoopt. Een winkelier kiest producten waar vraag naar is.' } },
+    { t:'q', practice:true, id:'d21_mobiel', moment:'Even checken', text:'Je zet je oude mobiel te koop op Marktplaats. Waar zorg jij dan voor?', answer:'a', options:[ { v:'a', l:'Voor aanbod van mobieltjes' }, { v:'v', l:'Voor vraag naar mobieltjes' }, { v:'k', l:'Voor korting op mobieltjes' } ], hint:'Ben jij hier de koper of de verkoper?', explain:'Jij wilt iets verkopen, dus jij zorgt voor aanbod. Wie jouw mobiel wil kopen, zorgt voor vraag.' },
+    { t:'say', who:'nadja', moment:'Week 1 · zondagmiddag, op het schoolplein', text:'Hé, zie je die poster? In juni is het <b>Frietfestival van Lekkerkerk</b>! De klanten kiezen dan de Frietbaas van het jaar. En er is een <b>Gouden Puntzak</b>, met plek voor vier gouden frietjes. Elke maand kun je er één verdienen. O ja, Cees heeft zijn eigen naam al op de poster geschreven. Met viltstift.', html: () => puntzakHtml() },
+    { t:'month', from:1, to:2, msgs:['Je krijgt zakgeld: € 32,50. Telefoon en eten op school kosten samen € 15,00.','Bij Cees staat er elke pauze een rij. Bij jou staat vooral opa Willem.','Boer Balluf belt. Hij klinkt niet vrolijk. Hij zingt niet eens.'] },
+    { t:'fn', run: () => { addMoney('bank', MAANDGELD); betaal(15, ['bank', 'cash', 'spaar']); nextStep(); } },
+    { t:'talk', rijCees:1, moment:'Week 2 · woensdagmiddag, bij Boer Balluf', lines:[
+      { who:'balv', text:'Mogguh. Nou ja, goed… Het was een natte winter. Een deel van mijn aardappels is verrot. En niet alleen bij mij: bij alle boeren.' },
+      { who:'me', text:'Zijn er dan te weinig aardappels?' },
+      { who:'balv', text:'Minder dan anders. Maar iedereen wil nog net zoveel patat. En nu wordt een kist aardappels ineens duurder!' } ] },
+    { t:'teach', word:'Markt', def:'Alle vraag van consumenten en alle aanbod van producenten samen.', intro:'Hoe kan het dat de prijs verandert? Dat gebeurt op de markt. Maar let op: ik bedoel nu geen plein met kramen!', ex:'Over sommige markten kun je lopen, zoals de weekmarkt op woensdag in Lekkerkerk. Over andere markten niet. Op de <b>aardappelmarkt</b> hoort iedereen die aardappels wil kopen (de vraag) en iedereen die ze verkoopt (het aanbod). Samen zijn zij de markt. Zo is er ook een <b>huizenmarkt</b>: iedereen die een huis wil kopen en iedereen die er een verkoopt.' },
+    { t:'say', who:'neef', moment:'Week 2 · donderdagochtend, in de klas', text:'De vraag en het aanbod van iedereen samen bepalen de prijs. Er zijn twee mogelijkheden. Kijk goed naar de plaatjes.', html:TEKORT, note:{ word:'Tekort en overschot', def:'Tekort: de vraag is groter dan het aanbod. Dan stijgt de prijs. Overschot: de vraag is kleiner dan het aanbod. Dan daalt de prijs.' } },
+    { t:'q', practice:true, id:'d21_aardappel', moment:'Even checken', text:'Er zijn minder aardappels, maar evenveel mensen willen ze. Waarom stijgt de prijs?', answer:'a', options:[ { v:'a', l:'Er is een tekort: het aanbod is kleiner dan de vraag' }, { v:'b', l:'Er is een overschot: het aanbod is groter dan de vraag' }, { v:'c', l:'Er is minder vraag, want mensen lusten geen patat meer' } ], hint:'Zijn er te veel of te weinig aardappels?', explain:'Door de natte winter daalde het aanbod. De vraag bleef gelijk. Er is dus te weinig voor iedereen: een tekort. Dan stijgt de prijs.' },
+    { t:'q', practice:true, id:'d21_pct', kind:'num', unit:'%', moment:'Reken mee', text:'Een kist aardappels kostte € 25,00. Nu kost hij € 30,00. Dat is € 5,00 meer. Hoeveel <b>procent</b> van de oude prijs is dat?', answer:20, tip: () => 'De oude prijs is 100%. Ga eerst naar € 1, dan naar € 5.' + stijgTab(true), hint:'100% ÷ 25 = 4%. Dat hoort bij € 1. Doe dat × 5.', explain: () => stijgTab() },
+    { t:'talk', rijCees:1, moment:'Week 2 · vrijdagmiddag, bij Boer Balluf', lines:[
+      { who:'me', text:'Moet ik nu ook 20% meer betalen?' },
+      { who:'balv', text:'Jij? Welnee! Wij hebben een afspraak, en jij betaalt gewoon de oude prijs. Jij luistert tenminste als ik zing.' },
+      { who:'me', text:'Dat komt omdat je zo hard zingt.' } ] },
+    { t:'prijsmeester', key:'d21_prijs' },
+    { t:'month', from:2, to:3, msgs:['Boer Balluf zingt weer. Een liedje over een natte winter.','Bij Cees staat een man met een camera. Cees heeft een pak aan dat op een frietje lijkt.','Iedereen op school kijkt naar hetzelfde filmpje.'] },
+    { t:'talk', rijCees:1, moment:'Week 3 · maandagpauze, op het schoolplein', lines:[
+      { who:'nadja', text:'Kijk! Cees danst in een frietpak. Het filmpje heeft al 214 likes!' },
+      { who:'cees', text:'En maar tien daarvan zijn van mijn moeder!' },
+      { who:'nadja', text:'Mijn hele groep gaat er vanmiddag patat halen. Ga je mee?' } ] },
+    { t:'choice', who:'nadja', moment:'Week 3 · maandagpauze, op het schoolplein', text:'Even eerlijk: jij hebt zelf een patatkraam. Wat doe je?', options:[
+      { label:'Ik ga mee. Dan proef ik meteen hoe het smaakt', cost:1.82, pay:'auto', happy:8, flag:'proef', reply:{ who:'nadja', text:'En? Een beetje slap, hè? Die van ons is lekkerder. Maar wel gezellig!' } },
+      { label:'Ik ga mee, maar ik koop niets', happy:5, flag:'mee', reply:{ who:'nadja', text:'Jij zat de hele tijd mijn frietjes te tellen. Ik zag het wel.' } },
+      { label:'Nee, ik blijf bij onze kraam', happy:4, flag:'trouw', reply:{ who:'willem', text:'Kijk, zo hoort het. Wil jij dan de uien snijden? Dan huil ik tenminste niet alleen.' } } ] },
+    { t:'teach', word:'Sociale invloed', def:'Invloed van vrienden, familie en bekenden op wat je koopt.', intro:'Nadja wilde ineens patat van Cees, omdat haar vrienden gingen. Haar vrienden hadden invloed op haar.', ex:'<b>Invloed</b> betekent: door een ander ga jij iets anders doen of kiezen. <b>Sociaal</b> gaat over mensen om je heen. Je hangt een shirt terug omdat je vriend het niet mooi vindt. Of je wilt het economiespel <b>Van Zakgeld tot Frietbaas</b> spelen, omdat iedereen het speelt. 😉' },
+    { t:'teach', word:'Commerciële invloed', def:'Invloed van winkeliers en fabrikanten op wat je koopt.', intro:'Maar dat filmpje van Cees is iets anders. Cees maakte het om patat te verkopen!', ex:'<b>Commercieel</b> betekent: om er geld mee te verdienen. Een poster in het bushokje, een aanbieding, of iemand in een filmpje die geld krijgt om schoenen te laten zien. Daarachter zit steeds een bedrijf dat iets wil verkopen.' },
+    { t:'kiesvak', key:'d21_invloed', titel:'Wie praat jou om?', who:'nadja', intro:'Zes keer wil je ineens iets kopen, of juist niet. Komt dat door mensen die je kent, of door een bedrijf dat wil verkopen?', btn:'Start het spel', vakken:[['s', '👯', 'Sociale invloed <small>vrienden, familie, bekenden</small>'], ['c', '🏪', 'Commerciële invloed <small>winkels en fabrikanten</small>']], items:[
+      ['🎒', 'Je koopt dezelfde tas als je beste vriendin', 's', 'Je vriendin is iemand die je kent. Zij wil je niets verkopen.'], ['📱', 'Tussen twee filmpjes door zie je een advertentie voor schoenen. Nu wil je ze hebben', 'c', 'Het schoenenmerk betaalt voor de advertentie, omdat het schoenen wil verkopen.'],
+      ['🚏', 'Je krijgt trek door een poster van een hamburger', 'c', 'De poster is van een bedrijf dat hamburgers wil verkopen.'], ['🎬', 'Je broer vindt een film saai, dus je gaat er niet heen', 's', 'Je broer is familie. Hij verdient er niets aan.'],
+      ['🧥', 'De verkoper zegt dat die jas je geweldig staat', 'c', 'De verkoper werkt voor de winkel. De winkel wil de jas graag verkopen.'], ['🎮', 'Je hele klas speelt een nieuwe game, en jij wilt hem ook', 's', 'Je klasgenoten zijn bekenden van je. Zij hebben invloed op wat jij wilt.'] ],
+      slot:'Vraag jezelf af: wil diegene mij iets verkopen? Ja, dan is het commerciële invloed.' },
+    { t:'teach', word:'Marketing', def:'Alles wat bedrijven doen om meer te verkopen.', intro:'Cees gebruikt korting en een filmpje om klanten te lokken. Dat mag jij ook doen! Er is een woord voor.', html:MKT_TABEL, ex:'Je ziet: <b>een lage prijs is maar één manier</b>. Jij hoeft dus niet goedkoper te worden dan Cees om klanten terug te krijgen.' },
+    { t:'teach', word:'Reclame', def:'Met reclame trekken winkeliers en fabrikanten aandacht voor hun product.', intro:'De bekendste vorm van marketing ken je al.', ex:'Een poster, een folder, een filmpje of een spotje op tv. Let op: <b>reclame is marketing, maar niet alle marketing is reclame</b>. Een vriendelijke verkoper is ook marketing, maar geen reclame.' },
+    { t:'q', practice:true, id:'d21_service', moment:'Even checken', text:'In een schoenwinkel helpen ze je rustig met passen. Je krijgt er ook een glaasje water. Welke manier van marketing is dit?', answer:'s', options:[ { v:'s', l:'Service' }, { v:'p', l:'Prijs' }, { v:'v', l:'Verpakking' } ], hint:'De winkel helpt de klant goed.', explain:'Goed geholpen worden heet service. Daardoor komen klanten graag terug, en dan verkoopt de winkel meer.' },
+    { t:'q', practice:true, id:'d21_actie', moment:'Even checken', text:'De supermarkt lokt je met een actie: <b>1 + 1 gratis</b>. Hoeveel procent korting is dat?', answer:'b', options:[ { v:'a', l:'25%' }, { v:'b', l:'50%' }, { v:'c', l:'100%' } ], hint:'Je krijgt er 2 en je betaalt er 1.', explain:'Je krijgt er 2 en betaalt er 1. De helft is dus gratis: 100% ÷ 2 = 50%.' },
+    { t:'say', who:'neef', text:'Zo reken je elke actie om. Kijk steeds welk deel je gratis krijgt. En pas op: koop niet meer dan je nodig hebt. Dan ben je alsnog duur uit!', html:'<table class="cmp" style="margin-top:14px"><tr><th>Actie</th><th>Som</th><th>Korting</th></tr><tr><td>1 + 1 gratis</td><td>100% ÷ 2</td><td><b>50%</b></td></tr><tr><td>3 halen, 2 betalen</td><td>100% ÷ 3</td><td><b>33%</b></td></tr><tr><td>4 halen, 3 betalen</td><td>100% ÷ 4</td><td><b>25%</b></td></tr><tr><td>Tweede voor de halve prijs</td><td>50% ÷ 2</td><td><b>25%</b></td></tr></table>', note:{ word:'Acties omrekenen', def:'1 + 1 gratis: 100% ÷ 2 = 50% korting. 3 halen, 2 betalen: 100% ÷ 3 = 33% korting. 4 halen, 3 betalen: 100% ÷ 4 = 25% korting. Tweede voor de halve prijs: 50% ÷ 2 = 25% korting.' } },
+    { t:'fn', run:kiesMarketing },
+    { t:'fn', doel21:true, run: () => { const D = doelen21();
+      STEP.choice({ t:'choice', who:'neef', moment:'Je plan voor deze maand', text:`Er zit nu ${eur(state.kas)} in de kas. Er komt nog één marktdag. Hoeveel wil jij aan het eind van de maand in de kas hebben?`, options:[
+        { label:`${eur(D[0])}: rustig aan`, effect: r => r.flags.goal = D[0], reply:{ who:'neef', text:'Een veilig plan. Dat moet lukken.' } },
+        { label:`${eur(D[1])}: een mooi plan`, effect: r => r.flags.goal = D[1], reply:{ who:'neef', text:'Een mooi plan. Je ziet je kas bovenaan in de balk.' } },
+        { label:`${eur(D[2])}: ik ga ervoor`, effect: r => r.flags.goal = D[2], reply:{ who:'neef', text:'Zo hoog! Met alleen patat verkopen red je dat net niet. Let dus op als iemand je hulp nodig heeft.' } } ] }); } },
+    { t:'choice', who:'nadja', moment:'Week 3 · zaterdagochtend, geen marktdag', text:'Een vrije zaterdag! Boer Balluf zoekt hulp. Hij moet de goede en de rotte aardappels uit elkaar halen. Of gaan we iets leuks doen?', options:[
+      { label:'Aardappels sorteren bij Boer Balluf', happy:3, flag:'sorteer', effect: r => { addKas(SORTEER); r.flags.kas = state.kas; }, reply:{ who:'balv', text:'Mogguh, wat een neus heb jij! Hier, € 12,00 voor de kas. En een zak aardappels. Goede!' } },
+      { label:'Met Nadja een frietfilmpje maken', happy:9, flag:'filmpje', reply:{ who:'nadja', text:'We hebben 31 likes! En één boze reactie van Cees: "MIJN PAK IS MOOIER".' } },
+      { label:'Naar het zwembad', cost:4.5, pay:'auto', happy:11, flag:'zwem', reply:{ who:'jerryzuil', text:'Hé, jij hier! Kijk, mijn bestelzuil heeft vandaag zijn zwemdiploma gehaald. Hij ging wel meteen naar de bodem.' } } ] },
+    { t:'month', from:3, to:4, msgs: r => [...mktLijst(r.flags).map(k => MKT[k][3]), 'Boer Balluf brengt de aardappels. Hij heeft er een strik omheen gedaan.'] },
+    { t:'talk', rij:true, moment:'Week 4 · zaterdagmiddag, de tweede marktdag', narr:'De zon schijnt. Er staat weer een rij bij jouw kraam!', lines:[
+      { who:'nadja', if: r => r.flags.mk_poster, text:'Een mevrouw vroeg of ze een poster mocht hebben. Voor boven haar bed!' },
+      { who:'willem', if: r => r.flags.mk_zak, text:'Ze willen allemaal zo\'n vrolijke puntzak. Eén jongen heeft hem op zijn hoofd.' },
+      { who:'nadja', if: r => r.flags.mk_bank, text:'Het bankje zit de hele dag vol. Er zit al een uur dezelfde opa. O nee, dat is die van mij.' },
+      { who:'nadja', if: r => r.flags.mk_tafel, text:'Bij de ingang kwam echt iedereen langs. Zelfs de conciërge heeft drie keer besteld.' },
+      { who:'cees', text:'Hé! Jouw patat is duurder dan die van mij. Hoe kan daar nou een rij staan?' },
+      { who:'me', text:'Marketing, Cees. Een lage prijs is maar één manier.' } ] },
+    { t:'fn', run: () => marktdag21(2), md:2 },
+    { t:'say', who:'neef', moment:'Week 4 · zondagmiddag, op het schoolplein', text:'Jij bleef gewoon dezelfde prijs vragen, en toch steeg de vraag naar jouw patat. Dat kwam door je <b>marketing</b>. Bij Cees staat nog steeds de langste rij. Maar houdt hij met die lage prijs ook iets over? Dat zien we in juni!', note:{ word:'Meer verkopen zonder lagere prijs', def:'Een bedrijf kan ook klanten trekken met goede kwaliteit, een mooie verpakking, een goede plaats, fijne service en reclame.' } },
+    { t:'say', who:'neef', text: r => { r.flags.kas = state.kas; const G = r.flags.goal; return state.kas >= G - .001 ? `Je wilde ${eur(G)} in de kas hebben. Dat is gelukt: er zit ${eur(state.kas)} in!` : `Je wilde ${eur(G)} in de kas hebben. Het werd ${eur(state.kas)}. Bijna! Met het sorteren bij Boer Balluf erbij had je het gehaald. Maar je kas is deze maand flink gegroeid.`; } },
+    { t:'say', who:'neef', text:'Tijd voor de vragen! Vijf stuks, en fout betekent nog één kans.', btn:'Start de vragen' },
+    { t:'q', nr:1, id:'d21_fiets', text:'Je bent op zoek naar een tweedehands fiets. Wat past daarbij?', answer:'a', options:[ { v:'a', l:'Je zorgt voor vraag naar fietsen' }, { v:'b', l:'Je zorgt voor aanbod van fietsen' }, { v:'c', l:'Je maakt reclame voor fietsen' }, { v:'d', l:'Je hebt een overschot aan fietsen' } ],
+      hint:'Wil je iets kopen of iets verkopen?', explain:'Vraag is alles wat mensen willen kopen. Jij wilt een fiets kopen, dus jij zorgt voor vraag.' },
+    { t:'q', nr:2, id:'d21_chips', text:'Een fabriek maakt minder spelcomputers, maar evenveel mensen willen er een. Wat gebeurt er met de prijs?', answer:'a', options:[ { v:'a', l:'Die stijgt, want er is een tekort' }, { v:'b', l:'Die daalt, want er is een tekort' }, { v:'c', l:'Die stijgt, want er is een overschot' }, { v:'d', l:'Die daalt, want er is een overschot' } ],
+      hint:'Zijn er te veel of te weinig spelcomputers? Denk aan de aardappels van Boer Balluf.', explain:'Het aanbod daalt en de vraag blijft gelijk. Er zijn te weinig spelcomputers: een tekort. Dan stijgt de prijs.' },
+    { t:'q', nr:3, id:'d21_jas', text:'Je koopt een jas omdat je beste vriend hem mooi vindt. Hoe heet dit?', answer:'a', options:[ { v:'a', l:'Sociale invloed' }, { v:'b', l:'Commerciële invloed' }, { v:'c', l:'Marketing' }, { v:'d', l:'Aanbod' } ],
+      hint:'Wil je vriend jou iets verkopen?', explain:'Je vriend is iemand die je kent, en hij verdient er niets aan. Dat is sociale invloed.' },
+    { t:'q', nr:4, id:'d21_mark', text:'Wat is <b>marketing</b>?', answer:'a', options:[ { v:'a', l:'Alles wat een bedrijf doet om meer te verkopen' }, { v:'b', l:'Alles wat mensen op een weekmarkt willen kopen' }, { v:'c', l:'Alles wat een bedrijf betaalt om te produceren' }, { v:'d', l:'Alles wat een bedrijf overhoudt na de verkoop' } ],
+      hint:'Denk aan jouw twee ideeën van deze maand. Waarom deed je dat?', explain:'Reclame, korting, een mooie verpakking, een goede plaats of fijne service: alles wat een bedrijf doet om meer te verkopen, is marketing.' },
+    { t:'q', nr:5, id:'d21_som', kind:'num', text:'Rekenen! Een trui kost € 45,00. In de uitverkoop krijg je 35% korting. Hoeveel moet je betalen?', answer:29.25,
+      tip: () => 'Reken eerst de korting uit. Trek die daarna van de prijs af.' + vtab(35, 45, true), hint: r => Math.abs(r.lastVal - 15.75) < .01 ? 'Dat is de korting. Die moet nog van de prijs af!' : '1% van € 45,00 is € 0,45. De korting is dus 35 × 0,45. Trek die van € 45,00 af.', explain:'De korting: 35% van € 45,00 = € 15,75. Je betaalt € 45,00 − € 15,75 = € 29,25.' },
+    { t:'trainer', kind:'dag21', intro:'Uitverkoop! In de rekentrainer reken je met kortingen en acties. Je rekenmachine mag. Elke 5 goede sommen is 1 extra ster.' }
+  ]
+};
+STORY_DEFAULT[21] = { prijs:2.75, duurzaam:false, weet:1, md1:1, md2:1, w1:162, w2:248, goal:1010, kas:1027.85, mk_poster:1, mk_bank:1, mee:1, filmpje:1 };
+STORY[21] = f => { const p = f.prijs || 2.75, a = AFZET21[p], M = mktLijst(f); return {
+  title:'Jouw maand 1', unit:'maand',
+  html: panels([
+    { who:['cees'], props:'🪧🍟', html:`<p>Het is maart. Cees gaf 30% korting. Zijn patat kostte nog maar € 1,82. Daardoor steeg de ${B('Vraag', 'vraag')} naar zijn patat. Bij jou bleef de rij kort. Je verkocht op de eerste marktdag ${a[0]} bakjes patat.</p>` },
+    { who:['balv'], props:'🌧️🥔', html:`<p>Door de natte winter waren er minder aardappels. Het ${B('Aanbod', 'aanbod')} daalde, maar de vraag bleef gelijk. Er kwam een tekort op de aardappel${B('Markt', 'markt')}. Een kist werd € 5,00 duurder. Jij mocht gelukkig de oude prijs betalen.</p>` },
+    { who:['nadja', 'cees'], props:'📱🕺', html:`<p>Cees danste in een frietpak in een filmpje. Dat is ${B('Commerciële invloed', 'commerciële invloed')}, want hij wilde patat verkopen. Nadja ging naar Cees omdat haar vrienden ook gingen. Dat is ${B('Sociale invloed', 'sociale invloed')}. ${f.proef ? 'Jij ging mee en proefde de patat van Cees. Een beetje slap.' : f.mee ? 'Jij ging mee, maar je kocht niets.' : 'Jij bleef bij je eigen kraam.'}</p>` },
+    { who:['willem', 'me'], props: (M.length ? M : ['poster', 'bank']).map(k => MKT[k][0]).join(''), html:`<p>Toen deed jij aan ${B('Marketing', 'marketing')}. Je koos twee ideeën: ${(M.length ? M : ['poster', 'bank']).map(k => MKT[k][1].charAt(0).toLowerCase() + MKT[k][1].slice(1)).join(', en ')}. ${f.mk_poster ? `De posters zijn ${B('Reclame', 'reclame')}.` : `Een andere vorm van marketing is ${B('Reclame', 'reclame')}, zoals een poster.`} Samen kostte dat € 50,00.</p>` },
+    { who:[f.sorteer ? 'balv' : f.zwem ? 'jerryzuil' : 'nadja', 'me'], props: f.sorteer ? '🥔👃' : f.zwem ? '🏊🤖' : '🎬😂', html:`<p>${f.sorteer ? 'Op je vrije zaterdag hielp je Boer Balluf met het sorteren van aardappels. Dat leverde € 12,00 op voor de kas.' : f.zwem ? 'Op je vrije zaterdag ging je zwemmen. Daar zag je Jerry, met de bestelzuil.' : 'Op je vrije zaterdag maakte je met Nadja een filmpje. Het kreeg 31 likes.'}</p>` },
+    { who:['willem', 'nadja'], props:'☀️👫', html:`<p>Op de tweede marktdag stond er weer een rij. Je verkocht ${a[1]} bakjes patat, voor dezelfde prijs als eerst. Aan het eind van de maand zat er ${eur(f.kas || 0)} in de kas.</p>` } ]),
+  qs:[
+    { q:'Waarom kwamen er eerst zo weinig klanten bij jouw kraam?', o:['De patat van Cees was goedkoper geworden','Jouw patat was duurder geworden','Opa Willem had te weinig patat gesneden'], a:'De patat van Cees was goedkoper geworden' },
+    { q:'Hoe kreeg jij meer klanten?', o:['Je deed aan marketing','Je maakte je patat goedkoper dan bij Cees','Je verkocht ook aardappels'], a:'Je deed aan marketing' } ]
+}; };
+
 // ===================== LEREN VOOR HET CHECKPOINT =====================
-const BLZ = { 1:'10–15', 2:'16–21', 3:'22–27', 4:'28–33', 6:'44–49', 7:'50–53', 8:'54–59', 9:'60–65', 11:'76–81', 12:'82–87', 13:'88–93', 14:'94–99', 16:'110–115', 17:'116–121', 18:'122–127', 19:'128–133' };
+const BLZ = { 1:'10–15', 2:'16–21', 3:'22–27', 4:'28–33', 6:'44–49', 7:'50–53', 8:'54–59', 9:'60–65', 11:'76–81', 12:'82–87', 13:'88–93', 14:'94–99', 16:'110–115', 17:'116–121', 18:'122–127', 19:'128–133', 21:'144–149' };
 const blzTxt = n => `Op bladzijde ${BLZ[n]} van je boek kun je hier meer over lezen.`;
 function studyItems(days){
   const out = [], seen = {};
@@ -5206,7 +5460,10 @@ function studyTest(){
     ST().proefLast = s10; if (rec) ST().proefBest = s10; saveNow(); studyPanel();
     $('studyBody').innerHTML = `<div class="card"><div class="moment">Deel 3 · Open vragen</div>
       <p>Bij het checkpoint krijg je ook <b>open vragen</b> over je eigen keuzes in het spel. Die kijkt je begeleider na. Gebruik altijd het begrip en leg uit <b>waarom</b>.</p>
-      ${study.level === 4 ? `<p><b>Voorbeeldvraag:</b> Een timmerman gebruikt een zaagmachine. Bij welke productiefactor hoort die machine? Leg uit.</p>
+      ${study.level === 5 ? `<p><b>Voorbeeldvraag:</b> Een poster in het bushokje laat een nieuwe hamburger zien, en jij wilt hem kopen. Is dat sociale of commerciële invloed? Leg uit.</p>
+      <div class="fb goed"><div class="head">✓ Goed (2 punten)</div>Commerciële invloed, want de poster is van een bedrijf dat hamburgers wil verkopen.</div>
+      <div class="fb" style="background:#FFF6D6;border-color:var(--geel)"><div class="head">½ Half (1 punt)</div>Commerciële invloed. <span class="small">(Het begrip klopt, maar de uitleg ontbreekt.)</span></div>
+      <div class="fb fout"><div class="head">✗ Fout (0 punten)</div>Omdat ik honger heb. <span class="small">(Geen begrip gebruikt.)</span></div>` : study.level === 4 ? `<p><b>Voorbeeldvraag:</b> Een timmerman gebruikt een zaagmachine. Bij welke productiefactor hoort die machine? Leg uit.</p>
       <div class="fb goed"><div class="head">✓ Goed (2 punten)</div>Bij kapitaal, want een machine is een hulpmiddel dat je gebruikt om te produceren.</div>
       <div class="fb" style="background:#FFF6D6;border-color:var(--geel)"><div class="head">½ Half (1 punt)</div>Kapitaal. <span class="small">(Het begrip klopt, maar de uitleg ontbreekt.)</span></div>
       <div class="fb fout"><div class="head">✗ Fout (0 punten)</div>Omdat hij hout zaagt. <span class="small">(Geen begrip gebruikt.)</span></div>` : study.level === 3 ? `<p><b>Voorbeeldvraag:</b> Sam werkt op zaterdag bij de bakker en krijgt daar loon voor. Is Sam de werkgever of de werknemer? Leg uit.</p>
