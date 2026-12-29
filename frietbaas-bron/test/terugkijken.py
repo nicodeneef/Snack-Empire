@@ -2,7 +2,7 @@
 import asyncio, sys, re, os
 from playwright.async_api import async_playwright
 W=int(sys.argv[1]); GESPEELD=sys.argv[2]=='gespeeld'; OUT=sys.argv[3] if len(sys.argv)>3 and sys.argv[3]!='-' else None
-LES=[int(x) for x in sys.argv[4].split(',')] if len(sys.argv)>4 else [1,2,3,4,6,7,8,9,11,12,13,14,16,17]
+LES=[int(x) for x in sys.argv[4].split(',')] if len(sys.argv)>4 else [1,2,3,4,6,7,8,9,11,12,13,14,16,17,18]
 BAD=re.compile(r'undefined|NaN|\[object|\bnull\b|Infinity'); fouten=[]
 HTML='file://'+os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..','frietbaas.html'))
 def fout(*a): fouten.append(a); print('FOUT',*a)
