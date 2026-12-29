@@ -914,7 +914,7 @@ const DAYS = [
   { n:17, title:'Schoon of goedkoop?', par:'4.2 Wat kost productie?' },
   { n:18, title:'Sneller snijden', par:'4.3 Kun je meer produceren?' },
   { n:19, title:'Winst of verlies?', par:'4.4 Hoe maak je winst?' },
-  { n:20, title:'Checkpoint 4', par:'Heb jij level 4 begrepen?', soon:true }
+  { n:20, title:'Checkpoint 4', par:'Heb jij level 4 begrepen?' }
 ];
 const LEVELS = [ { n:1, title:'Klant met zakgeld', van:1, tot:5, max:12 }, { n:2, title:'Sparen voor je kraam', van:6, tot:10, max:12 }, { n:3, title:'Bijbaantje bij Cees', van:11, tot:15, max:12 }, { n:4, title:'Je eigen kraam', van:16, tot:20, max:12 } ];
 const lvDagen = lv => [1, 2, 3, 4].map(k => k + 5 * (lv - 1));
@@ -5232,7 +5232,7 @@ function studyTest(){
   $('go').onclick = ask;
 }
 // ===================== CHECKPOINT 1 =====================
-const CP_GAME = { 1:'klas2_cp1', 2:'klas2_cp2', 3:'klas2_cp3' };
+const CP_GAME = { 1:'klas2_cp1', 2:'klas2_cp2', 3:'klas2_cp3', 4:'klas2_cp4' };
 const cpKennis = bank => shuffle(bank.map(v => v[rnd(0, v.length - 1)])).map((q, i) => ({ ...q, id:'k' + (i + 1), o: q.t === 'mc' ? shuffle(q.o) : q.o, items: q.items ? shuffle(q.items) : undefined }));
 const CP1_KENNIS = [
   [ { t:'mc', q:'Wat zijn behoeften?', o:['Alles wat je nodig hebt of graag wilt hebben','Alleen eten, drinken, kleding en een huis om in te wonen','Het geld dat je elke week van je ouders krijgt','Alle spullen die je in een winkel kunt kopen'], a:'Alles wat je nodig hebt of graag wilt hebben' },
@@ -5270,7 +5270,7 @@ const CP1_OPEN = [
   { id:'o1', q: f => `Op dag 1 ${f.film ? 'ging jij met Nadja naar de film' : f.skin ? 'kocht jij de game-skin' : 'keek jij met Nadja alleen rond in de stad'}. Leg uit waarom je bij economie keuzes moet maken. Gebruik het woord <b>behoeften</b>.`,
     goed:'Je behoeften zijn groter dan het geld (of de tijd) dat je hebt, dus je moet kiezen. Het woord behoeften is goed gebruikt.',
     half:'Alleen "niet genoeg geld" zonder verband met behoeften, of het woord behoeften verkeerd gebruikt.' },
-  { id:'o2', q: f => f.contant ? 'Op dag 2 betaalde jij bij Cees <b>contant</b>. Was dat chartaal of giraal geld? Leg uit.' : f.pin ? 'Op dag 2 betaalde jij bij Cees <b>met je bankpas</b>. Was dat chartaal of giraal geld? Leg uit.' : 'Stel: je betaalt bij Cees <b>met je bankpas</b>. Is dat chartaal of giraal geld? Leg uit.',
+  { id:'o2', q: f => f.contant ? 'Op dag 2 betaalde jij bij Cees <b>contant</b>. Was dat chartaal of giraal geld? Leg uit.' : f.pin ? 'Op dag 2 betaalde jij bij Cees <b>met je bankpas</b>. Was dat chartaal of giraal geld? Leg uit.' : 'Je betaalt bij Cees <b>met je bankpas</b>. Is dat chartaal of giraal geld? Leg uit.',
     goed:'De juiste soort geld met uitleg: contant = munten en bankbiljetten = chartaal geld; met je pas = geld op je bankrekening = giraal geld.',
     half:'De juiste soort geld, maar zonder (juiste) uitleg.' },
   { id:'o3', q: f => `Op dag 4 ging jouw koptelefoon${f.kopNaam ? ' (' + esc(f.kopNaam) + ')' : ''} na drie weken kapot. Leg uit waarom Leon iets moest doen. Gebruik <b>deugdelijk product</b> of <b>garantie</b>.`,
@@ -5367,13 +5367,13 @@ const CP2_KENNIS = [
     { t:'mc', q:'Waar lees je welke schade wel of niet is verzekerd?', o:['In de polisvoorwaarden','In je begroting voor deze maand','Op je spaarrekening','In de reclame'], a:'In de polisvoorwaarden' } ]
 ];
 const CP2_OPEN = [
-  { id:'o1', q: f => `${f.d6 && f.d6.goal ? `In maand 1 wilde jij <b>${eur(f.d6.goal)}</b> sparen. ${(f.d6.saved || 0) >= f.d6.goal ? 'Dat is gelukt.' : 'Dat is niet gelukt.'}` : 'Stel: je wilt deze maand € 15,00 sparen.'} Leg uit hoe een <b>begroting</b> je helpt om geld over te houden.`,
+  { id:'o1', q: f => `${f.d6 && f.d6.goal ? `In maand 1 wilde jij <b>${eur(f.d6.goal)}</b> sparen. ${(f.d6.saved || 0) >= f.d6.goal ? 'Dat is gelukt.' : 'Dat is niet gelukt.'}` : 'Je wilt deze maand € 15,00 sparen.'} Leg uit hoe een <b>begroting</b> je helpt om geld over te houden.`,
     goed:'Een begroting laat vooraf zien wat er binnenkomt en wat eruit gaat. Daardoor weet je hoeveel je kunt uitgeven en hoeveel je kunt sparen. Ook goed: je ziet vooraf of je geld tekortkomt en kunt dan minder uitgeven.',
     half:'Zegt alleen wat een begroting is (een overzicht van inkomsten en uitgaven), zonder uit te leggen hoe die helpt om geld over te houden.' },
   { id:'o2', q: f => `${f.d8 ? `Jij kocht de friteuse ${f.d8.lening ? 'met hulp van een lening van Karin' : 'van je eigen geld'}. Cees wilde je ook geld lenen:` : 'Cees wil je geld lenen voor een friteuse:'} je krijgt € 40,00 en betaalt 5 keer € 10,00 terug. Leg uit waarom die lening duur is. Gebruik <b>kosten van een lening</b> en reken het uit.`,
     goed:'Je betaalt 5 × € 10 = € 50 terug en je leent € 40. De kosten van de lening zijn dus € 10. Ook goed: de kosten zijn 25% van het geleende bedrag.',
     half:'Zegt dat je meer terugbetaalt dan je leent, maar zonder goede berekening. Of rekent € 10 uit, maar gebruikt de woorden "kosten van een lening" niet.' },
-  { id:'o3', q: f => { const v = f.d9; return `${v ? v.verzER ? 'Jij had je fiets verzekerd, met € 15,00 eigen risico. De premie was € 1,50 per maand.' : v.verzVol ? 'Jij had je fiets verzekerd, zonder eigen risico. De premie was € 2,50 per maand.' : 'Jij had je fiets niet verzekerd.' : 'Stel: je fiets is verzekerd, met € 15,00 eigen risico.'} De fiets van € 60,00 werd gestolen. Wie betaalde wat, en waarom? Gebruik <b>${v && !v.verzER ? 'premie' : 'eigen risico'}</b>.`; },
+  { id:'o3', q: f => { const v = f.d9; return `${v ? v.verzER ? 'Jij had je fiets verzekerd, met € 15,00 eigen risico. De premie was € 1,50 per maand.' : v.verzVol ? 'Jij had je fiets verzekerd, zonder eigen risico. De premie was € 2,50 per maand.' : 'Jij had je fiets niet verzekerd.' : 'Je fiets is verzekerd, met € 15,00 eigen risico.'} De fiets van € 60,00 werd gestolen. Wie betaalde wat, en waarom? Gebruik <b>${v && !v.verzER ? 'premie' : 'eigen risico'}</b>.`; },
     goed:'Met eigen risico: de leerling betaalt € 15 zelf (het eigen risico) en de verzekeraar betaalt de rest, € 45. Zonder eigen risico: de verzekeraar betaalt de hele € 60, want de leerling betaalde premie. Niet verzekerd: de leerling betaalt alles zelf, want er is geen premie betaald.',
     half:'Zegt wel wie er betaalde, maar legt niet uit waarom of gebruikt het gevraagde woord (premie of eigen risico) niet of verkeerd.' }
 ];
@@ -5389,18 +5389,18 @@ function cpBuild2(){
   r.push({ id:'r2', t:'mc', q:`Je krijgt <b>${eur(MAANDGELD)}</b> zakgeld per maand. Je telefoon kost <b>€ 10,00</b>. ${f.d9 && f.d9.eten ? 'Net als in maand 4 geef je' : 'Je geeft'} <b>${eur(eten)}</b> uit aan eten op school. Je koopt ook een trui van <b>${eur(trui)}</b>. Wat klopt?`, o:shuffle([zin(d), zin(-d), zin(d2), zin(-d2)]), a:zin(d) });
   // rente over je eigen spaargeld
   const s8 = (state.dayStart || {})[8], eigen = s8 && s8.spaar >= 5, sp = eigen ? r2(s8.spaar) : 60, p = kies([2, 3, 4]);
-  r.push({ id:'r3', t:'num', q:`${eigen ? 'Aan het eind van maand 2 stond er op jouw spaarrekening' : 'Op je spaarrekening staat'} <b>${eur(sp)}</b>. Stel: je krijgt <b>${p}% rente per jaar</b>. Hoeveel euro rente krijg je na één jaar? Rond af op hele centen.`, a:r2(sp * p / 100), tol:.0051 });
+  r.push({ id:'r3', t:'num', q:`${eigen ? 'Aan het eind van maand 2 stond er op jouw spaarrekening' : 'Op je spaarrekening staat'} <b>${eur(sp)}</b>. Je krijgt <b>${p}% rente per jaar</b>. Hoeveel euro rente krijg je na één jaar? Rond af op hele centen.`, a:r2(sp * p / 100), tol:.0051 });
   // kosten van een lening (in euro's; in procenten is te moeilijk voor het checkpoint, docent 22-12-2026)
   const [G, n, m] = kies([[50, 5, 11], [80, 8, 12], [100, 10, 12], [120, 10, 14], [150, 10, 17], [250, 10, 27], [60, 6, 12], [200, 5, 46]]);
   r.push({ id:'r4', t:'num', q:`Je leent <b>${eur(G)}</b>. Je betaalt <b>${n} termijnen van ${eur(m)}</b> terug. Hoeveel euro zijn de <b>kosten van de lening</b>?`, a:r2(n * m - G) });
   // schade met eigen risico
   const V = rnd(8, 30) * 10, E = kies([15, 20, 25, 50]);
-  r.push({ id:'r5', t:'num', q:`Stel: jouw volgende fiets is <b>${eur(V)}</b> waard. Hij wordt gestolen. Je bent verzekerd met <b>${eur(E)} eigen risico</b>. Hoeveel krijg je van de verzekeraar?`, a:V - E });
+  r.push({ id:'r5', t:'num', q:`Jouw volgende fiets is <b>${eur(V)}</b> waard. Hij wordt gestolen. Je bent verzekerd met <b>${eur(E)} eigen risico</b>. Hoeveel krijg je van de verzekeraar?`, a:V - E });
   return { qs:{ kennis:cpKennis(CP2_KENNIS), reken:r }, open:CP2_OPEN.map(o => ({ id:o.id, q:o.q(f) })), ans:{}, part:0, i:0 };
 }
 // ===================== CHECKPOINT 3 =====================
 // graf = [soort, gegevens]: alleen de getallen worden bewaard, de tekening wordt steeds opnieuw gemaakt
-const cpGraf = q => !q.graf ? '' : q.graf[0] === 'cirkel' ? cirkelBlok(q.graf[1]) : q.graf[0] === 'lijn' ? lijnBlok(q.graf[1]) : `<div class="grafk"><b>${q.graf[1].titel}</b>${staafSvg(q.graf[1], q.graf[1].data.map(d => d[1]), false)}</div>`;
+const cpGraf = q => !q.graf ? '' : q.graf[0] === 'cirkel' ? cirkelBlok(q.graf[1]) : q.graf[0] === 'lijn' ? lijnBlok(q.graf[1]) : q.graf[0] === 'kolom' ? kolomHtml(q.graf[1], { prijs:true }) : `<div class="grafk"><b>${q.graf[1].titel}</b>${staafSvg(q.graf[1], q.graf[1].data.map(d => d[1]), false)}</div>`;
 const CP3_KENNIS = [
   // vacature
   [ { t:'mc', q:'Op het raam van een bakker hangt een briefje: "Wij zoeken een hulp voor de zaterdag." Wat is dit?', o:['Een vacature','Een arbeidsovereenkomst','Een loonstrook','Een cao'], a:'Een vacature' },
@@ -5454,7 +5454,7 @@ const CP3_KENNIS = [
     { t:'mc', q:'Waarmee helpt het UWV je, behalve met een uitkering?', o:['Met het vinden van een nieuwe baan','Met het betalen van je huur','Met het afsluiten van een verzekering','Met je huiswerk'], a:'Met het vinden van een nieuwe baan' } ]
 ];
 const CP3_OPEN = [
-  { id:'o1', q: f => `${f.d11 ? 'In maand 1 verdiende jij' : 'Stel: je verdient bij Cees'} <b>€ 40,00</b>, maar op je rekening kwam <b>€ 36,00</b>. Leg uit hoe dat kan. Gebruik <b>brutoloon</b> en <b>nettoloon</b>.`,
+  { id:'o1', q: f => `${f.d11 ? 'In maand 1 verdiende jij' : 'Je verdiende bij Cees'} <b>€ 40,00</b>, maar op je rekening kwam <b>€ 36,00</b>. Leg uit hoe dat kan. Gebruik <b>brutoloon</b> en <b>nettoloon</b>.`,
     goed:'€ 40 is het brutoloon. Daar gaan inhoudingen af (loonbelasting en sociale premies). Wat overblijft, € 36, is het nettoloon. Dat krijg je op je rekening.',
     half:'Zegt dat er iets van het loon af gaat, maar gebruikt één van de twee begrippen niet, of verwisselt ze.' },
   { id:'o2', q: () => 'Cees wilde in de vakantie dat jij <b>54 uur per week</b> werkte. Leg uit aan welke <b>wet</b> hij zich niet hield, en waarom die wet er is.',
@@ -5468,10 +5468,10 @@ function cpBuild3(){
   const fl = n => { const d = state.days[n]; return d && d.done && d.flags ? d.flags : null; }, f = { d11:fl(11), d12:fl(12), d13:fl(13), d14:fl(14) }, r = [], kies = a => a[rnd(0, a.length - 1)];
   // je eigen uren uit maand 3, met een nieuw uurloon
   const u3 = f.d13 && f.d13.uren, u = u3 || 18, l = kies([5.4, 5.6, 5.8, 6.2, 6.5]);
-  r.push({ id:'r1', t:'num', q:`${u3 ? `In maand 3 werkte jij <b>${u} uur</b>.` : `Je werkt deze maand <b>${u} uur</b>.`} Stel: je verdient <b>${eur(l)}</b> bruto per uur. Hoeveel is je <b>brutoloon</b>?`, a:r2(u * l) });
+  r.push({ id:'r1', t:'num', q:`${u3 ? `Je werkt deze maand <b>${u} uur</b>, net als in maand 3.` : `Je werkt deze maand <b>${u} uur</b>.`} Je verdient <b>${eur(l)}</b> bruto per uur. Hoeveel is je <b>brutoloon</b>?`, a:r2(u * l) });
   // je eigen brutoloon uit maand 2, met andere inhoudingen
   const u2 = f.d12 && f.d12.uren, b = (u2 || 17) * 5, inh = kies([7.5, 9.25, 10.75, 11.5, 12.25]);
-  r.push({ id:'r2', t:'num', q:`${u2 ? `In maand 2 was jouw brutoloon <b>${eur(b)}</b>.` : `Je brutoloon is <b>${eur(b)}</b>.`} Stel: er wordt <b>${eur(inh)}</b> ingehouden. Hoeveel is je <b>nettoloon</b>?`, a:r2(b - inh) });
+  r.push({ id:'r2', t:'num', q:`${u2 ? `Je brutoloon is deze maand <b>${eur(b)}</b>, net als in maand 2.` : `Je brutoloon is <b>${eur(b)}</b>.`} Er wordt <b>${eur(inh)}</b> ingehouden. Hoeveel is je <b>nettoloon</b>?`, a:r2(b - inh) });
   // inhoudingen in procenten
   const bl = kies([1240, 1360, 1480, 1560, 1720]), p = kies([15, 20, 25, 30]);
   r.push({ id:'r3', t:'num', q:`${kies(['Daan', 'Nadja\'s vader', 'De buurman'])} verdient <b>${eur(bl)}</b> bruto per maand. Er wordt <b>${p}%</b> ingehouden. Hoeveel euro is dat?`, a:r2(bl * p / 100) });
@@ -5483,8 +5483,99 @@ function cpBuild3(){
   r.push({ id:'r5', t:'num', unit:wat, q:`Bekijk het lijndiagram. Hoeveel ${wat} waren er in 2026 <b>${op ? 'meer' : 'minder'}</b> dan in 2022?`, a:Math.abs(lj[4] - lj[0]), graf:['lijn', { titel:`Aantal ${wat} in een stad`, x:['2022', '2023', '2024', '2025', '2026'], max:1000, stap:100, lijnen:[{ n:'', v:lj, c:'#1B6FB5' }] }] });
   return { qs:{ kennis:cpKennis(CP3_KENNIS), reken:r }, open:CP3_OPEN.map(o => ({ id:o.id, q:o.q(f) })), ans:{}, part:0, i:0 };
 }
-const CP_OPEN = { 1:CP1_OPEN, 2:CP2_OPEN, 3:CP3_OPEN };
-const CP_BUILD = { 1:cpBuild, 2:cpBuild2, 3:cpBuild3 };
+// ===================== CHECKPOINT 4 =====================
+const CP4_KENNIS = [
+  // produceren en productiefasen
+  [ { t:'mc', q:'Wat is <b>produceren</b>?', o:['Goederen maken en diensten leveren','Goederen kopen en gebruiken','Geld sparen voor een machine','Afval naar de goede bak brengen'], a:'Goederen maken en diensten leveren' },
+    { t:'mc', q:'Een boom wordt omgehakt, er worden planken van gezaagd en er wordt een tafel van gemaakt. Hoe heten deze stappen?', o:['Productiefasen','Productiefactoren','Bedrijfskosten','Productiekosten'], a:'Productiefasen' },
+    { t:'tf', q:'Een buschauffeur produceert niets, want hij maakt geen goederen.', a:'Onjuist' } ],
+  // bedrijfskolom
+  [ { t:'mc', q:'Een appelteler, een sapfabriek, een groothandel en een supermarkt werken na elkaar aan een pak appelsap. Hoe heten deze bedrijven samen?', o:['Een bedrijfskolom','Een productiefactor','Een kringloopeconomie','Een ondernemer'], a:'Een bedrijfskolom' },
+    { t:'mc', q:'Wat doet het <b>eerste</b> bedrijf in een bedrijfskolom?', o:['Een grondstof uit de natuur halen','Het product aan de consument verkopen','Het product inpakken en vervoeren','Van een grondstof een eindproduct maken'], a:'Een grondstof uit de natuur halen' },
+    { t:'tf', q:'De consument hoort bij de bedrijfskolom.', a:'Onjuist' } ],
+  // toegevoegde waarde
+  [ { t:'mc', q:'Een bakker koopt meel en maakt er brood van. Het brood is meer waard dan het meel. Hoe heet dat verschil?', o:['Toegevoegde waarde','Afschrijving','Maatschappelijke kosten','Afzet'], a:'Toegevoegde waarde' },
+    { t:'mc', q:'Hoe kan een bedrijf waarde <b>toevoegen</b> aan aardappels?', o:['Door er chips van te maken','Door ze te laten liggen','Door ze voor dezelfde prijs te verkopen','Door er minder van te kopen'], a:'Door er chips van te maken' } ],
+  // productiefactoren
+  [ { t:'mc', q:'Welke drie productiefactoren zijn er?', o:['Natuur, arbeid en kapitaal','Boer, fabriek en winkel','Omzet, kosten en winst','Afval, energie en water'], a:'Natuur, arbeid en kapitaal' },
+    { t:'sort', q:'Arbeid of kapitaal?', left:'Arbeid', right:'Kapitaal', items:[['Een kok die kookt','l'],['Een oven','r'],['Een ober die serveert','l'],['Een bestelbus','r']] },
+    { t:'sort', q:'Natuur of kapitaal?', left:'Natuur', right:'Kapitaal', items:[['Regenwater','l'],['Een trekker','r'],['Zonlicht','l'],['Een schuur','r']] } ],
+  // kostprijs
+  [ { t:'mc', q:'Wat is de <b>kostprijs per product</b>?', o:['Wat het gemiddeld kost om één product te maken','Wat de klant in de winkel betaalt voor één product','Wat een bedrijf aan één product overhoudt','Wat alle producten samen kosten om te maken'], a:'Wat het gemiddeld kost om één product te maken' },
+    { t:'mc', q:'Hoe reken je de kostprijs per product uit?', o:['Productiekosten ÷ aantal producten','Productiekosten × aantal producten','Verkoopprijs − productiekosten','Aantal producten ÷ productiekosten'], a:'Productiekosten ÷ aantal producten' } ],
+  // milieuschade
+  [ { t:'mc', q:'Een vrachtwagen stoot vieze rook uit. Daardoor wordt de lucht vuil. Hoe heet dat?', o:['Milieuschade','Recycling','Mechanisering','Verlies'], a:'Milieuschade' },
+    { t:'tf', q:'Als je minder energie gebruikt, ontstaat er meer milieuschade.', a:'Onjuist' },
+    { t:'tf', q:'Ook consumenten veroorzaken milieuschade.', a:'Juist' } ],
+  // duurzaam produceren
+  [ { t:'mc', q:'Welke chocolademaker produceert het meest <b>duurzaam</b>?', o:['Hij gebruikt zonne-energie en betaalt de cacaoboeren eerlijk','Hij gebruikt extra veel plastic, want dat ziet er mooi uit','Hij laat alle dozen per vliegtuig brengen, want dat is snel','Hij maakt zijn chocolade zo goedkoop mogelijk'], a:'Hij gebruikt zonne-energie en betaalt de cacaoboeren eerlijk' },
+    { t:'sort', q:'Duurzaam of niet duurzaam?', left:'Duurzaam', right:'Niet duurzaam', items:[['Bezorgen met de fiets','l'],['Afvalwater in de rivier laten lopen','r'],['Verpakkingen opnieuw gebruiken','l'],['Lampen de hele nacht aan laten','r']] } ],
+  // bedrijfskosten en maatschappelijke kosten
+  [ { t:'sort', q:'Bedrijfskosten of maatschappelijke kosten?', left:'Bedrijfskosten', right:'Maatschappelijke kosten', items:[['Een bloemist betaalt de huur van zijn winkel','l'],['Een hele buurt heeft last van stank uit een fabriek','r'],['Een garage betaalt loon aan zijn monteurs','l'],['Mensen worden ziek van vuile lucht','r']] },
+    { t:'mc', q:'Wat zijn <b>bedrijfskosten</b> van een sportschool?', o:['De energie voor de lampen en de apparaten','Het abonnement dat een klant betaalt','De sportkleding die een klant koopt','De files in de stad waar de sportschool staat'], a:'De energie voor de lampen en de apparaten' } ],
+  // recycling en kringloopeconomie
+  [ { t:'mc', q:'Van oude plastic flessen wordt een nieuwe trui gemaakt. Hoe heet dat?', o:['Recycling','Investeren','Statiegeld','Afschrijving'], a:'Recycling' },
+    { t:'mc', q:'Wat past <b>niet</b> bij een kringloopeconomie?', o:['Een kapotte stofzuiger bij het restafval zetten','Een boormachine lenen van de buren','Een tweedehands fiets kopen','Oud papier in de papierbak doen'], a:'Een kapotte stofzuiger bij het restafval zetten' },
+    { t:'tf', q:'In een kringloopeconomie is afval de grondstof voor nieuwe materialen.', a:'Juist' } ],
+  // investeren en afschrijving
+  [ { t:'mc', q:'Wie is aan het <b>investeren</b>?', o:['Een schilder die een bedrijfswagen koopt','Een moeder die een nieuwe auto koopt voor de vakantie','Een schilder die tien potten verf koopt','Een jongen die een game koopt'], a:'Een schilder die een bedrijfswagen koopt' },
+    { t:'mc', q:'Een machine is elk jaar minder waard. Hoe heet dat?', o:['Afschrijving','Verlies','Aflossing','Automatisering'], a:'Afschrijving' },
+    { t:'tf', q:'Een machine die langer meegaat, heeft bij dezelfde aanschafprijs een lagere afschrijving per jaar.', a:'Juist' } ],
+  // mechanisering en automatisering
+  [ { t:'sort', q:'Mechanisering of automatisering?', left:'Mechanisering', right:'Automatisering', items:[['Een heftruck tilt zware kisten','l'],['Een computer regelt de temperatuur in een kas','r'],['Een graafmachine graaft een kuil','l'],['Een programma stuurt robots in een magazijn aan','r']] },
+    { t:'mc', q:'In een supermarkt houdt een computer bij hoeveel melk er nog is. Is de melk bijna op? Dan bestelt de computer zelf nieuwe melk. Hoe heet dat?', o:['Automatisering','Mechanisering','Arbeidsverdeling','Investeren'], a:'Automatisering' },
+    { t:'mc', q:'Vroeger melkten boeren hun koeien met de hand. Nu doet een melkmachine dat. Hoe heet dat?', o:['Mechanisering','Milieuschade','Scholing','Recycling'], a:'Mechanisering' } ],
+  // arbeidsproductiviteit
+  [ { t:'mc', q:'Wat laat de <b>arbeidsproductiviteit</b> zien?', o:['Hoeveel één werknemer maakt in een bepaalde tijd','Hoeveel mensen er bij een bedrijf werken','Hoeveel uur een werknemer per week werkt','Hoeveel loon een werknemer per uur krijgt'], a:'Hoeveel één werknemer maakt in een bepaalde tijd' },
+    { t:'mc', q:'Vorig jaar plakte een fietsenmaker 4 banden per uur. Nu plakt hij er 6 per uur. Wat is er gestegen?', o:['De arbeidsproductiviteit','De milieuschade','Het minimumloon','Het aantal werknemers'], a:'De arbeidsproductiviteit' } ],
+  // ondernemer
+  [ { t:'mc', q:'Wie is een <b>ondernemer</b>?', o:['Noor heeft een eigen kapsalon','Bram werkt in loondienst bij een kapper','Lisa krijgt elke maand een uitkering','Tom loopt stage bij een kapsalon'], a:'Noor heeft een eigen kapsalon' },
+    { t:'tf', q:'Een ondernemer weet elke maand precies wat hij gaat verdienen.', a:'Onjuist' },
+    { t:'sort', q:'Ondernemer of werknemer?', left:'Ondernemer', right:'Werknemer', items:[['Hij heeft een eigen fietsenwinkel','l'],['Zij krijgt een afgesproken loon','r'],['Zij beslist zelf wat haar winkel verkoopt','l'],['Hij is in loondienst','r']] } ],
+  // arbeidsintensief en kapitaalintensief
+  [ { t:'sort', q:'Arbeidsintensief of kapitaalintensief?', left:'Arbeidsintensief', right:'Kapitaalintensief', items:[['Een verzorgingstehuis','l'],['Een fabriek waar robots blikjes vullen','r'],['Een masseur','l'],['Een oliefabriek met grote machines','r']] },
+    { t:'mc', q:'In een papierfabriek doen grote machines bijna al het werk. Hoe heet dat?', o:['Kapitaalintensief','Arbeidsintensief','Duurzaam','Deeltijdwerk'], a:'Kapitaalintensief' } ],
+  // afzet, omzet, winst en verlies
+  [ { t:'mc', q:'Een boekwinkel verkoopt 25 boeken voor € 10,00 per stuk. Wat is de <b>omzet</b>?', o:['€ 250,00','25 boeken','€ 10,00','€ 35,00'], a:'€ 250,00' },
+    { t:'mc', q:'Een fietsenwinkel verkocht deze maand 18 fietsen. Hoe heet dat aantal?', o:['De afzet','De omzet','De winst','De kostprijs'], a:'De afzet' },
+    { t:'mc', q:'Een kledingwinkel heeft een omzet van € 4.000,00 en € 4.600,00 kosten. Wat heeft de winkel?', o:['€ 600,00 verlies','€ 600,00 winst','€ 8.600,00 winst','€ 4.600,00 verlies'], a:'€ 600,00 verlies' },
+    { t:'mc', q:'Van de omzet zijn alle kosten betaald. Er blijft geld over. Hoe heet dat geld?', o:['Winst','Afzet','Loon','Omzet'], a:'Winst' } ]
+];
+const CP4_OPEN = [
+  { id:'o1', q: f => `${f.d17 ? (f.d17.duurzaam ? 'In maand 2 koos jij <b>stevige bakjes met statiegeld</b>. Die gebruik je heel vaak.' : 'In maand 2 koos jij <b>kartonnen bakjes</b>. Die gaan na één keer weg.') : 'Jouw kraam gebruikt <b>kartonnen bakjes</b>. Die gaan na één keer weg.'} Leg uit wat dat betekent voor de <b>maatschappelijke kosten</b>. Worden die hoger of lager, en waarom?`,
+    goed:'Kartonnen bakjes: hoger, want er is meer afval. De samenleving heeft daar last van of betaalt mee aan het opruimen. Stevige bakjes met statiegeld: lager, want er is minder afval, dus de samenleving heeft er minder last van.',
+    half:'Zegt goed of de kosten hoger of lager worden, of noemt het afval, maar legt niet uit dat de samenleving er last van heeft of ervoor betaalt.' },
+  { id:'o2', q: f => `${f.d18 ? 'In maand 3 kocht jij een <b>snijmachine</b>. Daarna daalde de kostprijs van een bakje patat.' : 'Je koopt een <b>snijmachine</b> voor je kraam. Daarna daalt de kostprijs van een bakje patat.'} Leg uit hoe dat kan. Gebruik het woord <b>arbeidsproductiviteit</b>.`,
+    goed:'Opa maakt met de machine meer in dezelfde tijd: de arbeidsproductiviteit stijgt. Zijn loon blijft gelijk en wordt over meer bakjes patat verdeeld. Per bakje patat zijn de kosten dus lager.',
+    half:'Zegt dat de arbeidsproductiviteit stijgt of dat er meer gemaakt wordt in dezelfde tijd, maar legt niet uit waarom de kostprijs daardoor daalt. Of legt het goed uit zonder het begrip.' },
+  { id:'o3', q: f => `${f.d19 ? 'In maand 4 was er een <b>stormdag</b>. Er kwamen maar 30 klanten, en jij had die dag verlies.' : 'Het stormt. Er komen maar 30 klanten bij jouw kraam, en je hebt die dag verlies.'} Leg uit hoe dat verlies ontstond. Gebruik de woorden <b>omzet</b> en <b>kosten</b>.`,
+    goed:'Er waren weinig klanten, dus was de omzet laag. De kosten (zoals inkoop, loon en huur) gingen gewoon door. De kosten waren daardoor hoger dan de omzet, en dat is verlies.',
+    half:'Zegt alleen dat er te weinig klanten waren, of gebruikt maar één van de twee woorden goed.' }
+];
+function cpBuild4(){
+  const fl = n => { const d = state.days[n]; return d && d.done && d.flags ? d.flags : null; }, f = { d16:fl(16), d17:fl(17), d18:fl(18), d19:fl(19) }, r = [], kies = a => a[rnd(0, a.length - 1)];
+  // toegevoegde waarde uit een bedrijfskolom
+  const [K, i] = kies([
+    [[['🍓', 'Aardbeienkweker', 'teelt aardbeien', kies([.85, .95, 1.05])], ['🏭', 'Jamfabriek', 'maakt jam van de aardbeien', kies([1.9, 2.15, 2.35])], ['🛒', 'Supermarkt', 'verkoopt de pot jam', kies([2.95, 3.25, 3.4])]], 1],
+    [[['🌳', 'Bosbedrijf', 'verkoopt hout', kies([12.5, 14.25, 15.75])], ['🏭', 'Meubelfabriek', 'maakt een stoel van het hout', kies([38.5, 42.25, 46.75])], ['🪑', 'Meubelwinkel', 'verkoopt de stoel', kies([69.95, 74.95, 79.5])]], kies([1, 2])],
+    [[['🐄', 'Melkveehouder', 'verkoopt melk', kies([1.65, 1.8, 1.95])], ['🏭', 'Kaasfabriek', 'maakt kaas van de melk', kies([4.2, 4.65, 4.9])], ['🧀', 'Kaaswinkel', 'verkoopt het stuk kaas', kies([7.25, 7.6, 7.95])]], kies([1, 2])] ]);
+  r.push({ id:'r1', t:'num', q:`Bekijk de bedrijfskolom. Hoeveel waarde voegt de <b>${K[i][1].toLowerCase()}</b> toe?`, a:r2(K[i][3] - K[i - 1][3]), graf:['kolom', K] });
+  // kostprijs met je eigen aantal uit maand 1
+  const n = f.d16 && PRIJS16[f.d16.prijs] ? PRIJS16[f.d16.prijs] : 0, N = n || 120, kp = kies([1.3, 1.45, 1.55, 1.65, 1.85]);
+  r.push({ id:'r2', t:'num', q:`${n ? `Vandaag verkoop je <b>${N} bakjes patat</b>, net als op een marktdag in maand 1.` : `Een kraam verkoopt <b>${N} bakjes patat</b> op één marktdag.`} De productiekosten zijn <b>${eur(r2(N * kp))}</b>. Bereken de <b>kostprijs per bakje patat</b>.`, a:kp });
+  // afschrijving
+  const j = kies([4, 5, 6, 8]), a = kies([135, 145, 165, 185, 215]);
+  r.push({ id:'r3', t:'num', q:`Je koopt een nieuwe friteuse voor <b>${eur(a * j)}</b>. Die gaat <b>${j} jaar</b> mee. Bereken de <b>afschrijving per jaar</b>.`, a });
+  // omzet met je eigen prijs uit maand 4
+  const p4 = f.d19 && f.d19.prijs, p = p4 || 2.75, q = kies([135, 145, 165, 175, 185, 215]);
+  r.push({ id:'r4', t:'num', q:`${p4 ? `Een bakje patat kost bij jou <b>${eur(p)}</b>, net als in maand 4.` : `Een bakje patat kost bij jouw kraam <b>${eur(p)}</b>.`} Je afzet is <b>${q} bakjes patat</b>. Bereken de <b>omzet</b>.`, a:r2(q * p) });
+  // winst of verlies met je eigen omzet uit maand 4
+  const O = p4 ? cijf19(p4, !!f.d19.duurzaam).O : 495, winst = Math.random() < .5, v = kies(winst ? [138.5, 164.25, 187.75, 212.5] : [36.5, 48.75, 72.25, 95.5]);
+  r.push({ id:'r5', t:'num', q:`${p4 ? `Vandaag is je omzet <b>${eur(O)}</b>, net als op je beste marktdag in maand 4.` : `De omzet van een marktdag is <b>${eur(O)}</b>.`} De kosten zijn <b>${eur(r2(winst ? O - v : O + v))}</b>. Hoe groot is ${winst ? 'de <b>winst</b>' : 'het <b>verlies</b>'}?`, a:v });
+  return { qs:{ kennis:cpKennis(CP4_KENNIS), reken:r }, open:CP4_OPEN.map(o => ({ id:o.id, q:o.q(f) })), ans:{}, part:0, i:0 };
+}
+const CP_OPEN = { 1:CP1_OPEN, 2:CP2_OPEN, 3:CP3_OPEN, 4:CP4_OPEN };
+const CP_BUILD = { 1:cpBuild, 2:cpBuild2, 3:cpBuild3, 4:cpBuild4 };
 
 function cpIsCorrect(q, v){
   if (v == null) return false;
