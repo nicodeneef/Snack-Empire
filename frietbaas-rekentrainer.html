@@ -536,9 +536,15 @@ const TOPICS = [
   { id:'netto',  h:3, dag:11, name:'Bruto en netto',    em:'🧾', max:3, blz:'100–101' },
   { id:'cirkel', h:3, dag:12, name:'Cirkeldiagram',     em:'🥧', max:3, blz:'100–101' },
   { id:'minloon', h:3, dag:13, name:'Minimumloon',      em:'⏱️', max:3, blz:'88–93' },
-  { id:'lijn',   h:3, dag:14, name:'Lijndiagram',       em:'📈', max:3, blz:'100–101' }
+  { id:'lijn',   h:3, dag:14, name:'Lijndiagram',       em:'📈', max:3, blz:'100–101' },
+  // hoofdstuk 4
+  { id:'waarde', h:4, dag:16, name:'Toegevoegde waarde', em:'🏭', max:3, blz:'110–115' },
+  { id:'kostprijs', h:4, dag:16, name:'Kostprijs',      em:'🍟', max:3, blz:134 },
+  { id:'duurzaam', h:4, dag:17, name:'Duurzaam rekenen', em:'♻️', max:3, blz:'116–121' },
+  { id:'afschrijving', h:4, dag:18, name:'Afschrijving', em:'⚙️', max:3, blz:134 },
+  { id:'winst',  h:4, dag:19, name:'Omzet en winst',    em:'💰', max:3, blz:135 }
 ];
-const HST = { 1:'blz. 34–35', 2:'blz. 60–67', 3:'blz. 88–101' };
+const HST = { 1:'blz. 34–35', 2:'blz. 60–67', 3:'blz. 88–101', 4:'blz. 110–135' };
 let openDag = new Set();
 const isOpen = x => !x.dag || openDag.has(x.dag) || !!(state && state.t[x.id] && state.t[x.id].n);
 const openTopics = () => TOPICS.filter(isOpen);
@@ -863,6 +869,99 @@ const GEN = {
     return { q:`Met hoeveel <b>procent</b> is het aantal ${wat} van 2022 tot en met 2026 ${op ? 'gestegen' : 'gedaald'}?${blok(v, st)}<span class="reken-note">Het aantal in 2022 is 100%. Ga in de verhoudingstabel eerst naar 1.</span>`,
       fields:[{ kind:'num', label:op ? 'Erbij gekomen' : 'Eraf gegaan', ans:d }, { kind:'num', label:op ? 'Gestegen met' : 'Gedaald met', ans:p, tol:0.051, pct:true }],
       uitleg:`In 2022: ${b}. In 2026: ${eind}.<br>${op ? 'Erbij' : 'Eraf'}: ${Math.max(b, eind)} − ${Math.min(b, eind)} = <b>${d}</b><br>Het aantal in 2022 is 100%. Ga eerst naar 1 en dan naar ${d}.${vtabEen(d, b, true)}Het aantal is met <b>${numNL(p)}%</b> ${op ? 'gestegen' : 'gedaald'}.` };
+  },
+
+  // ---------- hoofdstuk 4 ----------
+  waarde(lv){
+    const c = (a, b) => rnd(a * 20, b * 20) / 20;
+    const [prod, L] = pick([
+      ['een pot jam', [['Aardbeienkweker', c(.6, 1.1)], ['Jamfabriek', c(.7, 1.4)], ['Groothandel', c(.2, .5)], ['Supermarkt', c(.4, .95)]]],
+      ['een stuk kaas', [['Melkveehouder', c(1.2, 2.2)], ['Kaasfabriek', c(1.9, 3.1)], ['Groothandel', c(.4, .8)], ['Kaaswinkel', c(1.4, 2.6)]]],
+      ['een houten stoel', [['Bosbedrijf', c(9, 16)], ['Meubelfabriek', c(22, 38)], ['Groothandel', c(4, 9)], ['Meubelwinkel', c(18, 34)]]],
+      ['een spijkerbroek', [['Katoenboer', c(2, 4)], ['Kledingfabriek', c(11, 19)], ['Groothandel', c(3, 6)], ['Kledingwinkel', c(16, 29)]]] ]);
+    let s = 0; const P = L.map(([, w]) => s = r2(s + w)), kl = x => x.toLowerCase();
+    const tab = (kop, v) => `<table class="cmp" style="margin:12px 0"><tr><th>Bedrijf</th><th>${kop}</th></tr>${L.map(([n], i) => `<tr><td>${n}</td><td><b>${v(i)}</b></td></tr>`).join('')}</table>`;
+    if (lv === 1){ const i = rnd(1, 3);
+      return { q:`Een ${kl(L[i][0])} koopt in voor <b>${eur(P[i - 1])}</b> en verkoopt voor <b>${eur(P[i])}</b>. Hoeveel waarde voegt dit bedrijf toe?`,
+        fields:[{ kind:'money', label:'Toegevoegde waarde', ans:r2(P[i] - P[i - 1]), eur:true }],
+        uitleg:`Toegevoegde waarde = verkopen − kopen<br>${eur(P[i])} − ${eur(P[i - 1])} = <b>${eur(r2(P[i] - P[i - 1]))}</b>` }; }
+    if (lv === 2){ const [i, j] = shuffle([1, 2, 3]).slice(0, 2).sort();
+      return { q:`Dit is de bedrijfskolom van ${prod}.${tab('Verkoopt voor', i => eur(P[i]))}Hoeveel waarde voegen de <b>${kl(L[i][0])}</b> en de <b>${kl(L[j][0])}</b> toe?`,
+        fields:[i, j].map(k => ({ kind:'money', label:L[k][0], ans:r2(P[k] - P[k - 1]), eur:true })),
+        uitleg:`Elk bedrijf koopt van het bedrijf dat erboven staat.<br>${[i, j].map(k => `${L[k][0]}: ${eur(P[k])} − ${eur(P[k - 1])} = <b>${eur(r2(P[k] - P[k - 1]))}</b>`).join('<br>')}` }; }
+    return { q:`Dit is de bedrijfskolom van ${prod}. In de tabel zie je hoeveel waarde elk bedrijf <b>toevoegt</b>.${tab('Voegt toe', i => eur(L[i][1]))}Voor hoeveel verkopen deze bedrijven het product?`,
+      fields:[1, 3].map(k => ({ kind:'money', label:L[k][0], ans:P[k], eur:true })),
+      uitleg:`Begin bovenaan en tel de toegevoegde waarde er steeds bij op.<br>${L.map(([n, w], i) => i ? `${n}: ${eur(P[i - 1])} + ${eur(w)} = <b>${eur(P[i])}</b>` : `${n}: <b>${eur(w)}</b>`).join('<br>')}` };
+  },
+
+  kostprijs(lv){
+    const [wat, een, wie, a, b] = pick([['broodjes', 'broodje', 'Een bakker', .35, 1.4], ['kaarsen', 'kaars', 'Een winkeltje', .6, 2.6], ['taarten', 'taart', 'Een banketbakker', 4.2, 16.5], ['tassen', 'tas', 'Een tassenmaker', 9, 32], ['smoothies', 'smoothie', 'Een sapbar', .8, 2.4], ['petten', 'pet', 'Een kledingbedrijf', 2.5, 8]]);
+    const n = rnd(8, 60) * 5, k = rnd(a * 20, b * 20) / 20, T = r2(n * k);
+    if (lv === 1) return { q:`${wie} maakt <b>${n} ${wat}</b>. De productiekosten zijn samen <b>${eur(T)}</b>. Wat is de kostprijs per ${een}?`,
+      fields:[{ kind:'money', label:`Kostprijs per ${een}`, ans:k, eur:true }],
+      uitleg:`Kostprijs per product = productiekosten ÷ aantal producten<br>${eur(T)} ÷ ${n} = <b>${eur(k)}</b>` };
+    if (lv === 2){ const c = Math.round(T * 100), g = Math.round(c * rnd(30, 45) / 500) * 5, e = Math.round(c * rnd(10, 20) / 500) * 5, l = c - g - e;
+      return { q:`${wie} maakt <b>${n} ${wat}</b>. Dit zijn de productiekosten:<table class="cmp" style="margin:12px 0"><tr><td>Grondstoffen</td><td><b>${eur(g / 100)}</b></td></tr><tr><td>Energie</td><td><b>${eur(e / 100)}</b></td></tr><tr><td>Loon</td><td><b>${eur(l / 100)}</b></td></tr></table>Wat is de kostprijs per ${een}?`,
+        fields:[{ kind:'money', label:'Productiekosten samen', ans:T, eur:true }, { kind:'money', label:`Kostprijs per ${een}`, ans:k, eur:true }],
+        uitleg:`Tel eerst alle kosten op: ${eur(g / 100)} + ${eur(e / 100)} + ${eur(l / 100)} = <b>${eur(T)}</b><br>Deel daarna door het aantal: ${eur(T)} ÷ ${n} = <b>${eur(k)}</b>` }; }
+    const n1 = pick([40, 50, 60, 80, 100, 120]), n2 = n1 * 2, x = rnd(6, 24) / 20, F = r2(x * n2), g = rnd(4, 20) / 20, k1 = r2(g + 2 * x), k2 = r2(g + x);
+    return { q:`Een kraam verkoopt wafels. Loon en huur kosten elke dag <b>${eur(F)}</b>. De grondstoffen kosten <b>${eur(g)}</b> per wafel. Op dag 1 maakt de kraam <b>${n1} wafels</b>. Op dag 2 zijn het er <b>${n2}</b>.<br>Hoeveel daalt de kostprijs per wafel?`,
+      fields:[{ kind:'money', label:'Kostprijs op dag 1', ans:k1, eur:true }, { kind:'money', label:'Kostprijs op dag 2', ans:k2, eur:true }, { kind:'money', label:'Gedaald met', ans:x, eur:true }],
+      uitleg:`Dag 1: ${n1} × ${eur(g)} + ${eur(F)} = ${eur(r2(n1 * g + F))}. En ${eur(r2(n1 * g + F))} ÷ ${n1} = <b>${eur(k1)}</b><br>Dag 2: ${n2} × ${eur(g)} + ${eur(F)} = ${eur(r2(n2 * g + F))}. En ${eur(r2(n2 * g + F))} ÷ ${n2} = <b>${eur(k2)}</b><br>Gedaald: ${eur(k1)} − ${eur(k2)} = <b>${eur(x)}</b><br><span class="reken-note">Loon en huur worden op dag 2 over meer wafels verdeeld. Daarom daalt de kostprijs.</span>` };
+  },
+
+  duurzaam(lv){
+    const [wat, een, wie, a, b] = pick([['taartjes', 'taartje', 'Een bakkerij', .9, 2.6], ['T-shirts', 'T-shirt', 'Een kledingbedrijf', 4.2, 14.5], ['potten honing', 'pot honing', 'Een imker', 1.8, 4.2], ['smoothies', 'smoothie', 'Een sapbar', .95, 2.4], ['kaarsen', 'kaars', 'Een winkeltje', .7, 2.6]]);
+    const n = rnd(8, 50) * 5, k = rnd(a * 20, b * 20) / 20, x = rnd(1, 8) / 20;
+    if (lv === 1){ const s = rnd(2, 16) / 20;
+      return { q:`De kostprijs van een ${een} is <b>${eur(k)}</b>. De milieuschade is <b>${eur(s)}</b> per ${een}. Wat is de echte prijs?`,
+        fields:[{ kind:'money', label:'Echte prijs', ans:r2(k + s), eur:true }],
+        uitleg:`Echte prijs = kostprijs + milieuschade<br>${eur(k)} + ${eur(s)} = <b>${eur(r2(k + s))}</b>` }; }
+    if (lv === 2){ const T = r2(n * k), X = r2(n * x);
+      return { q:`${wie} maakt <b>${n} ${wat}</b>. De productiekosten zijn <b>${eur(T)}</b>. Door duurzame verpakking komt daar <b>${eur(X)}</b> bij. Wat is de nieuwe kostprijs per ${een}?`,
+        fields:[{ kind:'money', label:'Nieuwe kosten samen', ans:r2(T + X), eur:true }, { kind:'money', label:'Nieuwe kostprijs', ans:r2(k + x), eur:true }],
+        uitleg:`Nieuwe kosten: ${eur(T)} + ${eur(X)} = <b>${eur(r2(T + X))}</b><br>Nieuwe kostprijs: ${eur(r2(T + X))} ÷ ${n} = <b>${eur(r2(k + x))}</b>` }; }
+    const [zin, door] = pick([['voor energie', 'Door zonnepanelen'], ['voor het ophalen van afval', 'Door afval beter te scheiden'], ['voor verpakkingen', 'Door dozen opnieuw te gebruiken']]), p = pick([8, 12, 15, 18, 22, 24, 35]), t = rnd(8, 95) * 50, m = r2(t * p / 100);
+    return { q:`Een bedrijf betaalt per maand <b>${eur(t)}</b> ${zin}. ${door} wordt dat <b>${p}%</b> minder. Hoeveel betaalt het bedrijf dan nog?`,
+      fields:[{ kind:'money', label:'1% =', ans:t / 100, eur:true }, { kind:'money', label:`${p}% =`, ans:m, eur:true }, { kind:'money', label:'Betaalt nog', ans:r2(t - m), eur:true }],
+      uitleg:`Het hele bedrag is 100%. Ga eerst naar 1%.${vtab(p, t)}Het bedrijf betaalt nog: ${eur(t)} − ${eur(m)} = <b>${eur(r2(t - m))}</b>` };
+  },
+
+  afschrijving(lv){
+    const [wie, wat, a, b] = pick([['Een bakker', 'een oven', 90, 700], ['Een kapper', 'een kappersstoel', 15, 60], ['Een boer', 'een trekker', 900, 4200], ['Een snackbar', 'een friteuse', 20, 130], ['Een klusbedrijf', 'een bestelbus', 500, 2600], ['Een sportschool', 'een loopband', 40, 190]]);
+    const j = rnd(4, 10), s = 5 * rnd(a / 5, b / 5), P = s * j;
+    if (lv === 1) return { q:`${wie} koopt ${wat} voor <b>${eur(P)}</b>. Die gaat <b>${j} jaar</b> mee. Hoeveel is de afschrijving per jaar?`,
+      fields:[{ kind:'money', label:'Afschrijving per jaar', ans:s, eur:true }],
+      uitleg:`Afschrijving per jaar = aanschafprijs ÷ aantal gebruiksjaren<br>${eur(P)} ÷ ${j} = <b>${eur(s)}</b>` };
+    if (lv === 2){ const n = rnd(2, j - 1);
+      return { q:`${wie} koopt ${wat} voor <b>${eur(P)}</b>. Die gaat <b>${j} jaar</b> mee. Hoeveel is die na <b>${n} jaar</b> nog waard?`,
+        fields:[{ kind:'money', label:'Afschrijving per jaar', ans:s, eur:true }, { kind:'money', label:`Waarde na ${n} jaar`, ans:P - n * s, eur:true }],
+        uitleg:`Afschrijving per jaar: ${eur(P)} ÷ ${j} = <b>${eur(s)}</b><br>In ${n} jaar gaat eraf: ${n} × ${eur(s)} = ${eur(n * s)}<br>Nog waard: ${eur(P)} − ${eur(n * s)} = <b>${eur(P - n * s)}</b>` }; }
+    if (rnd(0, 1)){ const m = 2.5 * rnd(4, 60), q = m * 12;
+      return { q:`${wie} koopt ${wat} voor <b>${eur(q * j)}</b>. Die gaat <b>${j} jaar</b> mee. Hoeveel is de afschrijving <b>per maand</b>?`,
+        fields:[{ kind:'money', label:'Per jaar', ans:q, eur:true }, { kind:'money', label:'Per maand', ans:m, eur:true }],
+        uitleg:`Per jaar: ${eur(q * j)} ÷ ${j} = <b>${eur(q)}</b><br>Een jaar heeft 12 maanden. Per maand: ${eur(q)} ÷ 12 = <b>${eur(m)}</b>` }; }
+    // machine A is goedkoper in de winkel; welke per jaar het minst kost, verschilt
+    let jA, jB, sA, sB; do { jA = rnd(2, 5); jB = rnd(jA + 2, 10); sA = 5 * rnd(20, 90); sB = 5 * rnd(20, 90); } while (sA === sB || sA * jA >= sB * jB);
+    return { q:`Een bedrijf kiest uit twee machines.<table class="cmp" style="margin:12px 0"><tr><th></th><th>Kost</th><th>Gaat mee</th></tr><tr><td>Machine A</td><td><b>${eur(sA * jA)}</b></td><td>${jA} jaar</td></tr><tr><td>Machine B</td><td><b>${eur(sB * jB)}</b></td><td>${jB} jaar</td></tr></table>Reken per machine de afschrijving per jaar uit. Welke machine kost per jaar het minst?`,
+      fields:[{ kind:'money', label:'Machine A per jaar', ans:sA, eur:true }, { kind:'money', label:'Machine B per jaar', ans:sB, eur:true }, { kind:'mc', label:'Per jaar het goedkoopst:', opts:['Machine A', 'Machine B'], ans:sA < sB ? 'Machine A' : 'Machine B' }],
+      uitleg:`Machine A: ${eur(sA * jA)} ÷ ${jA} = <b>${eur(sA)}</b> per jaar<br>Machine B: ${eur(sB * jB)} ÷ ${jB} = <b>${eur(sB)}</b> per jaar<br>Per jaar kost <b>machine ${sA < sB ? 'A' : 'B'}</b> het minst.` };
+  },
+
+  winst(lv){
+    const [wat, wie, a, b] = pick([['ijsjes', 'Een ijssalon', 1.75, 3.5], ['pizza’s', 'Een pizzeria', 8.5, 16.5], ['boeken', 'Een boekwinkel', 9.95, 24.95], ['T-shirts', 'Een kledingwinkel', 12.5, 29.95], ['bossen bloemen', 'Een bloemist', 5.95, 17.5], ['smoothies', 'Een sapbar', 3.25, 5.95]]);
+    const n = rnd(5, 48) * 5, p = rnd(Math.round(a * 20), Math.round(b * 20)) / 20, O = r2(n * p);
+    if (lv === 1) return { q:`${wie} verkoopt <b>${n} ${wat}</b> voor <b>${eur(p)}</b> per stuk. Hoeveel is de omzet?`,
+      fields:[{ kind:'money', label:'Omzet', ans:O, eur:true }],
+      uitleg:`Omzet = afzet × verkoopprijs<br>${n} × ${eur(p)} = <b>${eur(O)}</b>` };
+    if (lv === 2){ const K = Math.round(O * rnd(45, 85) / 5) / 20;
+      return { q:`${wie} verkoopt <b>${n} ${wat}</b> voor <b>${eur(p)}</b> per stuk. De kosten zijn <b>${eur(K)}</b>. Hoeveel is de winst?`,
+        fields:[{ kind:'money', label:'Omzet', ans:O, eur:true }, { kind:'money', label:'Winst', ans:r2(O - K), eur:true }],
+        uitleg:`Omzet = afzet × verkoopprijs: ${n} × ${eur(p)} = <b>${eur(O)}</b><br>Winst = omzet − kosten: ${eur(O)} − ${eur(K)} = <b>${eur(r2(O - K))}</b>` }; }
+    const w = rnd(0, 1), v = Math.round(O * rnd(8, 40) / 5) / 20, K = r2(w ? O - v : O + v);
+    return { q:`${wie} verkoopt <b>${n} ${wat}</b> voor <b>${eur(p)}</b> per stuk. De kosten zijn <b>${eur(K)}</b>. Is er winst of verlies, en hoeveel?`,
+      fields:[{ kind:'money', label:'Omzet', ans:O, eur:true }, { kind:'mc', label:'Winst of verlies?', opts:['Winst', 'Verlies'], ans:w ? 'Winst' : 'Verlies' }, { kind:'money', label:'Hoeveel?', ans:v, eur:true }],
+      uitleg:`Omzet: ${n} × ${eur(p)} = <b>${eur(O)}</b><br>${w ? 'De omzet is hoger dan de kosten, dus er is <b>winst</b>.' : 'De kosten zijn hoger dan de omzet, dus er is <b>verlies</b>.'}<br>${w ? `${eur(O)} − ${eur(K)}` : `${eur(K)} − ${eur(O)}`} = <b>${eur(v)}</b>` };
   }
 };
 
@@ -922,7 +1021,7 @@ async function doLogin(){
   }
 }
 async function loadOpen(){ // welke lessen vanaf hoofdstuk 2 staan open voor deze klas?
-  const d = TOPICS.filter(x => x.dag).map(x => x.dag);
+  const d = [...new Set(TOPICS.filter(x => x.dag).map(x => x.dag))];
   if (session.trial) return new Set(d);
   const r = await Promise.all(d.map(async n => { try { const { data } = await sb.rpc('game_is_unlocked', { p_class: session.student.class, p_game: 'klas2_dag' + n }); return data ? n : 0; } catch(e){ console.error(e); return 0; } }));
   return new Set(r.filter(Boolean));
