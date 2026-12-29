@@ -22,7 +22,7 @@ Level 2: in de code zijn de lessen dag 6 t/m 10; leerlingen zien "Maand 1 t/m 4"
 
 Level 3: lessen dag 11 t/m 15 ("Level 3 · Maand 1 t/m 4" en "Checkpoint 3"). Alles is gebouwd; checkpoint testen met `checkpoint2.py <seed> <breedte> "" 2E goed 3`. Tests per les: `dag11.py` t/m `dag14.py <seed> <breedte> [map]`. De testversie voor level 3 gebruikt `testversie/staart_spel_level3.html`.
 Minimumloon (les 13): alle bedragen staan in `MINLOON` in de template. Elk half jaar (1 januari en 1 juli) controleren op rijksoverheid.nl.
-Pdf's level 4: `lesbrieven/level4.py <map>` + `lesbrieven/level4/*.md` (tekst uit het Claude Doc).
+Pdf's level 4: `lesbrieven/level4.py <map>` + `lesbrieven/level4/*.md` (tekst uit het Claude Doc) en `noodopdrachten/level4.py <map>` (gebruikt de hulpfuncties uit `noodopdrachten/level3.py`).
 
 Pdf's level 3: `lesbrieven/level3.py <map>` + `lesbrieven/level3/*.md` en `noodopdrachten/level3.py <map>`. De minimumloonbedragen staan daar ook in (`ML` in `noodopdrachten/level3.py`).
 
