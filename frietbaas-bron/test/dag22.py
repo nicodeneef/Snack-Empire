@@ -72,7 +72,7 @@ async def main():
                 await pg.click(f'.opt[data-i="{goed}"]'); await shot('leon'); await pg.clock.run_for(7000); await pg.click('#go'); continue
             op=await pg.query_selector_all('.opt:not([disabled])')
             if op and not (await pg.query_selector('#go')):
-                await (op[VRIJ] if 'Weer een vrije zaterdag' in txt else op[OPS] if 'Hoeveel opslag doen' in txt else op[CEES] if 'Psst' in txt else op[DOEL] if 'Je plan voor deze maand' in txt or 'JE PLAN' in txt else random.choice(op)).click(); await pg.clock.run_for(600); await check(await pg.inner_text('#app'))
+                await (op[VRIJ] if 'Weer een vrije zaterdag' in txt else op[OPS] if 'Hoeveel brutowinstopslag doen' in txt else op[CEES] if 'Psst' in txt else op[DOEL] if 'Je plan voor deze maand' in txt or 'JE PLAN' in txt else random.choice(op)).click(); await pg.clock.run_for(600); await check(await pg.inner_text('#app'))
                 if st['t'] in('choice','fn') : await shot(f"{st['i']}_reactie")
                 await pg.clock.run_for(6500)
                 if await pg.query_selector('#go'): await pg.click('#go')
