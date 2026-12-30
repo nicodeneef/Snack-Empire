@@ -18,7 +18,7 @@
 
 - Elke leerling maakt het checkpoint één keer. Valt de laptop uit, dan gaat hij verder waar hij was.
 - Na het inleveren ziet de leerling zijn score van deel 1 en 2, maar nog niet welke antwoorden goed waren.
-- **Na het inleveren kan de leerling de aftiteling starten** (ruim 2 minuten). Het geluid staat uit tot hij op “Muziek aan” klikt. Tip: bekijk hem aan het eind van de les samen op het bord.
+- **Na het inleveren kan de leerling de aftiteling starten** (ruim 2 minuten). De muziek begint vanzelf; uitzetten kan met “Muziek uit”. Tip: bekijk hem aan het eind van de les samen op het bord.
 
 ## Nakijken (± 15 minuten per klas)
 

@@ -101,24 +101,25 @@ window.startAftiteling = o => {
   if (!document.getElementById('afcss')){ const c = document.createElement('style'); c.id = 'afcss'; c.textContent = CSS; document.head.append(c); }
   const rustig = matchMedia('(prefers-reduced-motion:reduce)').matches, el = document.createElement('div'), terugNaar = document.activeElement, ov = document.documentElement.style.overflow;
   el.id = 'af'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Aftiteling');
-  el.innerHTML = lucht() + '<div class="af-laag"></div><div class="af-flits"></div><div class="af-boven"><button class="af-knop af-muz" aria-pressed="false">🔇 Muziek aan</button><button class="af-knop af-over">Overslaan</button></div><div class="af-hint"></div>';
+  el.innerHTML = lucht() + '<div class="af-laag"></div><div class="af-flits"></div><div class="af-boven"><button class="af-knop af-muz" aria-pressed="true">🎵 Muziek uit</button><button class="af-knop af-over">Overslaan</button></div><div class="af-hint"></div>';
   document.body.append(el); document.documentElement.style.overflow = 'hidden';
   const laag = el.querySelector('.af-laag'), over = el.querySelector('.af-over'), hint = el.querySelector('.af-hint'); let dicht = false, sprong = false, tik = null;
   const sluit = () => { if (dicht) return; dicht = true; stil(.25); if (ac) setTimeout(() => ac.close().catch(() => {}), 700); document.removeEventListener('keydown', toets); document.documentElement.style.overflow = ov; el.remove(); if (tik) tik(); if (terugNaar && terugNaar.isConnected) terugNaar.focus(); if (o.klaar) o.klaar(); };
   // klok: alles loopt op vaste tijden, zodat beeld en muziek gelijk blijven. Doortikken zet de klok vooruit.
-  const t0 = performance.now(); let voor = 0; const nu = () => (performance.now() - t0) / 1000 + voor, zet = T => { if (nu() < T) voor += T - nu(); }, tot = async T => { await wacht(Math.max(0, (T - nu()) * 1000)); zet(T); };
-  // muziek: staat eerst uit; bestand wordt pas geladen na een klik
+  let t0 = performance.now(), begonnen = false, voor = 0; const nu = () => (performance.now() - t0) / 1000 + voor, zet = T => { if (nu() < T) voor += T - nu(); }, tot = async T => { await wacht(Math.max(0, (T - nu()) * 1000)); zet(T); };
+  // muziek: staat vanzelf aan; de klok begint pas als het nummer geladen is (hoogstens 6 seconden wachten)
   const muz = el.querySelector('.af-muz'); let ac = null, buf = null, bron = null, aan = false, start0 = 0;
   const stil = (s = .12) => { if (!bron) return; const b = bron; bron = null; try { b.g.gain.cancelScheduledValues(ac.currentTime); b.g.gain.setTargetAtTime(0, ac.currentTime, s / 3); b.n.stop(ac.currentTime + s * 2); } catch(e){} };
-  const speel = T => { if (!aan || !buf || dicht) return; stil(); if (T >= buf.duration - .05) return; const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = buf; n.connect(g).connect(ac.destination); g.gain.setValueAtTime(T > .3 ? 0 : .8, ac.currentTime); g.gain.linearRampToValueAtTime(.8, ac.currentTime + .06); n.start(0, T); start0 = ac.currentTime - T; bron = { n, g }; };
+  const speel = T => { if (!begonnen || !aan || !buf || dicht) return; stil(); if (T >= buf.duration - .05) return; const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = buf; n.connect(g).connect(ac.destination); g.gain.setValueAtTime(T > .3 ? 0 : .8, ac.currentTime); g.gain.linearRampToValueAtTime(.8, ac.currentTime + .06); n.start(0, T); start0 = ac.currentTime - T; bron = { n, g }; };
   const gelijk = () => { if (aan && buf && (!bron || Math.abs(ac.currentTime - start0 - nu()) > .12)) speel(nu()); };
   const knopTekst = t => { muz.textContent = t || (aan ? '🎵 Muziek uit' : '🔇 Muziek aan'); muz.setAttribute('aria-pressed', aan); };
   const muziekAan = async () => { aan = o.muziek = true; knopTekst('Even laden…');
     try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
       if (!window.AF_MUZIEK) await new Promise((ok, fout) => { const s = document.createElement('script'); s.src = 'frietbaas-aftiteling-muziek.js'; s.onload = ok; s.onerror = () => { s.remove(); fout(); }; document.head.append(s); });
       if (!buf){ const b = atob(window.AF_MUZIEK), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); buf = await new Promise((ok, fout) => ac.decodeAudioData(u.buffer, ok, fout)); }
+      if (ac.state !== 'running') await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 400))]); if (ac.state !== 'running') aan = false; // browser houdt geluid tegen: knop blijft op "Muziek aan"
       knopTekst(); if (aan) speel(nu()); } catch(e){ aan = o.muziek = false; knopTekst('Muziek lukt niet'); } };
-  muz.onclick = () => { if (aan){ aan = o.muziek = false; stil(); knopTekst(); } else muziekAan(); }; if (o.muziek) muziekAan();
+  muz.onclick = () => { if (aan){ aan = o.muziek = false; stil(); knopTekst(); } else muziekAan(); };
   // wachten op tijd of op een tik
   const wacht = ms => new Promise(r => { if (sprong || dicht) return r(); const t = setTimeout(kl, ms); function kl(){ clearTimeout(t); if (tik === kl) tik = null; r(); } tik = kl; });
   const beweeg = (n, kf, ms, ez = 'ease-out', heel) => { if (dicht) return Promise.resolve(); const a = n.animate(kf, { duration:rustig && !heel ? Math.min(ms, 300) : ms, easing:ez, fill:'both' }); return new Promise(r => { a.onfinish = r; a.oncancel = r; if (sprong) a.finish(); else { const f = () => a.finish(); tik = () => { tik = null; f(); }; } }).then(() => { tik = null; }); };
@@ -127,6 +128,8 @@ window.startAftiteling = o => {
   document.addEventListener('keydown', toets); el.addEventListener('click', e => { if (!e.target.closest('.af-knop') && tik) tik(); }); over.onclick = slaOver; over.focus({ preventScroll:true });
   const loop = (n, van, naar, ms) => { const kf = [], N = 8; for (let i = 0; i <= N; i++){ const p = i / N; kf.push({ transform:`translateX(${van + (naar - van) * p}vw) translateY(${i % 2 ? -1.4 : 0}vh) rotate(${i === N || i === 0 ? 0 : i % 2 ? 5 : -5}deg)` }); } return beweeg(n, rustig ? [{ opacity:van === 0 ? 1 : 0 }, { opacity:naar === 0 ? 1 : 0 }] : kf, ms, 'linear'); };
   (async () => {
+    if (o.muziek !== false) await Promise.race([muziekAan(), wacht(6000)]); if (dicht) return;
+    tik = null; t0 = performance.now(); voor = 0; begonnen = true; speel(0);
     await tot(.5); el.classList.add('aan'); laag.classList.add('donker'); laag.innerHTML = '<div class="af-midden"><div class="af-mid">Met dank aan…</div></div>'; beweeg(laag.firstChild, [{ opacity:0 }, { opacity:1 }], 500); await tot(3); laag.innerHTML = ''; laag.classList.remove('donker');
     hint.textContent = 'Tik om verder te gaan';
     const VAN = 3, NEEF = 92.4, ROLT = 101.45, FOTO = 125.6, FLITS = 130.03;   // tijden uit het nummer: rustig, feest, laatste klap

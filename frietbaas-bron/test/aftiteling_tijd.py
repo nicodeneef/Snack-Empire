@@ -6,7 +6,7 @@ JS='''async()=>{window._log=[];const S=AudioBufferSourceNode.prototype.start;Aud
 async def main():
     async with async_playwright() as p:
         br=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--autoplay-policy=no-user-gesture-required']);g=await br.new_page(viewport={'width':b,'height':h});e=[];g.on('pageerror',lambda x:e.append(str(x)))
-        await g.goto('file://'+os.path.abspath(m)+'/index.html');await g.wait_for_timeout(1000);await g.evaluate(JS);await g.wait_for_timeout(1500);await g.click('.af-muz');await g.wait_for_timeout(1500);print('knop:',await g.inner_text('.af-muz'))
+        await g.goto('file://'+os.path.abspath(m)+'/index.html');await g.wait_for_timeout(1000);await g.evaluate(JS);await g.wait_for_timeout(1500);print('knop:',await g.inner_text('.af-muz'))
         await g.screenshot(path=f'/tmp/knop_{b}.png')
         if tik:
             for i in range(200):

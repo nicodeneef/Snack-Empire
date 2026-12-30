@@ -6,7 +6,7 @@
 
 1. Het verhaal van vorige maand als strip, daarna 2 terugblikvragen.
 2. Een blauwe envelop van de Belastingdienst. Wat is btw? Karin laat haar kassabon zien.
-3. Kort spel: Scan de fout. Welk btw-tarief op de bon klopt niet?
+3. Kort spel: Scan de fout. Welk btw-tarief op het schapkaartje klopt niet?
 4. Een nieuw prijsbord maken: de consumentenprijs van patat en van cola berekenen.
 5. De marktdag. De btw gaat in een blauw potje, de rest in de kas.
 6. Cees roept “BTW-VRIJ!”. Wie betaalt de btw dan?
