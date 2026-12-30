@@ -2,7 +2,7 @@
 import markdown, re, asyncio, os, sys
 from playwright.async_api import async_playwright
 H=os.path.dirname(os.path.abspath(__file__)); OUT=sys.argv[1]
-N=[('0-voor-alle-lessen','Lesbrief level 5 - Voor alle lessen'),('les-21','Lesbrief les 21 - Waar zijn mijn klanten'),('les-22','Lesbrief les 22 - Wat vraag ik voor een blikje'),('les-23','Lesbrief les 23 - Van wie is dit geld'),('les-24','Lesbrief les 24 - Wat houd ik echt over'),('les-25','Lesbrief les 25 - Checkpoint 5')]
+N=[('0-voor-alle-lessen','Lesbrief level 5 - Voor alle lessen'),('les-21','Lesbrief les 21 - Waar zijn mijn klanten'),('les-22','Lesbrief les 22 - Wat vraag ik voor een blikje'),('les-23','Lesbrief les 23 - Van wie is dit geld'),('les-24','Lesbrief les 24 - Het Frietfestival'),('les-25','Lesbrief les 25 - Checkpoint 5')]
 src=open(H+'/mk.py',encoding='utf-8').read(); css=re.search(r'css="""(.*?)"""',src,re.S).group(1)+"h2{break-after:avoid}tr,li{break-inside:avoid}"
 async def main():
     async with async_playwright() as p:

@@ -1,4 +1,4 @@
-# Les 24 · Wat houd ik echt over?
+# Les 24 · Het Frietfestival
 
 **Paragraaf 5.4** · boek blz. 162–167 · **Zet open:** Les 24 (maand 4)
 

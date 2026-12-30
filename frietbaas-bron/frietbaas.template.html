@@ -994,7 +994,7 @@ const DAYS = [
   { n:21, title:'Waar zijn mijn klanten?', par:'Paragraaf 5.1' },
   { n:22, title:'Wat vraag ik voor een blikje?', par:'Paragraaf 5.2' },
   { n:23, title:'Van wie is dit geld?', par:'Paragraaf 5.3' },
-  { n:24, title:'Wat houd ik echt over?', par:'Paragraaf 5.4' },
+  { n:24, title:'Het Frietfestival', par:'Paragraaf 5.4' },
   { n:25, title:'Checkpoint 5', par:'Heb jij level 5 begrepen?' }
 ];
 const LEVELS = [ { n:1, title:'Klant met zakgeld', van:1, tot:5, max:12 }, { n:2, title:'Sparen voor je kraam', van:6, tot:10, max:12 }, { n:3, title:'Bijbaantje bij Cees', van:11, tot:15, max:12 }, { n:4, title:'Je eigen kraam', van:16, tot:20, max:12 }, { n:5, title:'Handelen en concurreren', van:21, tot:25, max:12 } ];
@@ -5917,7 +5917,7 @@ TRAINERS.dag24 = () => {
   return { q:`${W[0]} heeft een inkoopwaarde van <b>${eur(I)}</b> en een brutowinst van <b>${eur(B)}</b>. Bereken de omzet.`, a:O, why:`Omzet = inkoopwaarde + brutowinst: ${eur(I)} + ${eur(B)} = ${eur(O)}.` };
 };
 DAY_DEFS[24] = {
-  title:'Wat houd ik echt over?',
+  title:'Het Frietfestival',
   after:'Jij bent de Frietbaas van Lekkerkerk! Nu alleen nog checkpoint 5. Dan zit het hele spel erop.',
   savePart: r => { const s = ((state.dayStart || {})[24] || {}).kas || 0; return clamp(((r.flags.kasdoel != null ? r.flags.kasdoel : r.flags.kas || 0) - s) / Math.max(1, (r.flags.goal || s + 600) - s), 0, 1); },
   steps: () => [
