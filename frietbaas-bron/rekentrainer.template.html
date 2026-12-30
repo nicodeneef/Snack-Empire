@@ -466,7 +466,7 @@ const GEN = {
       const wat = pick(['De telefoon', 'De fiets', 'De laptop', 'De bril']);
       return { q:`${wat} van ${nm} is beschadigd. De schade is ${eur(s)}. ${nm} is verzekerd, met een <b>eigen risico van ${eur(er)}</b>.<br>Wie betaalt wat?`,
         fields:[{ kind:'money', label:`${nm} betaalt`, ans:zelf, eur:true }, { kind:'money', label:'Verzekeraar betaalt', ans:verz, eur:true }],
-        uitleg:`Het eigen risico is het deel van de schade dat je zelf betaalt.<br>${laag ? `De schade (${eur(s)}) is lager dan het eigen risico (${eur(er)}). ${nm} betaalt dus alles zelf: <b>${eur(s)}</b>. De verzekeraar betaalt <b>${eur(0)}</b>.` : `${nm} betaalt <b>${eur(er)}</b>.<br>Verzekeraar: ${eur(s)} − ${eur(er)} = <b>${eur(verz)}</b>`}` };
+        uitleg:`Het eigen risico is wat je bij schade zelf betaalt.<br>${laag ? `De schade (${eur(s)}) is lager dan het eigen risico (${eur(er)}). ${nm} betaalt dus alles zelf: <b>${eur(s)}</b>. De verzekeraar betaalt <b>${eur(0)}</b>.` : `${nm} betaalt <b>${eur(er)}</b>.<br>Verzekeraar: ${eur(s)} − ${eur(er)} = <b>${eur(verz)}</b>`}` };
     }
     if (lv === 2){
       const z = rnd(5, 14) * .5, m = z - rnd(2, 3) * .5, er = pick([15, 20, 25, 30, 50]), s = er + rnd(15, 60) * 5, met = rnd(0, 1);

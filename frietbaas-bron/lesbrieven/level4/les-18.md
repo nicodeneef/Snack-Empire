@@ -1,6 +1,6 @@
 # Les 18 · Sneller snijden
 
-**Paragraaf 4.3 Kun je meer produceren?** · boek blz. 122–127 · **Zet open:** Les 18 (maand 3)
+**Paragraaf 4.3** · boek blz. 122–127 · **Zet open:** Les 18 (maand 3)
 
 ## Wat de leerlingen doen
 

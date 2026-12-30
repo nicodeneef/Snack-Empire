@@ -1,6 +1,6 @@
 # Les 19 · Winst of verlies?
 
-**Paragraaf 4.4 Hoe maak je winst?** · boek blz. 128–133 · **Zet open:** Les 19 (maand 4)
+**Paragraaf 4.4** · boek blz. 128–133 · **Zet open:** Les 19 (maand 4)
 
 ## Wat de leerlingen doen
 

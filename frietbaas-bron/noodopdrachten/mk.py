@@ -58,7 +58,7 @@ L[3] = head("Noodopdracht les 3 · Heb je dit echt nodig?", "Paragraaf 1.3 · bo
  "<p>c. Een broek kost € 35,00. Je krijgt 20% korting. Wat betaal je?</p>" + vt(3) + lines(1) + \
  "<p>d. Je spaart 50% van je zakgeld van € 7,50. Hoeveel is dat?</p>" + vt(3) + \
  op(6,"Behoeften verschillen per persoon. Waardoor komt dat hier?") + situaties(["geld","leeftijd","woonplaats","smaak"],["Een peuter wil een loopfiets. Karin wil een auto.","Milan is dol op patat. Nadja eet liever sushi.","In een bergdorp wil bijna iedereen ski’s.","Daan koopt een dure scooter. Zijn buurjongen kan alleen een fiets betalen."])
-L[4] = head("Noodopdracht les 4 · Weet wat je koopt!", "Paragraaf 1.4 · boek blz. 28–33 · alles wat je nodig hebt, staat op dit blad · rekenmachine mag") + K[4] + \
+L[4] = head("Noodopdracht les 4 · Slim kopen", "Paragraaf 1.4 · boek blz. 28–33 · alles wat je nodig hebt, staat op dit blad · rekenmachine mag") + K[4] + \
  op(1,"Welk begrip hoort bij de situatie?") + situaties(['Consumentenbond','vergelijkend warenonderzoek','deugdelijk product','garantie'],['Deskundigen testen twaalf laptops van verschillende merken.','Je rugzak gaat bij normaal gebruik al vier jaar mee.','Je tv gaat na een jaar stuk. De winkel moet hem gratis repareren.','Je wordt lid van een organisatie die opkomt voor kopers.']) + \
  op(2,"Is deze informatie betrouwbaar (B) of niet betrouwbaar (N)?") + "<p>reclame op tv …… &nbsp; een test van de Consumentenbond …… &nbsp; één review met een 10 …… &nbsp; een review door de maker zelf …… &nbsp; 230 reviews van echte kopers ……</p>" + \
  op(3,"Bekijk de tabel en beantwoord de vragen.") + """<table><tr><th>Koptelefoon</th><th>Prijs</th><th>Reviews webshop</th><th>Testcijfer Consumentenbond</th></tr>
@@ -71,10 +71,10 @@ L[4] = head("Noodopdracht les 4 · Weet wat je koopt!", "Paragraaf 1.4 · boek b
  op(7,"Consumentenbond (C) of NVWA (N)?") + "<p>is van de overheid …… &nbsp; test producten van verschillende merken …… &nbsp; kan een boete geven …… &nbsp; krijgt geld van leden …… &nbsp; controleert de Warenwet ……</p>"
 L[5] = head("Noodopdracht les 5 · Herhaling level 1", "Hoofdstuk 1 · boek blz. 10–33 · oefenen voor het checkpoint · je mag je eigen rekenmachine gebruiken") + \
  "<p><b>Het checkpoint kan vandaag niet in het spel.</b> Maak deze herhaling. Het checkpoint doe je later in het spel.</p>" + K[5] + \
- op(1,"Vul het juiste begrip in.") + """<ol type='a'><li>Alles wat je nodig hebt of graag wilt hebben: ____________________</li><li>Geld op je bankrekening waarmee je kunt betalen: ____________________</li>
-<li>Een product ruilen voor een ander product, zonder geld: ____________________</li><li>Het bedrag dat op je bankrekening staat: ____________________</li>
-<li>Zelf iets maken om in je eigen behoefte te voorzien: ____________________</li><li>Niet-tastbare producten; iemand doet iets voor jou: ____________________</li>
-<li>Een organisatie die de consument steunt: ____________________</li><li>Een product dat bij normaal gebruik een redelijke tijd meegaat: ____________________</li></ol>""" + \
+ op(1,"Vul het juiste begrip in.") + """<ol type='a'><li>Dingen die je nodig hebt, en dingen die je graag wilt: ____________________</li><li>Geld dat op je bankrekening staat: ____________________</li>
+<li>Iets ruilen voor iets anders, zonder geld: ____________________</li><li>Hoeveel geld je op je bankrekening hebt: ____________________</li>
+<li>Zelf maken wat je nodig hebt, in plaats van het te kopen: ____________________</li><li>Iemand doet iets voor je, je kunt het niet vastpakken: ____________________</li>
+<li>Een club die opkomt voor mensen die iets kopen: ____________________</li><li>Een product dat zo lang goed blijft als je mag verwachten: ____________________</li></ol>""" + \
  op(2,"Juist of onjuist? Omcirkel.") + """<table><tr><td>Een bank kan je in een appje om je pincode vragen.</td><td>juist / onjuist</td></tr><tr><td>Drinkwater is een basisbehoefte.</td><td>juist / onjuist</td></tr>
 <tr><td>Een airfryer is een verbruiksgoed.</td><td>juist / onjuist</td></tr><tr><td>Op elektronica heb je minstens twee jaar garantie.</td><td>juist / onjuist</td></tr>
 <tr><td>De NVWA controleert of eten veilig is.</td><td>juist / onjuist</td></tr></table>""" + \
@@ -108,8 +108,8 @@ A = """<div class='top'><span>Van Zakgeld tot Frietbaas · antwoorden voor de be
 <li>a. Ja: geen deugdelijk product, er is garantie, je hebt hem niet zelf kapotgemaakt. b. Nee: je hebt hem zelf kapotgemaakt, dan geldt de garantie niet.</li><li>N · C · N · C · N</li></ol>
 <h3>Les 5</h3><ol><li>a. behoeften · b. giraal geld · c. directe ruil · d. saldo · e. zelfvoorziening · f. diensten · g. Consumentenbond · h. deugdelijk product</li>
 <li>onjuist · juist · onjuist · juist · juist</li><li>a. € 3,45 · b. € 18,71 · c. 1% = € 0,3499 → 20% = € 6,998 ≈ € 7,00 · d. € 7,60 ÷ 3 ≈ € 2,53 · e. € 1,85</li>
-<li>Giraal geld, want met je pas betaal je met het geld op je bankrekening.</li><li>Een product moet bij normaal gebruik een redelijke tijd meegaan (deugdelijk) / er is minstens 2 jaar garantie, en je hebt het niet zelf kapotgemaakt. Dus repareren, omruilen of geld terug.</li></ol>"""
-names = {1:'Noodopdracht les 1 - Je eerste zakgeld',2:'Noodopdracht les 2 - Contant pinnen of ruilen',3:'Noodopdracht les 3 - Heb je dit echt nodig',4:'Noodopdracht les 4 - Weet wat je koopt',5:'Noodopdracht les 5 - Herhaling level 1'}
+<li>Giraal geld, want met je pas betaal je met het geld op je bankrekening.</li><li>Een product moet zo lang goed blijven als je mag verwachten (deugdelijk) / er is minstens 2 jaar garantie, en je hebt het niet zelf kapotgemaakt. Dus repareren, omruilen of geld terug.</li></ol>"""
+names = {1:'Noodopdracht les 1 - Je eerste zakgeld',2:'Noodopdracht les 2 - Contant pinnen of ruilen',3:'Noodopdracht les 3 - Heb je dit echt nodig',4:'Noodopdracht les 4 - Slim kopen',5:'Noodopdracht les 5 - Herhaling level 1'}
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])

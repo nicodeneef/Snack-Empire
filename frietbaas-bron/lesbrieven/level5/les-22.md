@@ -1,6 +1,6 @@
 # Les 22 · Wat vraag ik voor een blikje?
 
-**Paragraaf 5.2 Wat wordt de prijs?** · boek blz. 150–155 · **Zet open:** Les 22 (maand 2)
+**Paragraaf 5.2** · boek blz. 150–155 · **Zet open:** Les 22 (maand 2)
 
 ## Wat de leerlingen doen
 

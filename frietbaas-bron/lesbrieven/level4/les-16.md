@@ -1,6 +1,6 @@
 # Les 16 · De kraam gaat open
 
-**Paragraaf 4.1 Hoe produceren we?** · boek blz. 110–115 · **Zet open:** Les 16 (maand 1)
+**Paragraaf 4.1** · boek blz. 110–115 · **Zet open:** Les 16 (maand 1)
 
 ## Wat de leerlingen doen
 

@@ -1,6 +1,6 @@
 # Les 13 · Mag dat wel, Cees?
 
-**Paragraaf 3.3 Hoe is het werk geregeld?** · boek blz. 88–93 · **Zet open:** Les 13 (maand 3)
+**Paragraaf 3.3** · boek blz. 88–93 · **Zet open:** Les 13 (maand 3)
 
 ## Wat de leerlingen doen
 

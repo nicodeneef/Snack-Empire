@@ -1,6 +1,6 @@
 # Les 24 · Wat houd ik echt over?
 
-**Paragraaf 5.4 Wat houd je echt over?** · boek blz. 162–167 · **Zet open:** Les 24 (maand 4)
+**Paragraaf 5.4** · boek blz. 162–167 · **Zet open:** Les 24 (maand 4)
 
 ## Wat de leerlingen doen
 

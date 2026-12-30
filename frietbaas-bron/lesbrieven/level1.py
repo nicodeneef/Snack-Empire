@@ -1,8 +1,8 @@
-# Lesbrieven level 1 (alleen de twee bladen die na 23-12-2026 gewijzigd zijn): maakt pdf's van de tekst in level1/*.md (uitvoer uit het Claude Doc). Gebruik: python3 level1.py <uitvoermap>
+# Lesbrieven level 1: maakt pdf's van de tekst in level1/*.md (uitvoer uit het Claude Doc). Gebruik: python3 level1.py <uitvoermap>
 import markdown, re, asyncio, os, sys
 from playwright.async_api import async_playwright
 H=os.path.dirname(os.path.abspath(__file__)); OUT=sys.argv[1]
-N=[('0-voor-alle-lessen','Lesbrief 0 - Voor alle lessen'),('les-5','Lesbrief les 5 - Checkpoint 1')]
+N=[('0-voor-alle-lessen','Lesbrief 0 - Voor alle lessen'),('les-1','Lesbrief les 1 - Je eerste zakgeld'),('les-2','Lesbrief les 2 - Contant pinnen of ruilen'),('les-3','Lesbrief les 3 - Heb je dit echt nodig'),('les-4','Lesbrief les 4 - Slim kopen'),('les-5','Lesbrief les 5 - Checkpoint 1')]
 src=open(H+'/mk.py',encoding='utf-8').read(); css=re.search(r'css="""(.*?)"""',src,re.S).group(1)+"h2{break-after:avoid}tr,li{break-inside:avoid}"
 async def main():
     async with async_playwright() as p:

@@ -1,6 +1,6 @@
 # Les 8 · Nu kopen, later betalen?
 
-**Paragraaf 2.3 Geld te kort?** · boek blz. 54–59 · **Zet open:** Les 8 (maand 3)
+**Paragraaf 2.3** · boek blz. 54–59 · **Zet open:** Les 8 (maand 3)
 
 ## Wat de leerlingen doen
 

@@ -1,6 +1,6 @@
 # Les 11 · Je eerste baantje
 
-**Paragraaf 3.1 Hoe ga jij geld verdienen?** · boek blz. 76–81 · **Zet open:** Les 11 (maand 1)
+**Paragraaf 3.1** · boek blz. 76–81 · **Zet open:** Les 11 (maand 1)
 
 ## Wat de leerlingen doen
 

@@ -1,6 +1,6 @@
 # Les 14 · De laatste zaterdag
 
-**Paragraaf 3.4 Wat als er geen werk is?** · boek blz. 94–99 · **Zet open:** Les 14 (maand 4)
+**Paragraaf 3.4** · boek blz. 94–99 · **Zet open:** Les 14 (maand 4)
 
 ## Wat de leerlingen doen
 

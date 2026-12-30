@@ -1,6 +1,6 @@
 # Les 6 · Waar blijft je geld?
 
-**Paragraaf 2.1 Jouw inkomsten en uitgaven** · boek blz. 44–49 · **Zet open:** Les 6 (maand 1)
+**Paragraaf 2.1** · boek blz. 44–49 · **Zet open:** Les 6 (maand 1)
 
 ## Wat de leerlingen doen
 

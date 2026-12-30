@@ -1,6 +1,6 @@
 # Les 17 · Schoon of goedkoop?
 
-**Paragraaf 4.2 Wat kost productie?** · boek blz. 116–121 · **Zet open:** Les 17 (maand 2)
+**Paragraaf 4.2** · boek blz. 116–121 · **Zet open:** Les 17 (maand 2)
 
 ## Wat de leerlingen doen
 

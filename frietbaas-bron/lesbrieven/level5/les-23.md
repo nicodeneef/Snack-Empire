@@ -1,6 +1,6 @@
 # Les 23 · Van wie is dit geld?
 
-**Paragraaf 5.3 Wat betaalt de consument?** · boek blz. 156–161 · **Zet open:** Les 23 (maand 3)
+**Paragraaf 5.3** · boek blz. 156–161 · **Zet open:** Les 23 (maand 3)
 
 ## Wat de leerlingen doen
 

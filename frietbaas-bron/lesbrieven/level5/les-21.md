@@ -1,6 +1,6 @@
 # Les 21 · Waar zijn mijn klanten?
 
-**Paragraaf 5.1 Hoe verkoop je je product?** · boek blz. 144–149 · **Zet open:** Les 21 (maand 1)
+**Paragraaf 5.1** · boek blz. 144–149 · **Zet open:** Les 21 (maand 1)
 
 ## Wat de leerlingen doen
 
@@ -24,7 +24,7 @@
 
 - **De vraag** is wat mensen willen kopen. Het is dus geen vraag die je stelt. Zeg dat hardop, want het woord is verwarrend.
 - **Tekort:** de vraag is groter dan het aanbod, dus de prijs stijgt. **Overschot:** het aanbod is groter, dus de prijs daalt.
-- **Een markt is niet alleen de weekmarkt.** Alle vraag naar huizen en al het aanbod van huizen samen is de huizenmarkt.
+- **Een markt is niet alleen de weekmarkt.** Iedereen die een huis wil kopen en iedereen die er een verkoopt, samen is dat de huizenmarkt.
 - **Reclame is een onderdeel van marketing.** Ook een goede plaats, een mooie verpakking en fijne service horen bij marketing.
 - De twee keuzes uit stap 7 komen terug in een open vraag van het checkpoint.
 

@@ -31,7 +31,7 @@
 
 | Open vraag | Goed (2) | Half (1) |
 | --- | --- | --- |
-| 1 · Waarom is dit marketing? | Marketing is alles wat een bedrijf doet om meer te verkopen. Hiermee komen er meer klanten | Zegt alleen dat het reclame is of leuk is voor klanten |
+| 1 · Waarom is dit marketing? | Zo probeert een bedrijf klanten te krijgen en meer te verkopen | Zegt alleen dat het reclame is of leuk is voor klanten |
 | 2 · Waarom mag je niet het hele bedrag houden? | Er zit btw in de prijs. Die moet je betalen aan de Belastingdienst | Zegt alleen dat er btw in zit, of legt het goed uit zonder het woord btw |
 | 3 · Hoe kan Cees verlies hebben? | Lage prijs, dus een kleine brutowinst. Zijn bedrijfskosten waren hoger dan zijn brutowinst | Zegt alleen dat zijn prijs te laag was, of gebruikt maar één van de twee woorden goed |
 

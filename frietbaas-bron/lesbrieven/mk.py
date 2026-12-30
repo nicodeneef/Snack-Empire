@@ -2,7 +2,7 @@ import markdown, re, asyncio, glob
 from playwright.async_api import async_playwright
 D='/tmp/claude-tool-results/48cb7937-58ff-52d4-9fdd-f65e659b5f46/'
 files=sorted(glob.glob(D+'*.md'))
-names=['Lesbrief 0 - Voor alle lessen','Lesbrief les 1 - Je eerste zakgeld','Lesbrief les 2 - Contant pinnen of ruilen','Lesbrief les 3 - Heb je dit echt nodig','Lesbrief les 4 - Weet wat je koopt','Lesbrief les 5 - Checkpoint 1']
+names=['Lesbrief 0 - Voor alle lessen','Lesbrief les 1 - Je eerste zakgeld','Lesbrief les 2 - Contant pinnen of ruilen','Lesbrief les 3 - Heb je dit echt nodig','Lesbrief les 4 - Slim kopen','Lesbrief les 5 - Checkpoint 1']
 css="""@page{size:A4;margin:16mm 16mm 14mm}
 body{font-family:'Nunito','Segoe UI',Arial,sans-serif;font-size:11pt;color:#14301F;line-height:1.4}
 .top{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #22B45E;padding-bottom:4px;margin-bottom:10px;font-size:9pt;color:#367A47;font-weight:700}

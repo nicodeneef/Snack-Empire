@@ -1,6 +1,6 @@
 # Les 9 · Pech gehad?
 
-**Paragraaf 2.4 Voor alle zekerheid** · boek blz. 60–65 · **Zet open:** Les 9 (maand 4)
+**Paragraaf 2.4** · boek blz. 60–65 · **Zet open:** Les 9 (maand 4)
 
 ## Wat de leerlingen doen
 

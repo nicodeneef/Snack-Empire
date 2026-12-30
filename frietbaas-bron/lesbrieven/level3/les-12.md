@@ -1,6 +1,6 @@
 # Les 12 · Ieder zijn taak
 
-**Paragraaf 3.2 Wat voor baan wil jij?** · boek blz. 82–87 · **Zet open:** Les 12 (maand 2)
+**Paragraaf 3.2** · boek blz. 82–87 · **Zet open:** Les 12 (maand 2)
 
 ## Wat de leerlingen doen
 

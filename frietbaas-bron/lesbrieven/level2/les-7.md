@@ -1,6 +1,6 @@
 # Les 7 · Sparen of kopen?
 
-**Paragraaf 2.2 Met geld kun je meer** · boek blz. 50–53 · **Zet open:** Les 7 (maand 2)
+**Paragraaf 2.2** · boek blz. 50–53 · **Zet open:** Les 7 (maand 2)
 
 ## Wat de leerlingen doen
 
