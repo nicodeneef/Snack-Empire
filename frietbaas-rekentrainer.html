@@ -573,16 +573,98 @@ const TOPICS = [
   { id:'kostprijs', h:4, dag:16, name:'Kostprijs',      em:'🍟', max:3, blz:134 },
   { id:'duurzaam', h:4, dag:17, name:'Duurzaam rekenen', em:'♻️', max:3, blz:'116–121' },
   { id:'afschrijving', h:4, dag:18, name:'Afschrijving', em:'⚙️', max:3, blz:134 },
-  { id:'winst',  h:4, dag:19, name:'Omzet en winst',    em:'💰', max:3, blz:135 }
+  { id:'winst',  h:4, dag:19, name:'Omzet en winst',    em:'💰', max:3, blz:135 },
+  // hoofdstuk 5
+  { id:'korting', h:5, dag:21, name:'Korting',          em:'🏷️', max:3, blz:'144–149' },
+  { id:'opslag', h:5, dag:22, name:'Verkoopprijs',      em:'🥤', max:3, blz:168 },
+  { id:'btw',    h:5, dag:23, name:'Btw erbij',         em:'🧾', max:3, blz:168 },
+  { id:'zonder', h:5, dag:23, name:'Prijs zonder btw',  em:'✂️', max:3, blz:'168–169' },
+  { id:'netwinst', h:5, dag:24, name:'Bruto- en nettowinst', em:'👑', max:3, blz:169 }
 ];
-const HST = { 1:'blz. 34–35', 2:'blz. 60–67', 3:'blz. 88–101', 4:'blz. 110–135' };
+const HST = { 1:'blz. 34–35', 2:'blz. 60–67', 3:'blz. 88–101', 4:'blz. 110–135', 5:'blz. 144–169' };
 let openDag = new Set();
 const isOpen = x => !x.dag || openDag.has(x.dag) || !!(state && state.t[x.id] && state.t[x.id].n);
 const openTopics = () => TOPICS.filter(isOpen);
 const T = id => TOPICS.find(t => t.id === id);
 const NAMEN = ['Saadia','Tonnie','Milan','Noor','Daan','Lotte','Yusuf','Sem','Fenna','Bilal','Iris','Mats'];
 
+// btw-tarief staat altijd in de som; alleen producten uit de uitleg van les 23
+const BTW_W = [['een brood', 2, 5, 9], ['een boek', 8, 25, 9], ['een zak appels', 2, 6, 9], ['een taart', 8, 25, 9], ['een jas', 40, 120, 21], ['een oplader', 8, 30, 21], ['een voetbal', 10, 40, 21], ['een lamp', 15, 60, 21]];
 const GEN = {
+  // ---------- hoofdstuk 5 ----------
+  korting(lv){
+    const [wat, a, b] = pick([['een trui', 25, 60], ['een spijkerbroek', 40, 95], ['een game', 30, 70], ['een rugzak', 20, 65], ['een paar sneakers', 60, 140], ['een koptelefoon', 25, 120]]);
+    if (lv === 1){
+      const P = rnd(a, b), p = pick([10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70]), k = r2(P * p / 100), n = r2(P - k);
+      return { q:`Je krijgt <b>${p}% korting</b> op ${wat} van <b>${eur(P)}</b>. Hoeveel euro is de korting, en hoeveel betaal je?`,
+        fields:[{ kind:'money', label:'Korting', ans:k, eur:true }, { kind:'money', label:'Je betaalt', ans:n, eur:true }],
+        uitleg:`${vtab(p, P)}De korting is <b>${eur(k)}</b>.<br>Je betaalt: ${eur(P)} − ${eur(k)} = <b>${eur(n)}</b>` };
+    }
+    if (lv === 2){
+      const [actie, n, bet, pc, zin] = pick([['1 + 1 gratis', 2, 1, 50, 'Je krijgt er 2 en betaalt er 1.'], ['2 + 1 gratis', 3, 2, 33, 'Je krijgt er 3 en betaalt er 2.'], ['3 halen, 2 betalen', 3, 2, 33, 'Je krijgt er 3 en betaalt er 2.'], ['4 halen, 3 betalen', 4, 3, 25, 'Je krijgt er 4 en betaalt er 3.'], ['3 + 1 gratis', 4, 3, 25, 'Je krijgt er 4 en betaalt er 3.']]);
+      const [w2, st] = pick([['Een pak koekjes', rnd(12, 30) / 10], ['Een fles shampoo', rnd(25, 60) / 10], ['Een zak chips', rnd(11, 24) / 10], ['Een schrift', rnd(8, 25) / 10], ['Een doos ijsjes', rnd(25, 45) / 10]]);
+      return { q:`In de folder staat: <b>${actie}</b>. ${w2} kost <b>${eur(st)}</b>. Je neemt er <b>${n}</b>. Hoeveel betaal je samen, en hoeveel procent korting is dat? Rond het percentage af op een heel getal.`,
+        fields:[{ kind:'money', label:'Je betaalt samen', ans:r2(bet * st), eur:true }, { kind:'num', label:'Korting in %', ans:pc, tol:.51 }],
+        uitleg:`${zin} Dus je betaalt ${bet} × ${eur(st)} = <b>${eur(r2(bet * st))}</b>.<br>Van de ${n} is er 1 gratis: 100% ÷ ${n} = <b>${pc}%</b>${n === 3 ? ' (afgerond)' : ''}.` };
+    }
+    const P = pick([20, 25, 40, 50, 60, 75, 80, 120, 150]), p = pick([5, 10, 15, 20, 30, 35, 40, 45, 60].filter(x => P * x % 100 === 0)), k = P * p / 100, n = P - k;
+    return { q:`${wat.charAt(0).toUpperCase() + wat.slice(1)} kostte <b>${eur(P)}</b>. Nu betaal je <b>${eur(n)}</b>. Hoeveel euro is de korting, en hoeveel procent van de oude prijs is dat?`,
+      fields:[{ kind:'money', label:'Korting in euro', ans:k, eur:true }, { kind:'num', label:'Korting in %', ans:p, tol:.01 }],
+      uitleg:`Korting: ${eur(P)} − ${eur(n)} = <b>${eur(k)}</b><br>De oude prijs is 100%.${vtabEen(k, P)}Of in één keer: ${numNL(k)} ÷ ${P} × 100 = <b>${p}%</b>` };
+  },
+  opslag(lv){
+    const [wat, a, b] = pick([['een voetbal', 20, 90], ['een beker', 10, 40], ['een rugzak', 60, 180], ['een spelletje', 40, 120], ['een lamp', 50, 200], ['een pet', 20, 60]]), p = pick([60, 65, 70, 75, 80, 85, 90, 95]);
+    if (lv < 3){
+      const I = lv === 1 ? r2(rnd(a, b) * .2) : rnd(a * 20, b * 20) / 100, o = r2(I * p / 100), v = r2(I + o);
+      return { q:`Een winkel koopt ${wat} in voor <b>${eur(I)}</b>. De brutowinstopslag is <b>${p}%</b>. Bereken de brutowinstopslag in euro en de verkoopprijs.${lv === 2 ? ' Rond af op hele centen.' : ''}`,
+        fields:[{ kind:'money', label:'Brutowinstopslag', ans:o, tol:.006, eur:true }, { kind:'money', label:'Verkoopprijs', ans:v, tol:.006, eur:true }],
+        uitleg:`${vtab(p, I)}Brutowinstopslag: <b>${eur(o)}</b><br>Verkoopprijs = inkoopprijs + brutowinstopslag<br>${eur(I)} + ${eur(o)} = <b>${eur(v)}</b>` };
+    }
+    const st = rnd(4, 40), k = pick([5, 10, 15, 20, 25]), I = r2(st * (100 - k) / 100), o = r2(I * p / 100), v = r2(I + o);
+    return { q:`Bij de groothandel kost ${wat} <b>${eur(st)}</b>. Een winkel koopt er veel in en krijgt <b>${k}% korting</b>. De brutowinstopslag is <b>${p}%</b>. Bereken stap voor stap de verkoopprijs. Rond af op hele centen.`,
+      fields:[{ kind:'money', label:'Inkoopprijs met korting', ans:I, eur:true }, { kind:'money', label:'Brutowinstopslag', ans:o, tol:.006, eur:true }, { kind:'money', label:'Verkoopprijs', ans:v, tol:.006, eur:true }],
+      uitleg:`Korting: ${k}% van ${eur(st)} = ${eur(r2(st - I))}. Inkoopprijs: ${eur(st)} − ${eur(r2(st - I))} = <b>${eur(I)}</b><br>Brutowinstopslag: ${p}% van ${eur(I)} = <b>${eur(o)}</b><br>Verkoopprijs: ${eur(I)} + ${eur(o)} = <b>${eur(v)}</b>` };
+  },
+  btw(lv){
+    const [wat, a, b, t] = pick(BTW_W), V = lv === 1 ? rnd(a, b) : rnd(a * 20, b * 20) / 20, B = r2(V * t / 100), C = r2(V + B);
+    if (lv < 3) return { q:`De verkoopprijs (zonder btw) van ${wat} is <b>${eur(V)}</b>. De btw is <b>${t}%</b>. Bereken de btw in euro en de consumentenprijs (met btw).${lv === 2 ? ' Rond af op hele centen.' : ''}`,
+      fields:[{ kind:'money', label:'Btw', ans:B, tol:.006, eur:true }, { kind:'money', label:'Consumentenprijs', ans:C, tol:.006, eur:true }],
+      uitleg:`${vtab(t, V)}Btw: <b>${eur(B)}</b><br>Consumentenprijs = verkoopprijs + btw<br>${eur(V)} + ${eur(B)} = <b>${eur(C)}</b>` };
+    const p = pick([50, 60, 75, 80, 100]), I = rnd(a, b), o = r2(I * p / 100), v = r2(I + o), bt = r2(v * t / 100), c = r2(v + bt);
+    return { q:`Een winkel koopt ${wat} in voor <b>${eur(I)}</b>. De brutowinstopslag is <b>${p}%</b>. De btw is <b>${t}%</b>. Bereken stap voor stap de consumentenprijs. Rond af op hele centen.`,
+      fields:[{ kind:'money', label:'Verkoopprijs (zonder btw)', ans:v, eur:true }, { kind:'money', label:'Btw', ans:bt, tol:.006, eur:true }, { kind:'money', label:'Consumentenprijs (met btw)', ans:c, tol:.006, eur:true }],
+      uitleg:`Brutowinstopslag: ${p}% van ${eur(I)} = ${eur(o)}<br>Verkoopprijs: ${eur(I)} + ${eur(o)} = <b>${eur(v)}</b><br>Btw: ${t}% van ${eur(v)} = <b>${eur(bt)}</b><br>Consumentenprijs: ${eur(v)} + ${eur(bt)} = <b>${eur(c)}</b>` };
+  },
+  zonder(lv){
+    const [wat, a, b, t] = pick(BTW_W), m = 100 + t, tab = (C, hide) => vteken(C, [{ pct:m, v:C }, { pct:1, v:C / m, op:`÷ ${m}` }, { pct:100, v:C / m * 100, op:'× 100' }], hide);
+    const V0 = lv < 3 ? rnd(a, b) : rnd(a * 20, b * 20) / 20, C = r2(V0 * m / 100), V = r2(C / m * 100), B = r2(C - V);
+    if (lv === 1) return { q:`De consumentenprijs van ${wat} is <b>${eur(C)}</b>, inclusief (met) <b>${t}% btw</b>. Hoeveel is de prijs zonder btw? Vul de tabel in.${tab(C, [1, 2])}`,
+      fields:[{ kind:'num', label:'1% =', ans:Math.round(C / m * 10000) / 10000, tol:.0006, eur:true }, { kind:'money', label:'100% = zonder btw', ans:V, tol:.006, eur:true }],
+      uitleg:`Zonder btw is 100%. Met ${t}% btw is dat ${m}%.${tab(C)}De prijs zonder btw is <b>${eur(V)}</b>.` };
+    if (lv === 2) return { q:`De consumentenprijs van ${wat} is <b>${eur(C)}</b>, inclusief (met) <b>${t}% btw</b>. Bereken de prijs zonder btw.`,
+      fields:[{ kind:'money', label:'Prijs zonder btw', ans:V, tol:.006, eur:true }],
+      uitleg:`Zonder btw is 100%. Met ${t}% btw is dat ${m}%.${tab(C)}Of in één keer: ${eur(C)} ÷ ${m} × 100 = <b>${eur(V)}</b>` };
+    return { q:`De consumentenprijs van ${wat} is <b>${eur(C)}</b>, inclusief (met) <b>${t}% btw</b>. Bereken de prijs zonder btw. Hoeveel euro btw betaalt de klant? Rond af op hele centen.`,
+      fields:[{ kind:'money', label:'Prijs zonder btw', ans:V, tol:.006, eur:true }, { kind:'money', label:'Btw', ans:B, tol:.006, eur:true }],
+      uitleg:`Met btw is ${m}%.${tab(C)}Zonder btw: ${eur(C)} ÷ ${m} × 100 = <b>${eur(V)}</b><br>Btw: ${eur(C)} − ${eur(V)} = <b>${eur(B)}</b>` };
+  },
+  netwinst(lv){
+    const wie = pick(['Een kledingwinkel', 'Een boekwinkel', 'Een speelgoedwinkel', 'Een sportwinkel', 'Een bloemenwinkel', 'Een fietsenwinkel']);
+    if (lv < 3){
+      const O = rnd(30, 180) * 50, I = Math.round(O * rnd(35, 60) / 1000) * 10, B = O - I, K = Math.round(B * rnd(40, 85) / 1000) * 10, N = B - K;
+      if (lv === 1) return { q:`${wie} heeft een omzet van <b>${eur(O)}</b>. De inkoopwaarde is <b>${eur(I)}</b>. Bereken de brutowinst.`,
+        fields:[{ kind:'money', label:'Brutowinst', ans:B, eur:true }],
+        uitleg:`Brutowinst = omzet − inkoopwaarde<br>${eur(O)} − ${eur(I)} = <b>${eur(B)}</b>` };
+      return { q:`${wie} heeft een omzet van <b>${eur(O)}</b>. De inkoopwaarde is <b>${eur(I)}</b> en de bedrijfskosten zijn <b>${eur(K)}</b>. Bereken de brutowinst en de nettowinst.`,
+        fields:[{ kind:'money', label:'Brutowinst', ans:B, eur:true }, { kind:'money', label:'Nettowinst', ans:N, eur:true }],
+        uitleg:`Brutowinst = omzet − inkoopwaarde<br>${eur(O)} − ${eur(I)} = <b>${eur(B)}</b><br>Nettowinst = brutowinst − bedrijfskosten<br>${eur(B)} − ${eur(K)} = <b>${eur(N)}</b>` };
+    }
+    const [w3, wat, i1, i2] = pick([['Een fietsenwinkel', 'fietsen', 180, 320], ['Een schoenenwinkel', 'paar schoenen', 25, 60], ['Een speelgoedwinkel', 'puzzels', 6, 14], ['Een sportwinkel', 'ballen', 8, 20], ['Een kledingwinkel', 'jassen', 30, 80]]);
+    const n = rnd(3, 16) * 10, i = rnd(i1, i2), v = Math.round(i * rnd(160, 195) / 100), O = n * v, I = n * i, B = O - I, K = Math.round(B * rnd(40, 85) / 1000) * 10, N = B - K;
+    return { q:`${w3} koopt <b>${n} ${wat}</b> in voor <b>${eur(i)}</b> per stuk. Ze worden allemaal verkocht, voor <b>${eur(v)}</b> per stuk (zonder btw). De bedrijfskosten zijn <b>${eur(K)}</b>. Vul het overzicht in.`.replace(`<b>${n} paar schoenen</b> in voor <b>${eur(i)}</b> per stuk`, `<b>${n} paar schoenen</b> in voor <b>${eur(i)}</b> per paar`).replace(`<b>${eur(v)}</b> per stuk`, `<b>${eur(v)}</b> per ${wat === 'paar schoenen' ? 'paar' : 'stuk'}`),
+      fields:[{ kind:'money', label:'Omzet', ans:O, eur:true }, { kind:'money', label:'Inkoopwaarde', ans:I, eur:true }, { kind:'money', label:'Brutowinst', ans:B, eur:true }, { kind:'money', label:'Nettowinst', ans:N, eur:true }],
+      uitleg:`Omzet: ${n} × ${eur(v)} = <b>${eur(O)}</b><br>Inkoopwaarde: ${n} × ${eur(i)} = <b>${eur(I)}</b><br>Brutowinst: ${eur(O)} − ${eur(I)} = <b>${eur(B)}</b><br>Nettowinst: ${eur(B)} − ${eur(K)} = <b>${eur(N)}</b>` };
+  },
   noteren(lv){
     if (lv === 1){
       const kind = rnd(1, 5);
@@ -1089,8 +1171,8 @@ function home(){
 
 // ===================== OEFENEN =====================
 let cur = null;
-function practice(mode){
-  const id = mode === 'mix' ? pick(openTopics()).id : mode;
+function practice(mode, zelfde){
+  const id = zelfde ? zelfde : mode === 'mix' ? pick(openTopics()).id : mode;
   const t = state.t[id], q = GEN[id](t.lv);
   cur = { mode, id, q, done:false, mcSel:null };
   window.scrollTo(0, 0);
@@ -1104,7 +1186,7 @@ function practice(mode){
     <div id="flds">${q.fields.map((f, i) => f.kind === 'mc'
       ? `${f.label ? `<div style="font-weight:800;margin-top:10px">${esc(f.label)}</div>` : ''}<div class="mcopts">${f.opts.map((o, j) => `<button class="opt" data-mc="${j}">${esc(o)}</button>`).join('')}</div>`
       : `<div class="fld"><label for="f${i}">${esc(f.label)}</label><input id="f${i}" type="text" inputmode="decimal" autocomplete="off" placeholder="${f.eur ? '€ …' : f.pct ? '… %' : '…'}">${f.eur && f.kind === 'fmt' ? `<button class="eurbtn" data-eur="${i}" type="button" aria-label="Euroteken invoegen">€</button>` : ''}<span id="r${i}"></span></div>`).join('')}</div>
-    <div class="row"><button class="btn" id="chk">Controleer</button><button class="btn ghost small" id="home">Terug naar overzicht</button></div>
+    <div class="row"><button class="btn" id="chk">Controleer</button><button class="btn ghost small" id="home">Terug naar overzicht</button>${t.lv > 1 ? '<button class="btn ghost small" id="lager">⬇️ Makkelijkere sommen</button>' : ''}</div>
     <div id="fb"></div>
     <p class="reken-note" style="margin-top:12px">📖 Op bladzijde ${top.blz} van je boek kun je hier meer over lezen.</p>
   </div>`;
@@ -1113,6 +1195,7 @@ function practice(mode){
   app().querySelectorAll('.fld input').forEach((inp, i, all) => inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ if (i < all.length - 1) all[i + 1].focus(); else check(); } }));
   $('chk').onclick = () => cur.done ? practice(cur.mode) : check();
   $('home').onclick = () => { saveNow(); home(); };
+  if ($('lager')) $('lager').onclick = () => { t.lv = Math.max(1, t.lv - 1); t.s = 0; saveSoon(); practice(mode, id); }; // een stap terug; groen blijft groen
   const first = app().querySelector('.fld input'); if (first && !matchMedia('(max-width:560px)').matches) first.focus();
 }
 function check(){
