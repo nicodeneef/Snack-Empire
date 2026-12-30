@@ -989,7 +989,7 @@ const DAYS = [
   { n:22, title:'Wat vraag ik voor een blikje?', par:'5.2 Wat wordt de prijs?' },
   { n:23, title:'Van wie is dit geld?', par:'5.3 Wat betaalt de consument?' },
   { n:24, title:'Wat houd ik echt over?', par:'5.4 Wat houd je echt over?' },
-  { n:25, title:'Checkpoint 5', par:'Heb jij level 5 begrepen?', soon:true }
+  { n:25, title:'Checkpoint 5', par:'Heb jij level 5 begrepen?' }
 ];
 const LEVELS = [ { n:1, title:'Klant met zakgeld', van:1, tot:5, max:12 }, { n:2, title:'Sparen voor je kraam', van:6, tot:10, max:12 }, { n:3, title:'Bijbaantje bij Cees', van:11, tot:15, max:12 }, { n:4, title:'Je eigen kraam', van:16, tot:20, max:12 }, { n:5, title:'Handelen en concurreren', van:21, tot:25, max:12 } ];
 const lvDagen = lv => [1, 2, 3, 4].map(k => k + 5 * (lv - 1));
@@ -1055,7 +1055,7 @@ async function openMenu(){
     ${L.n === 2 && state.duel ? `<div class="sub" style="margin-bottom:6px">⚔️ Duel: ${esc(first)} ${duelStand().ik} – Cees ${duelStand().cees}</div>` : ''}
     ${L.n === 3 && state.wvm ? `<div class="sub" style="margin-bottom:6px">🖼️ Werknemer van de maand: ${Object.values(state.wvm).filter(p => p >= 60).length} keer</div>` : ''}
     ${L.n === 4 && state.bordjes ? `<div class="sub" style="margin-bottom:6px">🪧 Bordjes van opa Willem: ${Object.values(state.bordjes).filter(p => p >= 60).length} van 4</div>` : ''}
-    ${L.n === 5 && state.frietjes ? `<div class="sub" style="margin-bottom:6px">🍟 Gouden frietjes: ${frietAantal()} van 4</div>` : ''}${L.n === 5 && (state.days[24] || {}).done ? '<div class="row" style="margin:0 0 10px"><button class="btn small" id="dipBtn">🏅 Mijn Frietbaas-diploma</button></div>' : ''}
+    ${L.n === 5 && state.frietjes ? `<div class="sub" style="margin-bottom:6px">🍟 Gouden frietjes: ${frietAantal()} van 4</div>` : ''}${L.n === 5 && ((state.days[24] || {}).done || (state.days[25] || {}).done) ? `<div class="row" style="margin:0 0 10px">${(state.days[24] || {}).done ? '<button class="btn small" id="dipBtn">🏅 Mijn Frietbaas-diploma</button>' : ''}${(state.days[25] || {}).done ? '<button class="btn small ghost" id="aftBtn">🎬 Aftiteling</button>' : ''}</div>` : ''}
     <div class="days">${DAYS.map((d, i) => { if (d.n < L.van || d.n > L.tot) return '';
       const st = state.days[d.n]; const ok = opens[i] && built[d.n];
       const cls = ['day', d.n % 5 === 0 ? 'cp' : '', st && st.done ? 'done' : '', d.soon ? 'soon' : '', nextDay && nextDay.n === d.n ? 'next' : ''].join(' ');
@@ -1070,6 +1070,7 @@ async function openMenu(){
   if ($('tkOpen')) $('tkOpen').onclick = () => terugLijst();
   if ($('avEdit')) $('avEdit').onclick = () => { run = null; scene.show(false); notes.show(false); chooseAvatar(); };
   if ($('dipBtn')) $('dipBtn').onclick = () => { run = null; scene.show(false); notes.show(false); diploma(openMenu); };
+  if ($('aftBtn')) $('aftBtn').onclick = () => aftiteling();
   if ($('studyBtn')) $('studyBtn').onclick = () => { study = null; openStudy('lijst', 1); };
   [2, 3, 4, 5].forEach(n => { if ($('studyBtn' + n)) $('studyBtn' + n).onclick = () => { study = null; openStudy('lijst', n); }; });
   app().querySelectorAll('.day').forEach(b => b.onclick = () => startDay(+b.dataset.day));
@@ -6099,7 +6100,7 @@ function studyCards(){
   };
   show();
 }
-const maskKaal = c => c.word === 'Consumeren' ? c.def.replace(/consum\w+/gi, '…') : c.def; // 'consumeert' en 'consument' verklappen het begrip
+const maskKaal = c => c.word === 'Consumeren' ? c.def.replace(/consum\w+/gi, '…') : c.word === 'Reclame' ? c.def.replace('Met reclame', 'Hiermee') : c.def; // 'consumeert' en 'consument' verklappen het begrip
 function maskDef(c){ return esc(maskKaal(c)).replace(new RegExp(c.word.split(' ')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '…'); }
 function studyGame(){
   const pool = study.items.filter(x => x.type === 'begrip');
@@ -6160,7 +6161,7 @@ function studyTest(){
     else if (t === 1) kennis.push({ q:`Wat betekent <b>${esc(c.word)}</b>?`, opts: shuffle([c, ...others]).map(maskKaal), a: maskKaal(c) });
     else { const ok = Math.random() < .5, d = ok ? c.def : others[0].def; kennis.push({ q:`Juist of onjuist?<br><b>${esc(c.word)}</b>: ${esc(d)}`, opts:['Juist','Onjuist'], a: ok ? 'Juist' : 'Onjuist', why: ok ? '' : `${esc(c.word)}: ${esc(c.def)}` }); }
   });
-  const reken = []; let tries = 0; while (reken.length < 3 && tries < 200){ tries++; const g = studyGen(); if (!g.opts && g.unit !== '%') reken.push(g); }
+  const reken = []; let tries = 0; while (reken.length < 3 && tries < 200){ tries++; const g = studyGen(), terug = x => /prijs zonder btw\?/.test(x.q); if (!g.opts && g.unit !== '%' && !(terug(g) && reken.some(terug))) reken.push(g); } // hooguit één keer terugrekenen met btw
   const qs = [...kennis.map(q => ({ ...q, deel:1 })), ...reken.map(q => ({ ...q, deel:2 }))];
   const DEEL = { 1:'Deel 1 · Kennis', 2:'Deel 2 · Rekenen' };
   let i = 0; const sc = { 1:0, 2:0 };
@@ -6217,7 +6218,7 @@ function studyTest(){
   $('go').onclick = ask;
 }
 // ===================== CHECKPOINT 1 =====================
-const CP_GAME = { 1:'klas2_cp1', 2:'klas2_cp2', 3:'klas2_cp3', 4:'klas2_cp4' };
+const CP_GAME = { 1:'klas2_cp1', 2:'klas2_cp2', 3:'klas2_cp3', 4:'klas2_cp4', 5:'klas2_cp5' };
 const cpKennis = bank => shuffle(bank.map(v => v[rnd(0, v.length - 1)])).map((q, i) => ({ ...q, id:'k' + (i + 1), o: q.t === 'mc' ? shuffle(q.o) : q.o, items: q.items ? shuffle(q.items) : undefined }));
 const CP1_KENNIS = [
   [ { t:'mc', q:'Wat zijn behoeften?', o:['Alles wat je nodig hebt of graag wilt hebben','Alleen eten, drinken, kleding en een huis om in te wonen','Het geld dat je elke week van je ouders krijgt','Alle spullen die je in een winkel kunt kopen'], a:'Alles wat je nodig hebt of graag wilt hebben' },
@@ -6385,7 +6386,7 @@ function cpBuild2(){
 }
 // ===================== CHECKPOINT 3 =====================
 // graf = [soort, gegevens]: alleen de getallen worden bewaard, de tekening wordt steeds opnieuw gemaakt
-const cpGraf = q => !q.graf ? '' : q.graf[0] === 'cirkel' ? cirkelBlok(q.graf[1]) : q.graf[0] === 'lijn' ? lijnBlok(q.graf[1]) : q.graf[0] === 'kolom' ? kolomHtml(q.graf[1], { prijs:true }) : `<div class="grafk"><b>${q.graf[1].titel}</b>${staafSvg(q.graf[1], q.graf[1].data.map(d => d[1]), false)}</div>`;
+const cpGraf = q => !q.graf ? '' : q.graf[0] === 'cirkel' ? cirkelBlok(q.graf[1]) : q.graf[0] === 'lijn' ? lijnBlok(q.graf[1]) : q.graf[0] === 'terug' ? gtab([{ a:`${100 + q.graf[1][1]}%`, b:eur(q.graf[1][0]) }, { a:'1%', b:'?', op:'' }, { a:'100%', b:'?', op:'' }], '%') : q.graf[0] === 'kolom' ? kolomHtml(q.graf[1], { prijs:true }) : `<div class="grafk"><b>${q.graf[1].titel}</b>${staafSvg(q.graf[1], q.graf[1].data.map(d => d[1]), false)}</div>`;
 const CP3_KENNIS = [
   // vacature
   [ { t:'mc', q:'Op het raam van een bakker hangt een briefje: "Wij zoeken een hulp voor de zaterdag." Wat is dit?', o:['Een vacature','Een arbeidsovereenkomst','Een loonstrook','Een cao'], a:'Een vacature' },
@@ -6559,8 +6560,93 @@ function cpBuild4(){
   r.push({ id:'r5', t:'num', q:`${p4 ? `Vandaag is je omzet <b>${eur(O)}</b>, net als op je beste marktdag in maand 4.` : `De omzet van een marktdag is <b>${eur(O)}</b>.`} De kosten zijn <b>${eur(r2(winst ? O - v : O + v))}</b>. Hoe groot is ${winst ? 'de <b>winst</b>' : 'het <b>verlies</b>'}?`, a:v });
   return { qs:{ kennis:cpKennis(CP4_KENNIS), reken:r }, open:CP4_OPEN.map(o => ({ id:o.id, q:o.q(f) })), ans:{}, part:0, i:0 };
 }
-const CP_OPEN = { 1:CP1_OPEN, 2:CP2_OPEN, 3:CP3_OPEN, 4:CP4_OPEN };
-const CP_BUILD = { 1:cpBuild, 2:cpBuild2, 3:cpBuild3, 4:cpBuild4 };
+// ===================== CHECKPOINT 5 =====================
+// Korte antwoorden: geen vier lange zinnen die op elkaar lijken. Btw-tarieven alleen vragen over producten uit de uitleg van les 23.
+const CP5_KENNIS = [
+  // vraag
+  [ { t:'mc', q:'Een bakker maakt zijn broodjes goedkoper. Wat gebeurt er met de <b>vraag</b> naar die broodjes?', o:['De vraag stijgt','De vraag daalt','De vraag blijft gelijk'], a:'De vraag stijgt' },
+    { t:'mc', q:'In een dorp raken veel mensen hun baan kwijt. Zij hebben minder geld. Wat gebeurt er met de <b>vraag</b> naar nieuwe scooters?', o:['De vraag daalt','De vraag stijgt','De vraag blijft gelijk'], a:'De vraag daalt' } ],
+  // aanbod
+  [ { t:'mc', q:'Een winkel heeft 200 schriften te koop. Hoe heet dat?', o:['Aanbod','Vraag','Omzet','Reclame'], a:'Aanbod' },
+    { t:'sort', q:'Vraag of aanbod?', left:'Vraag', right:'Aanbod', items:[['Sem wil een telefoon kopen','l'],['Een kraam heeft 50 bossen bloemen te koop','r'],['Lina zoekt een tweedehands fiets','l'],['Een boer verkoopt appels','r']] } ],
+  // markt, tekort en overschot
+  [ { t:'mc', q:'Er zijn weinig aardbeien, maar heel veel mensen willen ze kopen. Wat gebeurt er met de prijs van aardbeien?', o:['De prijs stijgt','De prijs daalt','De prijs blijft gelijk'], a:'De prijs stijgt' },
+    { t:'mc', q:'Er zijn heel veel komkommers, maar weinig mensen willen ze kopen. Hoe heet dat?', o:['Een overschot','Een tekort','Een korting','Een verlies'], a:'Een overschot' },
+    { t:'mc', q:'Alle vraag naar huizen en al het aanbod van huizen samen. Hoe heet dat?', o:['De huizenmarkt','De detaillist','Het assortiment','De marketing'], a:'De huizenmarkt' } ],
+  // sociale en commerciële invloed
+  [ { t:'sort', q:'Sociale invloed of commerciële invloed?', left:'Sociaal', right:'Commercieel', items:[['Je beste vriend raadt je een film aan','l'],['Je ziet een reclamespotje op tv','r'],['Je wilt dezelfde schoenen als je zus','l'],['Een webshop mailt je een aanbieding','r']] },
+    { t:'mc', q:'Je koopt een pet omdat al je vrienden er een hebben. Welke invloed is dat?', o:['Sociale invloed','Commerciële invloed'], a:'Sociale invloed' },
+    { t:'mc', q:'Je koopt chips omdat je er een spotje van zag op tv. Welke invloed is dat?', o:['Commerciële invloed','Sociale invloed'], a:'Commerciële invloed' } ],
+  // manieren van marketing, reclame
+  [ { t:'mc', q:'Een sportwinkel hangt posters op om aandacht te krijgen voor nieuwe voetbalschoenen. Hoe heet dat?', o:['Reclame','Btw','Inkoopwaarde','Aanbod'], a:'Reclame' },
+    { t:'mc', q:'Een broodjeszaak verhuist naar het station, want daar lopen veel mensen langs. Waar let de zaak op?', o:['De plaats','De verpakking','De service','De prijs'], a:'De plaats' },
+    { t:'mc', q:'Een fietsenwinkel pompt gratis de banden van zijn klanten op. Waar is dat een voorbeeld van?', o:['Service','Verpakking','Plaats','Prijs'], a:'Service' } ],
+  // groothandel en detaillist
+  [ { t:'sort', q:'Groothandel of detaillist?', left:'Groothandel', right:'Detaillist', items:[['Verkoopt 500 dozen chips aan supermarkten','l'],['Verkoopt één zak chips aan Sem','r'],['Verkoopt 300 jassen aan kledingwinkels','l'],['Verkoopt één jas aan jouw moeder','r']] },
+    { t:'mc', q:'Mila heeft een schoenenwinkel. Zij verkoopt schoenen aan consumenten. Wat is Mila?', o:['Een detaillist','Een groothandelaar','Een fabrikant','Een consument'], a:'Een detaillist' } ],
+  // inkoopprijs en verkoopprijs
+  [ { t:'mc', q:'Een winkelier betaalt € 6,00 voor een bal. Hij wil hem verkopen voor € 10,00 (zonder btw). Wat is de <b>inkoopprijs</b>?', o:['€ 6,00','€ 10,00','€ 4,00','€ 16,00'], a:'€ 6,00' },
+    { t:'mc', q:'Een winkelier betaalt € 5,00 voor een tas. Hij wil hem verkopen voor € 12,00 (zonder btw). Wat is de <b>verkoopprijs</b>?', o:['€ 12,00','€ 5,00','€ 7,00','€ 17,00'], a:'€ 12,00' } ],
+  // brutowinstopslag
+  [ { t:'mc', q:'Een winkel koopt een pet in voor € 8,00. De winkelier telt er € 6,00 bij op. Dat wordt de verkoopprijs. Hoe heet die € 6,00?', o:['Brutowinstopslag','Btw','Inkoopprijs','Omzet'], a:'Brutowinstopslag' },
+    { t:'mc', q:'De inkoopprijs van een lamp is € 9,00. De verkoopprijs (zonder btw) is € 15,00. Hoeveel is de <b>brutowinstopslag</b>?', o:['€ 6,00','€ 9,00','€ 15,00','€ 24,00'], a:'€ 6,00' } ],
+  // concurrenten
+  [ { t:'mc', q:'Wie is een <b>concurrent</b> van een pizzeria in Lekkerkerk?', o:['Een andere pizzeria in Lekkerkerk','De kok van de pizzeria','Een klant van de pizzeria','Een kapper in Lekkerkerk'], a:'Een andere pizzeria in Lekkerkerk' },
+    { t:'tf', q:'Twee snackbars mogen samen afspreken dat ze allebei een hoge prijs vragen.', a:'Onjuist' } ],
+  // fysieke winkel en webshop
+  [ { t:'sort', q:'Fysieke winkel of webshop?', left:'Fysieke winkel', right:'Webshop', items:[['Je past de schoenen meteen','l'],['Een bezorger brengt je pakje thuis','r'],['Je rekent af bij de kassa','l'],['Je bestelt thuis op de bank','r']] },
+    { t:'mc', q:'Welke kosten heeft een kledingwinkel in de winkelstraat <b>wel</b>, en een webshop niet?', o:['Huur in de winkelstraat','Inkoop van kleding','Bezorgen bij klanten thuis'], a:'Huur in de winkelstraat' } ],
+  // btw-tarieven
+  [ { t:'sort', q:'9% btw of 21% btw?', left:'9%', right:'21%', items:[['Melk','l'],['Een spijkerbroek','r'],['Een stripboek','l'],['Een telefoon','r']] },
+    { t:'sort', q:'9% btw of 21% btw?', left:'9%', right:'21%', items:[['Appels','l'],['Shampoo','r'],['Medicijnen','l'],['Een voetbal','r']] } ],
+  // consumentenprijs, inclusief en exclusief
+  [ { t:'mc', q:'Een trui kost € 20,00 zonder btw. Met btw betaalt de klant € 24,20. Hoe heet die € 24,20?', o:['Consumentenprijs','Inkoopprijs','Brutowinstopslag','Nettowinst'], a:'Consumentenprijs' },
+    { t:'mc', q:'Op een prijskaartje staat: "Prijs is inclusief btw." Wat betekent dat?', o:['De btw zit al in de prijs','De btw komt er nog bij','Je betaalt geen btw'], a:'De btw zit al in de prijs' } ],
+  // inkoopwaarde
+  [ { t:'mc', q:'Een viswinkel koopt 40 vissen in. Elke vis kost € 3,00. Wat is de <b>inkoopwaarde</b>?', o:['€ 120,00','€ 3,00','€ 43,00','€ 40,00'], a:'€ 120,00' },
+    { t:'mc', q:'Een winkel koopt 50 sjaals in, voor € 8,00 per stuk. Samen kost dat € 400,00. Hoe heet die € 400,00?', o:['Inkoopwaarde','Inkoopprijs','Omzet','Nettowinst'], a:'Inkoopwaarde' } ],
+  // bedrijfskosten en privé
+  [ { t:'sort', q:'Joris heeft een bakkerij. Zijn dit bedrijfskosten, of is het privé?', left:'Bedrijfskosten', right:'Privé', items:[['Loon van de verkoopster','l'],['Zijn eigen vakantie','r'],['Stroom voor de oven','l'],['Een cadeau voor zijn dochter','r']] },
+    { t:'mc', q:'Welke uitgave hoort <b>niet</b> bij de bedrijfskosten van een kapsalon?', o:['De vakantie van de eigenaar','De huur van de kapsalon','Het loon van de kapper','De stroom voor de föhns'], a:'De vakantie van de eigenaar' } ],
+  // brutowinst en nettowinst
+  [ { t:'mc', q:'Wat komt er op de puntjes?<br>Omzet − inkoopwaarde = …', o:['Brutowinst','Nettowinst','Btw','Afzet'], a:'Brutowinst' },
+    { t:'mc', q:'Wat komt er op de puntjes?<br>Brutowinst − bedrijfskosten = …', o:['Nettowinst','Omzet','Inkoopwaarde','Consumentenprijs'], a:'Nettowinst' } ]
+];
+const CP5_OPEN = [
+  { id:'o1', q: f => { const m = f.d21 ? mktLijst(f.d21) : [], k = m.length === 2 ? m.map(x => `<b>${MKT[x][1].charAt(0).toLowerCase() + MKT[x][1].slice(1)}</b>`) : null; return `${k ? `In maart koos jij voor jouw kraam: ${k[0]} en ${k[1]}.` : 'Een kraam hangt <b>posters</b> op en laat klanten <b>gratis proeven</b>.'} Leg uit waarom dat <b>marketing</b> is.`; },
+    goed:'Marketing is alles wat een bedrijf doet om meer te verkopen. Hiermee komen er meer klanten naar de kraam, dus verkoop je meer.',
+    half:'Zegt alleen dat het reclame is, of dat het leuk is voor klanten. Legt niet uit dat het bedoeld is om meer te verkopen.' },
+  { id:'o2', q: f => `Een klant betaalt bij ${f.d23 ? 'jou' : 'jouw kraam'} <b>${eur(consP({ flags:f.d23 || {} }))}</b> voor een bakje patat. Leg uit waarom je niet het hele bedrag mag houden. Gebruik het woord <b>btw</b>.`,
+    goed:'In de prijs zit btw. Die btw is voor de overheid. Je moet de btw betalen aan de Belastingdienst.',
+    half:'Zegt dat er btw in de prijs zit, maar legt niet uit dat je die moet doorgeven aan de Belastingdienst (de overheid). Of legt het goed uit zonder het woord btw. Alleen kosten noemen, zoals loon of inkoop, is 0 punten.' },
+  { id:'o3', q: f => (f.d24 ? 'Cees verkocht in juni de meeste patat, maar toch had hij <b>verlies</b>.' : 'Cees vroeg heel weinig geld voor zijn patat. Hij verkocht de meeste bakjes van iedereen, maar toch had hij <b>verlies</b>.') + ' Leg uit hoe dat kan. Gebruik de woorden <b>brutowinst</b> en <b>bedrijfskosten</b>.',
+    goed:'De prijs van Cees was heel laag. Daardoor hield hij per bakje weinig over en was zijn brutowinst klein. Zijn bedrijfskosten waren hoger dan zijn brutowinst, en dat is verlies.',
+    half:'Zegt alleen dat zijn prijs te laag was of dat hij te veel kosten had, of gebruikt maar één van de twee woorden goed.' }
+];
+function cpBuild5(){
+  const fl = n => { const d = state.days[n]; return d && d.done && d.flags ? d.flags : null; }, f = { d21:fl(21), d22:fl(22), d23:fl(23), d24:fl(24) }, r = [], kies = a => a[rnd(0, a.length - 1)];
+  // verkoopprijs met je eigen brutowinstopslag uit april
+  const ow = f.d22 && COLA[f.d22.opslag] ? f.d22.opslag : 0, o = ow || 85, [w1, i1] = kies([['een zak chips', 1.2], ['een broodje', 1.6], ['een ijsje', .6], ['een flesje sap', 1.4], ['een pak koeken', 1.8]]);
+  r.push({ id:'r1', t:'num', q:`Je gaat ook <b>${w1}</b> verkopen. De inkoopprijs is <b>${eur(i1)}</b>. ${ow ? `Je rekent met <b>${o}% brutowinstopslag</b>, net als bij jouw cola in april.` : `De <b>brutowinstopslag is ${o}%</b>.`} Bereken de <b>verkoopprijs</b>.`, a:r2(i1 * (100 + o) / 100) });
+  // consumentenprijs
+  const [w2, v2, t2] = kies([['een T-shirt', 15, 21], ['een voetbal', 20, 21], ['een oplader', 25, 21], ['een stripboek', 12, 9], ['een doos bonbons', 8, 9], ['een kookboek', 25, 9]]);
+  r.push({ id:'r2', t:'num', q:`De verkoopprijs (zonder btw) van <b>${w2}</b> is <b>${eur(v2)}</b>. De btw is <b>${t2}%</b>. Bereken de <b>consumentenprijs</b> (met btw).`, a:r2(v2 * (100 + t2) / 100) });
+  // terugrekenen: precies één som, met de lege verhoudingstabel
+  const [w3, v3, t3] = kies([['een rugzak', 40, 21], ['een pet', 10, 21], ['een koptelefoon', 50, 21], ['een taart', 20, 9], ['een kist fruit', 10, 9], ['een leesboek', 30, 9]]), c3 = r2(v3 * (100 + t3) / 100);
+  r.push({ id:'r3', t:'num', q:`De consumentenprijs van <b>${w3}</b> is <b>${eur(c3)}</b>, inclusief (met) <b>${t3}% btw</b>. Bereken de prijs <b>zonder btw</b>. De tabel helpt je.`, a:v3, graf:['terug', [c3, t3]] });
+  // brutowinst en nettowinst met je eigen omzet uit juni
+  const w = f.d24 ? maand24({ flags:f.d24 }) : { OT:1286, I:376, K:242 }, I = r2(w.I + kies([-24, -16, 18, 32, 44])), B = r2(w.OT - I), K = kies([218.5, 256.75, 263.5, 274.25, 287.5]);
+  r.push({ id:'r4', t:'num', q:`Het is juli. ${f.d24 ? `Jouw omzet is <b>${eur(w.OT)}</b>, net als in juni.` : `De omzet van jouw kraam is <b>${eur(w.OT)}</b>.`} De inkoopwaarde is nu <b>${eur(I)}</b>. Bereken de <b>brutowinst</b>.`, a:B });
+  r.push({ id:'r5', t:'num', q:`In augustus is jouw brutowinst <b>${eur(r2(B - 45))}</b>. De bedrijfskosten zijn <b>${eur(K)}</b>. Bereken de <b>nettowinst</b>.`, a:r2(B - 45 - K) });
+  return { qs:{ kennis:cpKennis(CP5_KENNIS), reken:r }, open:CP5_OPEN.map(o => ({ id:o.id, q:o.q(f) })), ans:{}, part:0, i:0 };
+}
+// na het inleveren van checkpoint 5: het echte einde van het spel
+function cpSlot(){
+  app().innerHTML = `<div class="card"><div class="banner">Checkpoint 5 ingeleverd!</div>${sayHtml('neef', 'Dat was de allerlaatste vraag van het spel. Maar blijf nog even zitten. Een goed verhaal heeft een aftiteling!')}<div class="row"><button class="btn" id="go">🎬 Start de aftiteling</button><button class="btn ghost" id="sk">Naar mijn uitslag</button></div></div>`;
+  $('go').onclick = () => aftiteling(() => cpResult(5)); $('sk').onclick = () => cpResult(5);
+}
+const CP_OPEN = { 1:CP1_OPEN, 2:CP2_OPEN, 3:CP3_OPEN, 4:CP4_OPEN, 5:CP5_OPEN };
+const CP_BUILD = { 1:cpBuild, 2:cpBuild2, 3:cpBuild3, 4:cpBuild4, 5:cpBuild5 };
 
 function cpIsCorrect(q, v){
   if (v == null) return false;
@@ -6595,7 +6681,7 @@ async function openCheckpoint(n){
 function cpAsk(n){
   const cp = state.cp[n];
   const parts = [cp.qs.kennis, cp.qs.reken, cp.open];
-  if (cp.part > 2){ cp.done = true; cp.doneAt = Date.now(); state.days[n * 5] = { ...(state.days[n * 5] || {}), done:true, cp:true }; saveNow(); return cpResult(n); }
+  if (cp.part > 2){ cp.done = true; cp.doneAt = Date.now(); state.days[n * 5] = { ...(state.days[n * 5] || {}), done:true, cp:true }; saveNow(); return n === 5 ? cpSlot() : cpResult(n); }
   const list = parts[cp.part];
   if (cp.i >= list.length){ cp.part++; cp.i = 0; saveNow(); return cpPartIntro(n); }
   const q = list[cp.i]; const DEEL = ['Deel 1 · Kennis', 'Deel 2 · Rekenen', 'Deel 3 · Open vragen'][cp.part];
