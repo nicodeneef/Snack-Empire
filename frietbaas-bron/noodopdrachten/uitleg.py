@@ -46,7 +46,7 @@ K = {
  [('Procenten', PROC + ' Voorbeeld: 20% van € 15,00. 100% = € 15,00 → 1% = € 0,15 → 20% = 20 × € 0,15 = € 3,00.'),
   ('Korting','prijs − korting = wat je betaalt. € 15,00 − € 3,00 = € 12,00.')]),
 4: kader([
- ('Consumentenbond','club die opkomt voor mensen die iets kopen. Test producten zelf, zonder invloed van bedrijven. Krijgt vooral geld van leden.'),
+ ('Consumentenbond','club die opkomt voor mensen die iets kopen. Laat producten testen door deskundigen, zonder invloed van bedrijven. Krijgt vooral geld van leden.'),
  ('Vergelijkend warenonderzoek','test van dezelfde soort producten van verschillende merken. Zo zie je welke het beste is.'),
  ('NVWA','hoort bij de overheid. Controleert of producten veilig zijn (Warenwet) en kan een boete geven.'),
  ('Deugdelijk product','blijft zo lang goed als je mag verwachten, als je er gewoon mee omgaat. Is dat niet zo, dan moet de winkel helpen.'),
@@ -97,7 +97,7 @@ K = {
  ('Polis','het papier of bestand waarop staat dat je verzekerd bent.'),
  ('Polisvoorwaarden','de regels: wat wordt wel betaald, en wat niet?'),
  ('Eigen risico','zoveel van de schade betaal je zelf. Met eigen risico is je premie lager.'),
- ('Verplichte verzekering','de zorgverzekering, en de WA-verzekering voor een brommer, scooter of auto. WA betaalt schade die jij bij een ander maakt.'),
+ ('Verplichte verzekering','de basisverzekering voor zorg, en de WA-verzekering voor bijvoorbeeld een brommer, scooter of auto. WA betaalt schade die jij bij een ander maakt.'),
  ('Vrijwillige verzekering','alle andere. Die mag je zelf kiezen.'),
  ('Wanneer verzekeren?','vooral als je de schade zelf niet kunt betalen.')],
  [('Wat betaalt de verzekeraar?','schade − eigen risico. Voorbeeld: € 80,00 schade en € 10,00 eigen risico. De verzekeraar betaalt € 70,00. Is de schade lager dan het eigen risico, dan betaal je alles zelf.')]),

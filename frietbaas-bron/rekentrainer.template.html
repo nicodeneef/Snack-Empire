@@ -114,7 +114,7 @@ function fmtOk(s, canon){
 }
 
 // ===================== VERHOUDINGSTABEL =====================
-function vE(v){ let t = (Math.round(v * 10000) / 10000).toFixed(4); while (t.endsWith('0') && t.split('.')[1].length > 2) t = t.slice(0, -1); return '€ ' + t.replace('.', ','); }
+function vE(v){ let t = (Math.round(v * 10000) / 10000).toFixed(4); while (t.endsWith('0') && t.split('.')[1].length > 2) t = t.slice(0, -1); return '€ ' + t.replace('.', ',').replace(/\B(?=(\d{3})+,)/g, '.'); }
 const vEuro = vE;
 function vtab(p, tot, hideIdx, kaal){
   return vteken(tot, [{ pct:100 }, { pct:1, op:'÷ 100' }, { pct:p, op:'× ' + numNL(p) }].map(c => ({ ...c, v: tot * c.pct / 100 })), hideIdx, kaal);
