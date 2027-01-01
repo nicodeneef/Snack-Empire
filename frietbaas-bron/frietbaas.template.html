@@ -1036,14 +1036,16 @@ async function openMenu(){
   const lastL2 = Math.max(0, ...Object.keys(state.days).map(Number).filter(n => n >= 6 && n % 5 && state.days[n].done));
   if (lastL2 && state.dayStart[lastL2 + 1]){ const e = state.dayStart[lastL2 + 1]; state.cash = e.cash; state.bank = e.bank; state.spaar = e.spaar || 0; state.hasSpaar = !!e.hasSpaar; state.friteuse = !!e.friteuse; state.schuld = e.schuld || 0; state.partytent = !!e.partytent; state.bord = !!e.partytent; state.opa = e.opa || 0; if (lastL2 > 15) state.kas = e.kas || 0; }
   if (!lastL2){ const l1 = Math.max(0, ...[1, 2, 3, 4].filter(n => (state.days[n] || {}).done)), e = state.dayStart[l1 + 1]; if (l1 && e){ state.cash = e.cash; state.bank = e.bank; state.hasBank = !!e.hasBank; } } // ook na opnieuw spelen de echte stand
-  const l2open = opens[5] || opens[10], lvOpen = LEVELS.filter(L => L.n === 1 || opens[L.van - 1] || (L.n === 2 && opens[10])), nieuwLv = lvOpen[lvOpen.length - 1].n;
+  const l2open = opens[5] || opens[10], lvOpen = LEVELS.filter(L => L.n === 1 || opens[L.van - 1] || (L.n === 2 && opens[10])), klaarTot = Math.max(0, ...DAYS.map(d => d.n).filter(n => (state.days[n] || {}).done));
   run = null; updateMeters(); scene.show(true); notes.show(true); notes.render();
   const recs = state.records || {};
   const bestGame = Object.values(recs).reduce((m, v) => Math.max(m, v), 0);
   const teDoen = DAYS.filter((d, i) => opens[i] && built[d.n] && !(state.days[d.n] || {}).done), nieuwste = DAYS.filter((d, i) => opens[i] && built[d.n]).pop();
-  const nextDay = teDoen[teDoen.length - 1], isNieuw = nextDay && nieuwste && nextDay.n === nieuwste.n;
+  // proefmodus: alles staat open, dus ga op volgorde verder na de laatste les die klaar is; een klas: de nieuwste les
+  const proef = session.trial, nextDay = proef ? teDoen.find(d => d.n > klaarTot) || teDoen[0] : teDoen[teDoen.length - 1];
+  const nieuwLv = proef && nextDay ? Math.ceil(nextDay.n / 5) : lvOpen[lvOpen.length - 1].n, isNieuw = nextDay && nieuwste && nextDay.n === nieuwste.n;
   const gemist = isNieuw ? teDoen.slice(0, -1) : [];
-  const welkom = !nextDay ? 'Kies een les. Opnieuw spelen mag: je hoogste score telt.' : isNieuw ? `Vandaag speel je <b>${l2open ? lesVol(nextDay.n) : lesNaam(nextDay.n)}</b>. Succes!${gemist.length ? `<br><span class="small">Je hebt ${gemist.length > 1 ? `nog ${gemist.length} oudere lessen` : lesVol(gemist[0].n) + ' nog'} niet gespeeld. Inhalen mag!</span>` : ''}` : `Je hebt <b>${lesVol(nextDay.n)}</b> nog niet gespeeld. Inhalen mag!`;
+  const welkom = !nextDay ? 'Kies een les. Opnieuw spelen mag: je hoogste score telt.' : proef ? `Je volgende les is <b>${lesVol(nextDay.n)}</b>. Succes!` : isNieuw ? `Vandaag speel je <b>${l2open ? lesVol(nextDay.n) : lesNaam(nextDay.n)}</b>. Succes!${gemist.length ? `<br><span class="small">Je hebt ${gemist.length > 1 ? `nog ${gemist.length} oudere lessen` : lesVol(gemist[0].n) + ' nog'} niet gespeeld. Inhalen mag!</span>` : ''}` : `Je hebt <b>${lesVol(nextDay.n)}</b> nog niet gespeeld. Inhalen mag!`;
   const leerKaart = n => `<div class="card study-cta"><div style="flex:1;min-width:220px"><b style="font-size:20px">📚 Leren voor ${l2open ? 'checkpoint ' + n : 'het checkpoint'}</b><div class="small">Leerlijst, flitskaarten, begrippenspel, rekenen en een oefencheckpoint. Ook thuis! Telt niet mee voor je sterren.</div></div><button class="btn" id="studyBtn${n > 1 ? n : ''}">Ga leren</button></div>`;
   app().innerHTML = `
   <div class="card">
@@ -1058,8 +1060,7 @@ async function openMenu(){
       <div class="tile"><div class="l">Beste minigame</div><div class="v">${bestGame}</div></div>
     </div>
   </div>
-  ${session.trial ? terugKaart() : ''}
-  ${lvOpen.slice().reverse().map(L => `<div class="card">
+  ${(kaarten => proef ? kaarten[0] + `<div id="rankBox"></div><details class="card" id="andereLv"><summary style="cursor:pointer;font-weight:900;font-size:20px">Andere levels</summary><div class="small" style="margin:6px 0 14px">In de proefmodus staan alle levels open.</div>${kaarten.slice(1).join('')}</details>${terugKaart()}` : kaarten.join(''))(lvOpen.slice().reverse().sort((a, b) => proef ? (b.n === nieuwLv) - (a.n === nieuwLv) || a.n - b.n : 0).map(L => `<div class="card">
     <div class="banner">Level ${L.n} · ${L.title} <small>★ ${DAYS.filter(d => d.n >= L.van && d.n <= L.tot).reduce((t, d) => t + ((state.days[d.n] || {}).bestStars || 0), 0)} / ${L.max}</small></div>
     ${L.n === 2 && state.duel ? `<div class="sub" style="margin-bottom:6px">⚔️ Duel: ${esc(first)} ${duelStand().ik} – Cees ${duelStand().cees}</div>` : ''}
     ${L.n === 3 && state.wvm ? `<div class="sub" style="margin-bottom:6px">🖼️ Werknemer van de maand: ${Object.values(state.wvm).filter(p => p >= 60).length} keer</div>` : ''}
@@ -1071,10 +1072,11 @@ async function openMenu(){
       const status = !built[d.n] ? '<div class="small">Komt binnenkort</div>' : !opens[i] ? '<div class="lock">🔒</div><div class="small">Nog niet open</div>' : st && st.done && d.n % 5 === 0 ? '<div class="small" style="font-weight:900">✓ Ingeleverd</div><div class="small">Bekijk je uitslag</div>' : st && st.done ? `<div class="stars">${'★'.repeat(st.bestStars || 0)}${'☆'.repeat(3 - (st.bestStars || 0))}</div><div class="small">Opnieuw spelen mag</div>` : '<div class="small" style="font-weight:900;color:var(--knop)">▶ Speel nu!</div>';
       return `<button class="${cls}" data-day="${d.n}" ${ok ? '' : 'disabled'}><div class="n">${lesNr(d.n)}</div>${d.n > 5 && d.n % 5 ? `<div class="small" style="font-weight:900">Maand ${lesNr(d.n)}</div>` : ''}<div class="t">${d.title}</div><div class="small">${d.par}</div>${status}</button>`;
     }).join('')}</div>
-    ${L.n < nieuwLv && lvDagen(L.n).some(n => opens[n - 1]) ? `<div class="row"><button class="btn ghost small" id="studyBtn${L.n > 1 ? L.n : ''}">📚 Leren voor checkpoint ${L.n}</button></div>` : ''}
-  </div>${L.n === nieuwLv && lvDagen(L.n).some(n => opens[n - 1]) ? leerKaart(L.n) : ''}`).join('')}
-  <div id="rankBox"></div>
-  <div class="row"><button class="btn ghost small" onclick="logout()">Uitloggen</button></div>`;
+    ${L.n !== nieuwLv && lvDagen(L.n).some(n => opens[n - 1]) ? `<div class="row"><button class="btn ghost small" id="studyBtn${L.n > 1 ? L.n : ''}">📚 Leren voor checkpoint ${L.n}</button></div>` : ''}
+  </div>${L.n === nieuwLv && lvDagen(L.n).some(n => opens[n - 1]) ? leerKaart(L.n) : ''}`))}
+  ${proef ? '' : '<div id="rankBox"></div>'}
+  <div class="row"><button class="btn ghost small" onclick="logout()">Uitloggen</button>${proef ? '<button class="btn ghost small" id="proefNieuw">🔄 Opnieuw beginnen</button>' : ''}</div>`;
+  if ($('proefNieuw')) $('proefNieuw').onclick = () => askBox('Wil je helemaal opnieuw beginnen, bij les 1? De sterren en het geld van de proefspeler op dit apparaat gaan weg.', 'Ja, opnieuw', 'Nee', () => { try { localStorage.removeItem(LOCAL_KEY + SAVE_KEY); } catch(e){} state = freshState(); startTrial(); });
   loadRanking();
   if ($('tkOpen')) $('tkOpen').onclick = () => terugLijst();
   if ($('avEdit')) $('avEdit').onclick = () => { run = null; scene.show(false); notes.show(false); chooseAvatar(); };
@@ -6802,9 +6804,10 @@ function showTeacherLogin(){
     <div class="msg" id="tMsg" role="status"></div></div>`;
   $('tKey').addEventListener('keydown', e => { if (e.key === 'Enter') $('tGo').click(); });
   $('tGo').onclick = async () => {
-    const key = $('tKey').value.trim();
+    let key = $('tKey').value.trim();
     if (!sb){ $('tMsg').className = 'msg bad'; $('tMsg').textContent = 'Geen verbinding met de database.'; return; }
-    const { data, error } = await sb.rpc('klas2_verify_key', { p_key: key });
+    let { data, error } = await sb.rpc('klas2_verify_key', { p_key: key });
+    if ((error || !data || !data.length) && key !== key.toLowerCase()){ key = key.toLowerCase(); ({ data, error } = await sb.rpc('klas2_verify_key', { p_key: key })); } // telefoons maken de eerste letter vanzelf groot
     if (error || !data || !data.length){ $('tMsg').className = 'msg bad'; $('tMsg').textContent = 'Deze sleutel klopt niet.'; return; }
     teacher = { key, label: data[0].label, classes: data[0].classes };
     $('who').textContent = 'Begeleider ' + teacher.label;

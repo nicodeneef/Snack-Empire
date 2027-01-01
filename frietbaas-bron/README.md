@@ -39,3 +39,5 @@ Terugkijken (23-12-2026, tijdelijk): met de proeflogin staat in het menu de knop
 - Poppetje van de leerling: `avKop(a)`, `avatarSvg`, `avObj`, `chooseAvatar` in de template. Op het schoolplein blijft het een pixelpoppetje (`person`).
 - Aftiteling: los bestand `../frietbaas-aftiteling.js`, muziek in `../frietbaas-aftiteling-muziek.js` (pas geladen na een klik). Bouwen: `python3 aftiteling/bouw_aftiteling.py`. In het spel: `aftiteling(klaar)`; de knop komt na checkpoint 5. Tests: `test/aftiteling.py` en `test/aftiteling_tijd.py`.
 - `aftiteling/maken/` – scripts waarmee de poppetjes en het filmpje zijn gemaakt (paden van de werkomgeving).
+
+Menu in de proefmodus (1-1-2027): eerstvolgende les op volgorde, andere levels dichtgeklapt, knop "Opnieuw beginnen". Test: `test/proef_menu.py <pad naar frietbaas.html> [map]`.
